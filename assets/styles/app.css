@@ -5319,6 +5319,21 @@ tbody tr:hover {
     border-collapse: collapse;
 }
 
+.rich-content .pf-table-scroll,
+.legal-content .pf-table-scroll {
+    max-width: 100%;
+    margin-bottom: 1.4rem;
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    outline-offset: 0.2rem;
+}
+
+.rich-content .pf-table-scroll table,
+.legal-content .pf-table-scroll table {
+    min-width: 48rem;
+    margin-bottom: 0;
+}
+
 .rich-content table th,
 .rich-content table td,
 .legal-content table th,

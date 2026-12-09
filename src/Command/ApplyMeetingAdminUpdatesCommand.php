@@ -7,6 +7,7 @@ namespace App\Command;
 use App\Domain\Access\Entity\User;
 use App\Domain\Content\Entity\HomepageSection;
 use App\Domain\Content\Entity\Page;
+use App\Domain\Content\LegalPageCatalog;
 use App\Domain\Taxonomy\MapThemeCatalog;
 use App\Domain\Taxonomy\Entity\TaxonomyTerm;
 use Doctrine\ORM\EntityManagerInterface;
@@ -196,6 +197,18 @@ HTML,
             $publishedAt,
             null,
         );
+
+        foreach (LegalPageCatalog::pages() as $page) {
+            $this->upsertSystemPage(
+                $page['slug'],
+                $page['title'],
+                $page['legalType'],
+                $page['content'],
+                $admin,
+                $publishedAt,
+                $page['summary'],
+            );
+        }
     }
 
     private function upsertPage(string $slug, string $title, string $summary, string $content, ?User $admin, \DateTimeImmutable $publishedAt): void

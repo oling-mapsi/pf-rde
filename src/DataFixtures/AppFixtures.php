@@ -26,6 +26,7 @@ use App\Domain\Content\Entity\News;
 use App\Domain\Content\Entity\Page;
 use App\Domain\Content\Entity\Partner;
 use App\Domain\Content\Entity\QuickLink;
+use App\Domain\Content\LegalPageCatalog;
 use App\Domain\Taxonomy\MapThemeCatalog;
 use App\Domain\Taxonomy\Entity\TaxonomyTerm;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -242,6 +243,10 @@ HTML)
             ->setPublishedAt(new \DateTimeImmutable('-2 days'))
             ->setCreatedBy($admin)
             ->setUpdatedBy($admin);
+
+        $legal->setContent(LegalPageCatalog::content('mentions-legales'));
+        $privacy->setContent(LegalPageCatalog::content('politique-confidentialite'));
+        $cookies->setContent(LegalPageCatalog::content('politique-cookies'));
 
         $accessibility = (new Page())
             ->setSlug('declaration-accessibilite')
