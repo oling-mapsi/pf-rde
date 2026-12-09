@@ -57,7 +57,7 @@ final class ExtranetController extends AbstractController
             'isAgentExtranet' => $isAgentExtranet,
             'extranetTitle' => $isAgentExtranet
                 ? 'Espace extranet agent'
-                : ($isUsagerExtranet ? 'Espace extranet usager' : 'Espace extranet professionnel'),
+                : ($isUsagerExtranet ? 'Espace extranet usager' : 'Espace extranet'),
             'requestSummary' => [
                 'favorites' => \count($favoriteCards),
                 'external' => \count($externalRequests),
