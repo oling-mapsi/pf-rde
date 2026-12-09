@@ -46,12 +46,12 @@
             {% if requestMode|default('public') == 'public' %}
                 <section class="card request-intro-card">
                     <div>
-                        <h2 class="h4">Professionnels</h2>
-                        <p>Si vous êtes un professionnel régulier, l’usage recommandé est la demande depuis votre espace privé pour suivre plus facilement vos échanges.</p>
+                        <h2 class="h4">Professionnels et usagers de la route</h2>
+                        <p>Si vous êtes un professionnel régulier ou un usager de la route assidu, créez votre compte professionnel ou usager pour suivre plus facilement vos demandes et vos échanges.</p>
                     </div>
                     <div class="request-intro-card__actions">
                         <a class="btn btn-primary" href="{{ path('app_login') }}">Connexion</a>
-                        <a class="btn btn-outline" href="{{ path('app_register_external') }}">Créer un compte professionnel</a>
+                        <a class="btn btn-outline" href="{{ path('app_register_external') }}">Créer un compte</a>
                     </div>
                 </section>
             {% endif %}
