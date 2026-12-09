@@ -53,10 +53,43 @@ class HomepageContent
     private ?string $heroWhiteVeilOpacity = null;
 
     #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
+    private ?string $heroBackgroundColor = null;
+
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $heroBackgroundUseGradient = false;
+
+    #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
+    private ?string $heroBackgroundGradientFromColor = null;
+
+    #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
+    private ?string $heroBackgroundGradientViaColor = null;
+
+    #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
+    private ?string $heroBackgroundGradientToColor = null;
+
+    #[ORM\Column(type: Types::STRING, length: 16, nullable: true)]
+    private ?string $heroBackgroundGradientAngle = null;
+
+    #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
+    private ?string $heroEyebrowColor = null;
+
+    #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
     private ?string $heroTitleColor = null;
 
     #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
     private ?string $heroBaselineColor = null;
+
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $heroTitleStrokeEnabled = true;
+
+    #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
+    private ?string $heroTitleStrokeColor = null;
+
+    #[ORM\Column(type: Types::STRING, length: 16, nullable: true)]
+    private ?string $heroTitleStrokeWidth = null;
+
+    #[ORM\Column(type: Types::STRING, length: 16, nullable: true)]
+    private ?string $heroTitleStrokeOpacity = null;
 
     #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
     private ?string $heroTitleFontSize = null;
@@ -313,6 +346,90 @@ class HomepageContent
         return $this;
     }
 
+    public function getHeroBackgroundColor(): ?string
+    {
+        return $this->heroBackgroundColor;
+    }
+
+    public function setHeroBackgroundColor(?string $heroBackgroundColor): static
+    {
+        $this->heroBackgroundColor = $heroBackgroundColor;
+
+        return $this;
+    }
+
+    public function isHeroBackgroundUseGradient(): bool
+    {
+        return $this->heroBackgroundUseGradient;
+    }
+
+    public function setHeroBackgroundUseGradient(bool $heroBackgroundUseGradient): static
+    {
+        $this->heroBackgroundUseGradient = $heroBackgroundUseGradient;
+
+        return $this;
+    }
+
+    public function getHeroBackgroundGradientFromColor(): ?string
+    {
+        return $this->heroBackgroundGradientFromColor;
+    }
+
+    public function setHeroBackgroundGradientFromColor(?string $heroBackgroundGradientFromColor): static
+    {
+        $this->heroBackgroundGradientFromColor = $heroBackgroundGradientFromColor;
+
+        return $this;
+    }
+
+    public function getHeroBackgroundGradientViaColor(): ?string
+    {
+        return $this->heroBackgroundGradientViaColor;
+    }
+
+    public function setHeroBackgroundGradientViaColor(?string $heroBackgroundGradientViaColor): static
+    {
+        $this->heroBackgroundGradientViaColor = $heroBackgroundGradientViaColor;
+
+        return $this;
+    }
+
+    public function getHeroBackgroundGradientToColor(): ?string
+    {
+        return $this->heroBackgroundGradientToColor;
+    }
+
+    public function setHeroBackgroundGradientToColor(?string $heroBackgroundGradientToColor): static
+    {
+        $this->heroBackgroundGradientToColor = $heroBackgroundGradientToColor;
+
+        return $this;
+    }
+
+    public function getHeroBackgroundGradientAngle(): ?string
+    {
+        return $this->heroBackgroundGradientAngle;
+    }
+
+    public function setHeroBackgroundGradientAngle(?string $heroBackgroundGradientAngle): static
+    {
+        $this->heroBackgroundGradientAngle = $heroBackgroundGradientAngle;
+
+        return $this;
+    }
+
+    public function getHeroEyebrowColor(): ?string
+    {
+        return $this->heroEyebrowColor;
+    }
+
+    public function setHeroEyebrowColor(?string $heroEyebrowColor): static
+    {
+        $this->heroEyebrowColor = $heroEyebrowColor;
+
+        return $this;
+    }
+
     public function getHeroTitleColor(): ?string
     {
         return $this->heroTitleColor;
@@ -333,6 +450,54 @@ class HomepageContent
     public function setHeroBaselineColor(?string $heroBaselineColor): static
     {
         $this->heroBaselineColor = $heroBaselineColor;
+
+        return $this;
+    }
+
+    public function isHeroTitleStrokeEnabled(): bool
+    {
+        return $this->heroTitleStrokeEnabled;
+    }
+
+    public function setHeroTitleStrokeEnabled(bool $heroTitleStrokeEnabled): static
+    {
+        $this->heroTitleStrokeEnabled = $heroTitleStrokeEnabled;
+
+        return $this;
+    }
+
+    public function getHeroTitleStrokeColor(): ?string
+    {
+        return $this->heroTitleStrokeColor;
+    }
+
+    public function setHeroTitleStrokeColor(?string $heroTitleStrokeColor): static
+    {
+        $this->heroTitleStrokeColor = $heroTitleStrokeColor;
+
+        return $this;
+    }
+
+    public function getHeroTitleStrokeWidth(): ?string
+    {
+        return $this->heroTitleStrokeWidth;
+    }
+
+    public function setHeroTitleStrokeWidth(?string $heroTitleStrokeWidth): static
+    {
+        $this->heroTitleStrokeWidth = $heroTitleStrokeWidth;
+
+        return $this;
+    }
+
+    public function getHeroTitleStrokeOpacity(): ?string
+    {
+        return $this->heroTitleStrokeOpacity;
+    }
+
+    public function setHeroTitleStrokeOpacity(?string $heroTitleStrokeOpacity): static
+    {
+        $this->heroTitleStrokeOpacity = $heroTitleStrokeOpacity;
 
         return $this;
     }

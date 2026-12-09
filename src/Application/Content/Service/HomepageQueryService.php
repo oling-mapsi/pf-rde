@@ -70,19 +70,28 @@ final class HomepageQueryService
         return [
             'title' => $title,
             'titleLines' => $this->splitHeroTitle($title),
+            'eyebrow' => $homepage?->getSearchIntro(),
             'baseline' => $baseline,
             'baselineLines' => $this->splitHeroBaseline($baseline),
-            'searchPlaceholder' => sprintf('Recherchez dans les %d thématiques, %d cartes ou jeux de données', $themeCount, $datasetCount),
+            'searchPlaceholder' => $homepage?->getSearchPlaceholder() ?: sprintf('Recherchez dans les %d thématiques, %d cartes ou jeux de données', $themeCount, $datasetCount),
             'primaryCtaLabel' => $homepage?->getPrimaryCtaLabel(),
             'primaryCtaUrl' => $homepage?->getPrimaryCtaUrl(),
+            'titleStrokeEnabled' => $homepage?->isHeroTitleStrokeEnabled() ?? true,
             'styles' => array_filter([
-                '--home-hero-background-image' => $this->normalizeHeroBackgroundImage($homepage?->getHeroBackgroundImagePath()),
+                '--home-hero-background-image' => $this->normalizeHeroBackgroundImage($homepage?->getHeroBackgroundImagePath()) ?? 'none',
+                '--home-hero-background-base' => $this->normalizeCssColor($homepage?->getHeroBackgroundColor()),
+                '--home-hero-background-gradient' => $this->buildHeroGradient($homepage),
                 '--home-hero-dark-overlay-opacity' => $this->normalizeOpacity($homepage?->getHeroDarkOverlayOpacity()),
                 '--home-hero-white-veil-opacity' => $this->normalizeOpacity($homepage?->getHeroWhiteVeilOpacity()),
+                '--home-hero-eyebrow-color' => $this->normalizeCssColor($homepage?->getHeroEyebrowColor()),
                 '--home-hero-title-color' => $this->normalizeCssColor($homepage?->getHeroTitleColor()),
                 '--home-hero-baseline-color' => $this->normalizeCssColor($homepage?->getHeroBaselineColor()),
                 '--home-hero-title-size' => $this->normalizeCssSize($homepage?->getHeroTitleFontSize()),
                 '--home-hero-baseline-size' => $this->normalizeCssSize($homepage?->getHeroBaselineFontSize()),
+                '--home-hero-title-stroke-color' => $this->normalizeCssColor($homepage?->getHeroTitleStrokeColor()),
+                '--home-hero-title-stroke-width' => $this->normalizeCssSize($homepage?->getHeroTitleStrokeWidth()),
+                '--home-hero-title-stroke-opacity' => $this->normalizeOpacity($homepage?->getHeroTitleStrokeOpacity()),
+                '--home-hero-title-stroke-opacity-percent' => $this->normalizeOpacityPercent($homepage?->getHeroTitleStrokeOpacity()),
                 '--home-hero-search-background' => $this->normalizeCssColor($homepage?->getHeroSearchBackgroundColor()),
                 '--home-hero-search-border' => $this->normalizeCssColor($homepage?->getHeroSearchBorderColor()),
                 '--home-hero-search-text' => $this->normalizeCssColor($homepage?->getHeroSearchTextColor()),
@@ -238,6 +247,16 @@ final class HomepageQueryService
         return (string) round($number, 3);
     }
 
+    private function normalizeOpacityPercent(?string $value): ?string
+    {
+        $opacity = $this->normalizeOpacity($value);
+        if ($opacity === null) {
+            return null;
+        }
+
+        return sprintf('%d%%', (int) round(((float) $opacity) * 100));
+    }
+
     private function normalizeHeroBackgroundImage(?string $value): ?string
     {
         if ($value === null) {
@@ -262,6 +281,28 @@ final class HomepageQueryService
         }
 
         return null;
+    }
+
+    private function buildHeroGradient(?HomepageContent $homepage): ?string
+    {
+        if (!$homepage?->isHeroBackgroundUseGradient()) {
+            return null;
+        }
+
+        $from = $this->normalizeCssColor($homepage->getHeroBackgroundGradientFromColor());
+        $to = $this->normalizeCssColor($homepage->getHeroBackgroundGradientToColor());
+        if ($from === null || $to === null) {
+            return null;
+        }
+
+        $angle = $this->normalizeCssSize($homepage->getHeroBackgroundGradientAngle()) ?? '135deg';
+        $via = $this->normalizeCssColor($homepage->getHeroBackgroundGradientViaColor());
+
+        if ($via !== null) {
+            return sprintf('linear-gradient(%s, %s 0%%, %s 52%%, %s 100%%)', $angle, $from, $via, $to);
+        }
+
+        return sprintf('linear-gradient(%s, %s 0%%, %s 100%%)', $angle, $from, $to);
     }
 
     /**

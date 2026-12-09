@@ -27,6 +27,9 @@
                     {{ form_row(form.accountRequestReason) }}
                     {{ form_row(form.password.first) }}
                     {{ form_row(form.password.second) }}
+                    <section class="request-form-section request-form-section--consent">
+                        {{ form_row(form.privacyNoticeAccepted) }}
+                    </section>
                     <button type="submit" class="btn btn-primary">Créer mon compte</button>
                 {{ form_end(form) }}
 

@@ -86,6 +86,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $accountRequestReason = null;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $privacyNoticeAcceptedAt = null;
+
+    #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
+    private ?string $privacyNoticeVersion = null;
+
     #[ORM\Column(type: Types::STRING, length: 16, options: ['default' => self::AUTH_PROVIDER_LOCAL])]
     private string $authProvider = self::AUTH_PROVIDER_LOCAL;
 
@@ -233,6 +239,31 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $value = $accountRequestReason !== null ? trim($accountRequestReason) : null;
         $this->accountRequestReason = $value !== '' ? $value : null;
+
+        return $this;
+    }
+
+    public function getPrivacyNoticeAcceptedAt(): ?\DateTimeImmutable
+    {
+        return $this->privacyNoticeAcceptedAt;
+    }
+
+    public function setPrivacyNoticeAcceptedAt(?\DateTimeImmutable $privacyNoticeAcceptedAt): static
+    {
+        $this->privacyNoticeAcceptedAt = $privacyNoticeAcceptedAt;
+
+        return $this;
+    }
+
+    public function getPrivacyNoticeVersion(): ?string
+    {
+        return $this->privacyNoticeVersion;
+    }
+
+    public function setPrivacyNoticeVersion(?string $privacyNoticeVersion): static
+    {
+        $value = $privacyNoticeVersion !== null ? trim($privacyNoticeVersion) : null;
+        $this->privacyNoticeVersion = $value !== '' ? $value : null;
 
         return $this;
     }

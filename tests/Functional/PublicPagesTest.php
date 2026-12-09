@@ -24,6 +24,8 @@ final class PublicPagesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Créer un compte externe');
+        self::assertSelectorExists('input[name$="[privacyNoticeAccepted]"]');
+        self::assertSelectorTextContains('.form-row--consent', 'Durée de conservation');
     }
 
     public function testContactPageIsReachable(): void

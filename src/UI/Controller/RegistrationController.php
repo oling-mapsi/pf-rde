@@ -26,6 +26,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final class RegistrationController extends AbstractController
 {
+    private const PRIVACY_NOTICE_VERSION = 'external-registration-v1';
+
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
@@ -90,6 +92,8 @@ final class RegistrationController extends AbstractController
                     ->setWebsiteUrl($data->websiteUrl)
                     ->setPostalAddress($data->postalAddress)
                     ->setAccountRequestReason($data->accountRequestReason)
+                    ->setPrivacyNoticeAcceptedAt(new \DateTimeImmutable())
+                    ->setPrivacyNoticeVersion(self::PRIVACY_NOTICE_VERSION)
                     ->setDisplayName($displayName)
                     ->setAuthProvider(User::AUTH_PROVIDER_LOCAL)
                     ->setIsActive(false)

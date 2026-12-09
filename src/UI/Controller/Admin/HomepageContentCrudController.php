@@ -7,6 +7,7 @@ namespace App\UI\Controller\Admin;
 use App\Domain\Content\Entity\HomepageContent;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
@@ -53,6 +54,7 @@ final class HomepageContentCrudController extends AbstractCrudController
             ->setHelp('Un retour à la ligne = une ligne affichée dans le hero.')
             ->setNumOfRows(3)
             ->setColumns(12);
+        yield TextField::new('searchIntro', 'Libellé au-dessus du titre')->hideOnIndex()->setColumns(6);
         yield TextareaField::new('heroBaseline', 'Texte d’introduction')->setNumOfRows(4)->setColumns(12);
         yield ImageField::new('heroBackgroundImagePath', 'Image de fond du héros')
             ->setBasePath('/uploads/content')
@@ -62,7 +64,13 @@ final class HomepageContentCrudController extends AbstractCrudController
             ->setFormTypeOption('invalid_message', 'Le fichier est invalide ou dépasse la limite autorisée de 3 Mo.')
             ->setRequired(false)
             ->hideOnIndex()
-            ->setHelp('Televersez une image de fond pour le heros d’accueil (3 Mo max).');
+            ->setHelp('Televersez une image de fond pour le heros d’accueil (3 Mo max). Laissez vide pour un heros sans image.');
+        yield ChoiceField::new('heroBackgroundColor', 'Fond uni du héros')->setChoices(AdminColorPalette::TOKEN_CHOICES)->setRequired(false)->setFormTypeOption('placeholder', 'Aucun fond uni spécifique')->hideOnIndex()->setColumns(3);
+        yield BooleanField::new('heroBackgroundUseGradient', 'Activer le dégradé de fond')->hideOnIndex()->setColumns(3);
+        yield ChoiceField::new('heroBackgroundGradientFromColor', 'Dégradé couleur 1')->setChoices(AdminColorPalette::TOKEN_CHOICES)->setRequired(false)->setFormTypeOption('placeholder', 'Choisir la première couleur')->hideOnIndex()->setColumns(3);
+        yield ChoiceField::new('heroBackgroundGradientViaColor', 'Dégradé couleur 2 (optionnelle)')->setChoices(AdminColorPalette::TOKEN_CHOICES)->setRequired(false)->setFormTypeOption('placeholder', 'Facultative pour un dégradé à 3 couleurs')->hideOnIndex()->setColumns(3);
+        yield ChoiceField::new('heroBackgroundGradientToColor', 'Dégradé couleur 3')->setChoices(AdminColorPalette::TOKEN_CHOICES)->setRequired(false)->setFormTypeOption('placeholder', 'Choisir la dernière couleur')->hideOnIndex()->setColumns(3);
+        yield TextField::new('heroBackgroundGradientAngle', 'Angle du dégradé')->hideOnIndex()->setHelp('Ex: 135deg')->setColumns(3);
         yield TextField::new('heroDarkOverlayOpacity', 'Voile sombre sur l’image')
             ->hideOnIndex()
             ->setColumns(3)
@@ -71,10 +79,15 @@ final class HomepageContentCrudController extends AbstractCrudController
             ->hideOnIndex()
             ->setColumns(3)
             ->setHelp('Ex: 0.20 ou 20%');
+        yield ChoiceField::new('heroEyebrowColor', 'Couleur du libellé')->setChoices(AdminColorPalette::TOKEN_CHOICES)->setRequired(false)->setFormTypeOption('placeholder', 'Défaut du composant')->hideOnIndex()->setColumns(3);
         yield ChoiceField::new('heroTitleColor', 'Couleur du titre')->setChoices(AdminColorPalette::TOKEN_CHOICES)->setRequired(false)->setFormTypeOption('placeholder', 'Défaut du composant')->hideOnIndex()->setColumns(3);
         yield ChoiceField::new('heroBaselineColor', 'Couleur du texte d’introduction')->setChoices(AdminColorPalette::TOKEN_CHOICES)->setRequired(false)->setFormTypeOption('placeholder', 'Défaut du composant')->hideOnIndex()->setColumns(3);
         yield ChoiceField::new('heroTitleFontSize', 'Taille du titre')->setChoices(self::TITLE_SIZE_CHOICES)->setRequired(false)->setFormTypeOption('placeholder', 'Défaut du composant')->hideOnIndex()->setColumns(3);
         yield ChoiceField::new('heroBaselineFontSize', 'Taille du texte d’introduction')->setChoices(self::BODY_SIZE_CHOICES)->setRequired(false)->setFormTypeOption('placeholder', 'Défaut du composant')->hideOnIndex()->setColumns(3);
+        yield BooleanField::new('heroTitleStrokeEnabled', 'Afficher un contour sur le titre')->hideOnIndex()->setColumns(3);
+        yield ChoiceField::new('heroTitleStrokeColor', 'Couleur du contour du titre')->setChoices(AdminColorPalette::TOKEN_CHOICES)->setRequired(false)->setFormTypeOption('placeholder', 'Défaut du composant')->hideOnIndex()->setColumns(3);
+        yield TextField::new('heroTitleStrokeWidth', 'Epaisseur du contour du titre')->hideOnIndex()->setHelp('Ex: 0.08rem')->setColumns(3);
+        yield TextField::new('heroTitleStrokeOpacity', 'Opacité du contour du titre')->hideOnIndex()->setHelp('Ex: 0.9 ou 90%')->setColumns(3);
 
         yield FormField::addTab('Recherche et CTA');
         yield TextField::new('primaryCtaLabel', 'Libellé du bouton principal')->hideOnIndex()->setColumns(6);

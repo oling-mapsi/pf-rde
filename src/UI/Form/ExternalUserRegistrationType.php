@@ -6,6 +6,7 @@ namespace App\UI\Form;
 
 use App\UI\Form\Model\ExternalUserRegistrationData;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
@@ -90,6 +91,17 @@ final class ExternalUserRegistrationType extends AbstractType
                 'constraints' => [
                     new Assert\NotBlank(),
                     new Assert\Length(min: 12, max: 4096),
+                ],
+            ])
+            ->add('privacyNoticeAccepted', CheckboxType::class, [
+                'label' => "J’ai pris connaissance des informations relatives au traitement de mes données personnelles.",
+                'help' => "Finalité : créer, activer, administrer et sécuriser votre compte professionnel, vérifier votre structure et vous permettre d’accéder aux services privés du portail.<br>Données traitées : identité, coordonnées, organisme, SIRET, adresse, motif de création du compte et données de connexion.<br>Durée de conservation : pendant la durée d’utilisation du compte, puis au maximum 3 ans après sa fermeture ou sa désactivation, sous réserve des obligations légales applicables.<br>Destinataires : seuls les services et agents habilités de Routes de Guadeloupe ainsi que les prestataires techniques autorisés, dans la limite de leurs missions.<br>Droits : accès, rectification, effacement, limitation, opposition et réclamation auprès de la CNIL, dans les conditions prévues par la réglementation applicable.<br>Contact DPO : via le <a href=\"/contact\">formulaire de contact</a> en précisant « DPO » dans l’objet, et informations complémentaires dans la <a href=\"/politique-confidentialite\">politique de confidentialité</a>.",
+                'help_html' => true,
+                'row_attr' => [
+                    'class' => 'form-row--consent',
+                ],
+                'constraints' => [
+                    new Assert\IsTrue(message: 'Vous devez prendre connaissance de ces informations pour créer le compte.'),
                 ],
             ]);
     }

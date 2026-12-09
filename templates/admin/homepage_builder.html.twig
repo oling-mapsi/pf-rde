@@ -3,17 +3,118 @@
 {% block content_title %}Builder de la page d’accueil{% endblock %}
 
 {% block main %}
+    {% set heroColorPresets = [
+        { label: 'Bleu', value: 'var(--color-brand-primary)', preview: '#0E5AA7' },
+        { label: 'Jaune', value: 'var(--color-brand-accent)', preview: '#F3C623' },
+        { label: 'Orange', value: 'var(--rdg-orange-road)', preview: '#EA5D29' },
+        { label: 'Titre', value: 'var(--color-text-heading)', preview: '#111827' },
+        { label: 'Texte', value: 'var(--color-text-default)', preview: '#1F2937' },
+        { label: 'Inverse', value: 'var(--color-text-inverse)', preview: '#FFFFFF' },
+        { label: 'Fond', value: 'var(--color-bg-default)', preview: '#FFFFFF' },
+        { label: 'Bordure', value: 'var(--color-border-default)', preview: '#D9E2EC' },
+    ] %}
     <style>
         .homepage-builder {
             display: grid;
             gap: 1.25rem;
         }
 
+        .homepage-builder__page-nav {
+            position: sticky;
+            top: .75rem;
+            z-index: 5;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .65rem;
+            padding: .85rem;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            background: color-mix(in srgb, var(--body-bg) 90%, white 10%);
+            box-shadow: 0 .8rem 1.8rem rgba(var(--rdg-ink-rgb), .06);
+            backdrop-filter: blur(8px);
+        }
+
+        .homepage-builder__page-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .55rem .9rem;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--body-bg) 92%, var(--rdg-ink) 8%);
+            color: var(--text-color);
+            font-size: .82rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .homepage-builder__page-link:hover,
+        .homepage-builder__page-link:focus-visible {
+            color: var(--color-brand-primary);
+            background: rgba(var(--rdg-orange-road-rgb), .12);
+        }
+
+        .homepage-builder__page-link.is-ghost {
+            background: transparent;
+            border: 1px dashed var(--border-color);
+        }
+
+        .homepage-builder__page-link span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.55rem;
+            height: 1.55rem;
+            border-radius: 999px;
+            background: rgba(var(--rdg-orange-road-rgb), .16);
+            color: var(--color-brand-primary);
+            font-size: .74rem;
+        }
+
         .homepage-builder__panel {
             background: var(--body-bg);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 1rem;
+            border-radius: 18px;
+            padding: 1.1rem;
+            box-shadow: 0 .7rem 1.8rem rgba(var(--rdg-ink-rgb), .04);
+        }
+
+        .homepage-builder__accordion {
+            overflow: hidden;
+        }
+
+        .homepage-builder__accordion-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .homepage-builder__accordion-head::-webkit-details-marker {
+            display: none;
+        }
+
+        .homepage-builder__accordion-chevron {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 999px;
+            background: rgba(var(--rdg-orange-road-rgb), .1);
+            color: var(--color-brand-primary);
+            font-weight: 800;
+            flex: 0 0 auto;
+            transition: transform .18s ease;
+        }
+
+        .homepage-builder__accordion[open] .homepage-builder__accordion-chevron {
+            transform: rotate(180deg);
+        }
+
+        .homepage-builder__accordion-body {
+            margin-top: 1rem;
         }
 
         .homepage-builder__grid {
@@ -42,6 +143,339 @@
             border-radius: 6px;
             padding: .65rem .75rem;
             width: 100%;
+        }
+
+        .homepage-builder__field small {
+            color: var(--text-muted);
+        }
+
+        .homepage-builder__hero-nav,
+        .homepage-builder__hero-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .homepage-builder__modebar,
+        .homepage-builder__section-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .homepage-builder__modebar {
+            margin: .85rem 0 1rem;
+        }
+
+        .homepage-builder__editor {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .homepage-builder__editor[data-editor-mode="compact"] {
+            gap: .8rem;
+        }
+
+        .homepage-builder__editor[data-editor-mode="compact"] .homepage-builder__editor-help {
+            display: none;
+        }
+
+        .homepage-builder__editor > .homepage-builder__grid {
+            display: contents;
+        }
+
+        .homepage-builder__editor-section {
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            background: color-mix(in srgb, var(--body-bg) 95%, var(--rdg-ink) 5%);
+            box-shadow: 0 .4rem 1rem rgba(var(--rdg-ink-rgb), .04);
+        }
+
+        .homepage-builder__editor-section[hidden] {
+            display: none;
+        }
+
+        .homepage-builder__editor-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: .75rem;
+            margin-bottom: .85rem;
+        }
+
+        .homepage-builder__editor-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .homepage-builder__editor-help {
+            margin: .18rem 0 0;
+            color: var(--text-muted);
+            font-size: .86rem;
+            line-height: 1.4;
+        }
+
+        .homepage-builder__toggle[data-mode].is-active {
+            color: var(--color-brand-primary);
+            border-color: rgba(var(--rdg-orange-road-rgb), .35);
+            background: rgba(var(--rdg-orange-road-rgb), .1);
+        }
+
+        .homepage-builder__hero-nav {
+            margin-bottom: 1rem;
+        }
+
+        .homepage-builder__hero-nav a,
+        .homepage-builder__summary-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            padding: .45rem .8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--body-bg) 94%, var(--rdg-ink) 6%);
+            color: var(--text-muted);
+            font-size: .8rem;
+            font-weight: 800;
+            line-height: 1;
+            text-decoration: none;
+        }
+
+        .homepage-builder__summary-pill::before {
+            content: '';
+            width: .55rem;
+            height: .55rem;
+            border-radius: 999px;
+            background: rgba(var(--rdg-ink-rgb), .14);
+        }
+
+        .homepage-builder__hero-nav a:hover,
+        .homepage-builder__hero-nav a:focus-visible,
+        .homepage-builder__summary-pill.is-active {
+            color: var(--color-brand-primary);
+            border-color: rgba(var(--rdg-orange-road-rgb), .35);
+            background: rgba(var(--rdg-orange-road-rgb), .08);
+        }
+
+        .homepage-builder__summary-pill.is-active::before {
+            background: var(--rdg-orange-road);
+        }
+
+        .homepage-builder__hero-layout {
+            display: grid;
+            gap: 1.25rem;
+            grid-template-columns: minmax(0, 1fr);
+            align-items: start;
+        }
+
+        .homepage-builder__control-row,
+        .homepage-builder__chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .45rem;
+        }
+
+        .homepage-builder__chips--palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(8.4rem, 1fr));
+            gap: .55rem;
+        }
+
+        .homepage-builder__toggle,
+        .homepage-builder__chip {
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: .42rem .8rem;
+            background: var(--body-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: .82rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .homepage-builder__toggle.is-active,
+        .homepage-builder__chip:hover,
+        .homepage-builder__chip:focus-visible {
+            color: var(--color-brand-primary);
+            border-color: rgba(var(--rdg-orange-road-rgb), .35);
+            background: rgba(var(--rdg-orange-road-rgb), .1);
+        }
+
+        .homepage-builder__chip[data-value=""] {
+            color: var(--text-muted);
+        }
+
+        .homepage-builder__chip {
+            align-items: center;
+            display: inline-flex;
+            gap: .4rem;
+            min-height: 2.35rem;
+        }
+
+        .homepage-builder__chip-swatch {
+            display: block;
+            width: 1.15rem;
+            height: 1.15rem;
+            border-radius: .45rem;
+            background: var(--chip-color, transparent);
+            border: 1px solid rgba(var(--rdg-ink-rgb), .15);
+            flex: 0 0 auto;
+        }
+
+        .homepage-builder__chip--rich {
+            justify-content: center;
+            min-width: 0;
+            width: 2.85rem;
+            height: 2.85rem;
+            padding: .18rem;
+            min-height: 2.85rem;
+        }
+
+        .homepage-builder__chip[style*="--chip-color"] {
+            background:
+                linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0)),
+                color-mix(in srgb, var(--chip-color) 72%, white 28%);
+            border-color: color-mix(in srgb, var(--chip-color) 55%, rgba(var(--rdg-ink-rgb), .14) 45%);
+            color: var(--color-text-heading);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+        }
+
+        .homepage-builder__chip--rich[style*="--chip-color"] {
+            background: color-mix(in srgb, var(--body-bg) 88%, var(--rdg-ink) 12%);
+            border-color: color-mix(in srgb, var(--chip-color) 45%, rgba(var(--rdg-ink-rgb), .16) 55%);
+            box-shadow: 0 .2rem .6rem rgba(var(--rdg-ink-rgb), .06);
+        }
+
+        .homepage-builder__chip[style*="--chip-color"]:hover,
+        .homepage-builder__chip[style*="--chip-color"]:focus-visible {
+            background:
+                linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0)),
+                color-mix(in srgb, var(--chip-color) 82%, white 18%);
+        }
+
+        .homepage-builder__chip--rich .homepage-builder__chip-swatch {
+            width: 100%;
+            height: 100%;
+            border-radius: .7rem;
+            background:
+                linear-gradient(135deg, rgba(255,255,255,.3), rgba(255,255,255,0)),
+                var(--chip-color, transparent);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.32);
+        }
+
+        .homepage-builder__chip--rich:hover .homepage-builder__chip-swatch,
+        .homepage-builder__chip--rich:focus-visible .homepage-builder__chip-swatch {
+            transform: scale(1.04);
+        }
+
+        .homepage-builder__field.is-disabled {
+            opacity: .56;
+        }
+
+        .homepage-builder__field.is-disabled input,
+        .homepage-builder__field.is-disabled select,
+        .homepage-builder__field.is-disabled textarea,
+        .homepage-builder__field.is-disabled button {
+            pointer-events: none;
+        }
+
+        .homepage-builder__field-head {
+            align-items: center;
+            display: flex;
+            justify-content: space-between;
+            gap: .6rem;
+        }
+
+        .homepage-builder__field-action {
+            border: 0;
+            padding: 0;
+            background: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .homepage-builder__field-action:hover,
+        .homepage-builder__field-action:focus-visible {
+            color: var(--color-brand-primary);
+            text-decoration: underline;
+        }
+
+        .homepage-builder__field label {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+        }
+
+        .homepage-builder__color-control {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 11rem;
+            gap: .65rem;
+            align-items: stretch;
+        }
+
+        .homepage-builder__color-preview {
+            display: grid;
+            grid-template-columns: 2.6rem minmax(0, 1fr);
+            gap: .65rem;
+            align-items: center;
+            min-height: 3rem;
+            padding: .45rem .6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: color-mix(in srgb, var(--body-bg) 92%, var(--rdg-ink) 8%);
+        }
+
+        .homepage-builder__color-preview-swatch {
+            width: 2.6rem;
+            height: 2.6rem;
+            border-radius: .75rem;
+            background:
+                linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,0)),
+                var(--preview-color, transparent);
+            border: 1px solid rgba(var(--rdg-ink-rgb), .12);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
+        }
+
+        .homepage-builder__color-preview strong,
+        .homepage-builder__color-preview small {
+            display: block;
+            line-height: 1.2;
+        }
+
+        .homepage-builder__color-preview strong {
+            font-size: .8rem;
+        }
+
+        .homepage-builder__color-preview small {
+            color: var(--text-muted);
+            font-size: .74rem;
+        }
+
+        .homepage-builder__color-preview.is-empty .homepage-builder__color-preview-swatch {
+            background:
+                linear-gradient(135deg, rgba(255,255,255,.3), rgba(255,255,255,0)),
+                repeating-linear-gradient(135deg, rgba(var(--rdg-ink-rgb), .08) 0 8px, rgba(var(--rdg-ink-rgb), .02) 8px 16px);
+        }
+
+        .homepage-builder__range-wrap {
+            display: grid;
+            gap: .45rem;
+        }
+
+        .homepage-builder__range-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 5.5rem;
+            gap: .65rem;
+            align-items: center;
+        }
+
+        .homepage-builder__range-row input[type="range"] {
+            padding: 0;
         }
 
         .homepage-builder__quick-actions {
@@ -162,13 +596,14 @@
             align-items: center;
             background: var(--body-bg);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 14px;
             cursor: grab;
             display: grid;
-            gap: .85rem;
+            gap: 1rem;
             grid-template-columns: auto 1fr auto;
             list-style: none;
-            padding: .85rem;
+            padding: 1rem;
+            box-shadow: 0 .5rem 1.4rem rgba(var(--rdg-ink-rgb), .04);
         }
 
         .homepage-builder__section.is-dragging {
@@ -186,6 +621,40 @@
             margin: 0;
         }
 
+        .homepage-builder__section-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .4rem;
+            margin-top: .45rem;
+        }
+
+        .homepage-builder__badge {
+            display: inline-flex;
+            align-items: center;
+            padding: .28rem .55rem;
+            border-radius: 999px;
+            background: rgba(var(--rdg-orange-road-rgb), .1);
+            color: var(--color-brand-primary);
+            font-size: .74rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .homepage-builder__badge--status-published {
+            background: rgba(34, 197, 94, .12);
+            color: #15803d;
+        }
+
+        .homepage-builder__badge--status-draft {
+            background: rgba(245, 158, 11, .14);
+            color: #b45309;
+        }
+
+        .homepage-builder__badge--status-archived {
+            background: rgba(var(--rdg-ink-rgb), .1);
+            color: var(--text-muted);
+        }
+
         .homepage-builder__section-meta {
             color: var(--text-muted);
             font-size: .875rem;
@@ -196,12 +665,36 @@
             min-height: 1.4rem;
         }
 
+        .homepage-builder__stickybar {
+            position: sticky;
+            bottom: 1rem;
+            z-index: 8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+            flex-wrap: wrap;
+            padding: .85rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            background: color-mix(in srgb, var(--body-bg) 90%, white 10%);
+            box-shadow: 0 1rem 2.2rem rgba(var(--rdg-ink-rgb), .12);
+            backdrop-filter: blur(10px);
+        }
+
+        .homepage-builder__stickybar-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .55rem;
+            align-items: center;
+        }
+
         .homepage-builder__cards-section {
             display: grid;
             gap: .65rem;
-            padding: .85rem;
+            padding: 1rem;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 16px;
             background: var(--body-bg);
         }
 
@@ -227,77 +720,324 @@
         }
 
         @media (max-width: 760px) {
+            .homepage-builder__hero-layout,
             .homepage-builder__grid,
             .homepage-builder__section,
             .homepage-builder__quick-row,
             .homepage-builder__card-row {
                 grid-template-columns: 1fr;
             }
+
+            .homepage-builder__editor-head {
+                flex-direction: column;
+            }
+
+            .homepage-builder__color-control {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 
     <div class="homepage-builder">
-        <section class="homepage-builder__panel">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+        <nav class="homepage-builder__page-nav" aria-label="Navigation du builder">
+            <a class="homepage-builder__page-link" href="#builder-hero"><span>1</span>Hero</a>
+            <a class="homepage-builder__page-link" href="#builder-cards"><span>2</span>Cartes</a>
+            <a class="homepage-builder__page-link" href="#builder-themes"><span>3</span>Thèmes</a>
+            <a class="homepage-builder__page-link" href="#builder-order"><span>4</span>Ordre</a>
+            <button class="homepage-builder__page-link is-ghost" type="button" data-focus-target="#builder-hero">Focus hero</button>
+            <button class="homepage-builder__page-link is-ghost" type="button" data-focus-target="#builder-cards">Focus home</button>
+        </nav>
+
+        <details id="builder-hero" class="homepage-builder__panel homepage-builder__accordion" open>
+            <summary class="homepage-builder__accordion-head">
                 <div>
                     <h2 class="h4 mb-1">Héros</h2>
                     <p class="text-muted mb-0">Texte principal, recherche et appel à l’action de la première zone visible.</p>
                 </div>
-                <a class="btn btn-secondary" href="{{ heroCrudUrl }}">Mode CRUD complet</a>
+                <div class="d-flex align-items-center gap-2">
+                    <a class="btn btn-secondary" href="{{ heroCrudUrl }}">Mode CRUD complet</a>
+                    <span class="homepage-builder__accordion-chevron" aria-hidden="true">⌃</span>
+                </div>
+            </summary>
+            <div class="homepage-builder__accordion-body">
+            <nav class="homepage-builder__hero-nav" aria-label="Navigation rapide du builder">
+                <a href="#homepage-title">Contenu</a>
+                <a href="#homepage-background-image">Fond</a>
+                <a href="#homepage-title-color">Typo</a>
+                <a href="#homepage-title-stroke-enabled">Contour</a>
+                <a href="#homepage-cta-label">CTA</a>
+            </nav>
+            <div class="homepage-builder__hero-summary" data-hero-summary>
+                <span class="homepage-builder__summary-pill" data-summary-image>Sans image</span>
+                <span class="homepage-builder__summary-pill" data-summary-gradient>Fond uni</span>
+                <span class="homepage-builder__summary-pill" data-summary-stroke>Contour actif</span>
+            </div>
+            <div class="homepage-builder__modebar" data-hero-modebar>
+                <button class="homepage-builder__toggle is-active" type="button" data-mode="compact">Mode compact</button>
+                <button class="homepage-builder__toggle" type="button" data-mode="advanced">Mode avancé</button>
             </div>
 
-            <form method="post">
-                <input type="hidden" name="_token" value="{{ csrf_token('homepage_builder') }}">
-                <div class="homepage-builder__grid">
+            <div class="homepage-builder__hero-layout">
+                <form id="homepage-hero-form" method="post" data-hero-form>
+                    <input type="hidden" name="_token" value="{{ csrf_token('homepage_builder') }}">
+                    <div class="homepage-builder__grid homepage-builder__editor" data-hero-editor>
                     <div class="homepage-builder__field">
                         <label for="homepage-name">Nom interne</label>
                         <input id="homepage-name" name="name" value="{{ homepage.name }}">
                     </div>
                     <div class="homepage-builder__field homepage-builder__field--wide">
                         <label for="homepage-title">Titre</label>
-                        <input id="homepage-title" name="heroTitle" value="{{ homepage.heroTitle }}" required>
+                        <input id="homepage-title" name="heroTitle" value="{{ homepage.heroTitle }}" required data-preview-input="title">
+                    </div>
+                    <div class="homepage-builder__field">
+                        <label for="homepage-search-intro">Libellé au-dessus</label>
+                        <input id="homepage-search-intro" name="searchIntro" value="{{ homepage.searchIntro }}" data-preview-input="eyebrow">
                     </div>
                     <div class="homepage-builder__field homepage-builder__field--wide">
                         <label for="homepage-baseline">Introduction</label>
-                        <textarea id="homepage-baseline" name="heroBaseline" rows="3">{{ homepage.heroBaseline }}</textarea>
+                        <textarea id="homepage-baseline" name="heroBaseline" rows="3" data-preview-input="baseline">{{ homepage.heroBaseline }}</textarea>
                     </div>
                     <div class="homepage-builder__field homepage-builder__field--wide">
-                        <label for="homepage-background-image">Image de fond du héros</label>
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-background-image">Image de fond du héros</label>
+                            <button class="homepage-builder__field-action" type="button" data-clear-target="#homepage-background-image">Supprimer</button>
+                        </div>
                         <input
                             id="homepage-background-image"
                             name="heroBackgroundImagePath"
                             value="{{ homepage.heroBackgroundImagePath }}"
                             placeholder="/uploads/content/... ou https://..."
+                            data-preview-input="background-image"
                         >
+                        <small>Laisse vide pour tester le vrai mode sans image.</small>
+                    </div>
+                    <div class="homepage-builder__field">
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-background-color">Fond uni</label>
+                            <button class="homepage-builder__field-action" type="button" data-clear-target="#homepage-background-color">Reset</button>
+                        </div>
+                        <div class="homepage-builder__color-control">
+                            <input id="homepage-background-color" name="heroBackgroundColor" value="{{ homepage.heroBackgroundColor }}" placeholder="var(--color-bg-default)" data-preview-input="background-color">
+                            <div class="homepage-builder__color-preview" data-color-preview-for="homepage-background-color">
+                                <span class="homepage-builder__color-preview-swatch"></span>
+                                <div><strong>Aperçu</strong><small>Fond du hero</small></div>
+                            </div>
+                        </div>
+                        <div class="homepage-builder__chips homepage-builder__chips--palette">
+                            {% for preset in heroColorPresets %}
+                                <button class="homepage-builder__chip homepage-builder__chip--rich" type="button" data-apply-value="#homepage-background-color" data-value="{{ preset.value }}" style="--chip-color: {{ preset.preview }};" aria-label="{{ preset.label }}" title="{{ preset.label }}"><span class="homepage-builder__chip-swatch"></span></button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="homepage-builder__field">
+                        <label for="homepage-background-gradient-enabled">Dégradé activé</label>
+                        <select id="homepage-background-gradient-enabled" name="heroBackgroundUseGradient" data-preview-input="gradient-enabled">
+                            <option value="0" {{ not homepage.heroBackgroundUseGradient ? 'selected' : '' }}>Non</option>
+                            <option value="1" {{ homepage.heroBackgroundUseGradient ? 'selected' : '' }}>Oui</option>
+                        </select>
+                    </div>
+                    <div class="homepage-builder__field" data-gradient-field>
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-background-gradient-from">Dégradé couleur 1</label>
+                            <button class="homepage-builder__field-action" type="button" data-clear-target="#homepage-background-gradient-from">Reset</button>
+                        </div>
+                        <div class="homepage-builder__color-control">
+                            <input id="homepage-background-gradient-from" name="heroBackgroundGradientFromColor" value="{{ homepage.heroBackgroundGradientFromColor }}" placeholder="var(--color-brand-primary)" data-preview-input="gradient-from">
+                            <div class="homepage-builder__color-preview" data-color-preview-for="homepage-background-gradient-from">
+                                <span class="homepage-builder__color-preview-swatch"></span>
+                                <div><strong>Aperçu</strong><small>Départ</small></div>
+                            </div>
+                        </div>
+                        <div class="homepage-builder__chips homepage-builder__chips--palette">
+                            {% for preset in heroColorPresets %}
+                                <button class="homepage-builder__chip homepage-builder__chip--rich" type="button" data-apply-value="#homepage-background-gradient-from" data-value="{{ preset.value }}" style="--chip-color: {{ preset.preview }};" aria-label="{{ preset.label }}" title="{{ preset.label }}"><span class="homepage-builder__chip-swatch"></span></button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="homepage-builder__field" data-gradient-field>
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-background-gradient-via">Dégradé couleur 2</label>
+                            <button class="homepage-builder__field-action" type="button" data-clear-target="#homepage-background-gradient-via">Retirer</button>
+                        </div>
+                        <input id="homepage-background-gradient-via" name="heroBackgroundGradientViaColor" value="{{ homepage.heroBackgroundGradientViaColor }}" placeholder="optionnelle" data-preview-input="gradient-via">
+                    </div>
+                    <div class="homepage-builder__field" data-gradient-field>
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-background-gradient-to">Dégradé couleur 3</label>
+                            <button class="homepage-builder__field-action" type="button" data-clear-target="#homepage-background-gradient-to">Reset</button>
+                        </div>
+                        <div class="homepage-builder__color-control">
+                            <input id="homepage-background-gradient-to" name="heroBackgroundGradientToColor" value="{{ homepage.heroBackgroundGradientToColor }}" placeholder="var(--color-brand-accent)" data-preview-input="gradient-to">
+                            <div class="homepage-builder__color-preview" data-color-preview-for="homepage-background-gradient-to">
+                                <span class="homepage-builder__color-preview-swatch"></span>
+                                <div><strong>Aperçu</strong><small>Arrivée</small></div>
+                            </div>
+                        </div>
+                        <div class="homepage-builder__chips homepage-builder__chips--palette">
+                            {% for preset in heroColorPresets %}
+                                <button class="homepage-builder__chip homepage-builder__chip--rich" type="button" data-apply-value="#homepage-background-gradient-to" data-value="{{ preset.value }}" style="--chip-color: {{ preset.preview }};" aria-label="{{ preset.label }}" title="{{ preset.label }}"><span class="homepage-builder__chip-swatch"></span></button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="homepage-builder__field" data-gradient-field>
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-background-gradient-angle">Angle du dégradé</label>
+                        </div>
+                        <div class="homepage-builder__range-wrap">
+                            <div class="homepage-builder__range-row">
+                                <input id="homepage-background-gradient-angle-range" type="range" min="0" max="360" step="1" value="135" data-sync-target="#homepage-background-gradient-angle" data-sync-unit="deg">
+                                <input id="homepage-background-gradient-angle" name="heroBackgroundGradientAngle" value="{{ homepage.heroBackgroundGradientAngle }}" placeholder="135deg" data-preview-input="gradient-angle">
+                            </div>
+                        </div>
                     </div>
                     <div class="homepage-builder__field homepage-builder__field--wide">
                         <label for="homepage-search-placeholder">Placeholder de recherche</label>
-                        <input id="homepage-search-placeholder" name="searchPlaceholder" value="{{ homepage.searchPlaceholder }}">
+                        <input id="homepage-search-placeholder" name="searchPlaceholder" value="{{ homepage.searchPlaceholder }}" data-preview-input="search-placeholder">
+                    </div>
+                    <div class="homepage-builder__field">
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-eyebrow-color">Couleur du libellé</label>
+                        </div>
+                        <div class="homepage-builder__color-control">
+                            <input id="homepage-eyebrow-color" name="heroEyebrowColor" value="{{ homepage.heroEyebrowColor }}" placeholder="var(--color-text-muted)" data-preview-input="eyebrow-color">
+                            <div class="homepage-builder__color-preview" data-color-preview-for="homepage-eyebrow-color">
+                                <span class="homepage-builder__color-preview-swatch"></span>
+                                <div><strong>Aperçu</strong><small>Libellé</small></div>
+                            </div>
+                        </div>
+                        <div class="homepage-builder__chips homepage-builder__chips--palette">
+                            {% for preset in heroColorPresets %}
+                                <button class="homepage-builder__chip homepage-builder__chip--rich" type="button" data-apply-value="#homepage-eyebrow-color" data-value="{{ preset.value }}" style="--chip-color: {{ preset.preview }};" aria-label="{{ preset.label }}" title="{{ preset.label }}"><span class="homepage-builder__chip-swatch"></span></button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="homepage-builder__field">
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-title-color">Couleur du titre</label>
+                        </div>
+                        <div class="homepage-builder__color-control">
+                            <input id="homepage-title-color" name="heroTitleColor" value="{{ homepage.heroTitleColor }}" placeholder="var(--color-text-heading)" data-preview-input="title-color">
+                            <div class="homepage-builder__color-preview" data-color-preview-for="homepage-title-color">
+                                <span class="homepage-builder__color-preview-swatch"></span>
+                                <div><strong>Aperçu</strong><small>Titre</small></div>
+                            </div>
+                        </div>
+                        <div class="homepage-builder__chips homepage-builder__chips--palette">
+                            {% for preset in heroColorPresets %}
+                                <button class="homepage-builder__chip homepage-builder__chip--rich" type="button" data-apply-value="#homepage-title-color" data-value="{{ preset.value }}" style="--chip-color: {{ preset.preview }};" aria-label="{{ preset.label }}" title="{{ preset.label }}"><span class="homepage-builder__chip-swatch"></span></button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="homepage-builder__field">
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-baseline-color">Couleur de l’introduction</label>
+                        </div>
+                        <div class="homepage-builder__color-control">
+                            <input id="homepage-baseline-color" name="heroBaselineColor" value="{{ homepage.heroBaselineColor }}" placeholder="var(--color-text-default)" data-preview-input="baseline-color">
+                            <div class="homepage-builder__color-preview" data-color-preview-for="homepage-baseline-color">
+                                <span class="homepage-builder__color-preview-swatch"></span>
+                                <div><strong>Aperçu</strong><small>Intro</small></div>
+                            </div>
+                        </div>
+                        <div class="homepage-builder__chips homepage-builder__chips--palette">
+                            {% for preset in heroColorPresets %}
+                                <button class="homepage-builder__chip homepage-builder__chip--rich" type="button" data-apply-value="#homepage-baseline-color" data-value="{{ preset.value }}" style="--chip-color: {{ preset.preview }};" aria-label="{{ preset.label }}" title="{{ preset.label }}"><span class="homepage-builder__chip-swatch"></span></button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="homepage-builder__field">
+                        <label for="homepage-title-size">Taille du titre</label>
+                        <input id="homepage-title-size" name="heroTitleFontSize" value="{{ homepage.heroTitleFontSize }}" placeholder="var(--font-size-h1)" data-preview-input="title-size">
+                        <div class="homepage-builder__chips">
+                            <button class="homepage-builder__chip" type="button" data-apply-value="#homepage-title-size" data-value="var(--font-size-h1)">H1</button>
+                            <button class="homepage-builder__chip" type="button" data-apply-value="#homepage-title-size" data-value="var(--font-size-h2)">H2</button>
+                            <button class="homepage-builder__chip" type="button" data-apply-value="#homepage-title-size" data-value="clamp(2rem, 4.8vw, 3.55rem)">Hero</button>
+                        </div>
+                    </div>
+                    <div class="homepage-builder__field">
+                        <label for="homepage-baseline-size">Taille de l’introduction</label>
+                        <input id="homepage-baseline-size" name="heroBaselineFontSize" value="{{ homepage.heroBaselineFontSize }}" placeholder="var(--font-size-body)" data-preview-input="baseline-size">
+                        <div class="homepage-builder__chips">
+                            <button class="homepage-builder__chip" type="button" data-apply-value="#homepage-baseline-size" data-value="var(--font-size-body)">Body</button>
+                            <button class="homepage-builder__chip" type="button" data-apply-value="#homepage-baseline-size" data-value="var(--font-size-h6)">H6</button>
+                            <button class="homepage-builder__chip" type="button" data-apply-value="#homepage-baseline-size" data-value="1.08rem">Hero</button>
+                        </div>
+                    </div>
+                    <div class="homepage-builder__field">
+                        <label for="homepage-title-stroke-enabled">Contour du titre</label>
+                        <select id="homepage-title-stroke-enabled" name="heroTitleStrokeEnabled" data-preview-input="stroke-enabled">
+                            <option value="1" {{ homepage.heroTitleStrokeEnabled ? 'selected' : '' }}>Oui</option>
+                            <option value="0" {{ not homepage.heroTitleStrokeEnabled ? 'selected' : '' }}>Non</option>
+                        </select>
+                    </div>
+                    <div class="homepage-builder__field" data-stroke-field>
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-title-stroke-color">Couleur du contour</label>
+                        </div>
+                        <div class="homepage-builder__color-control">
+                            <input id="homepage-title-stroke-color" name="heroTitleStrokeColor" value="{{ homepage.heroTitleStrokeColor }}" placeholder="var(--color-bg-default)" data-preview-input="stroke-color">
+                            <div class="homepage-builder__color-preview" data-color-preview-for="homepage-title-stroke-color">
+                                <span class="homepage-builder__color-preview-swatch"></span>
+                                <div><strong>Aperçu</strong><small>Contour</small></div>
+                            </div>
+                        </div>
+                        <div class="homepage-builder__chips homepage-builder__chips--palette">
+                            {% for preset in heroColorPresets %}
+                                <button class="homepage-builder__chip homepage-builder__chip--rich" type="button" data-apply-value="#homepage-title-stroke-color" data-value="{{ preset.value }}" style="--chip-color: {{ preset.preview }};" aria-label="{{ preset.label }}" title="{{ preset.label }}"><span class="homepage-builder__chip-swatch"></span></button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="homepage-builder__field" data-stroke-field>
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-title-stroke-width">Epaisseur du contour</label>
+                        </div>
+                        <div class="homepage-builder__range-wrap">
+                            <div class="homepage-builder__range-row">
+                                <input id="homepage-title-stroke-width-range" type="range" min="0" max="8" step="1" value="2" data-sync-target="#homepage-title-stroke-width" data-sync-unit="px">
+                                <input id="homepage-title-stroke-width" name="heroTitleStrokeWidth" value="{{ homepage.heroTitleStrokeWidth }}" placeholder="2px" data-preview-input="stroke-width">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="homepage-builder__field" data-stroke-field>
+                        <div class="homepage-builder__field-head">
+                            <label for="homepage-title-stroke-opacity">Opacité du contour</label>
+                        </div>
+                        <div class="homepage-builder__range-wrap">
+                            <div class="homepage-builder__range-row">
+                                <input id="homepage-title-stroke-opacity-range" type="range" min="0" max="100" step="1" value="100" data-sync-target="#homepage-title-stroke-opacity" data-sync-unit="%">
+                                <input id="homepage-title-stroke-opacity" name="heroTitleStrokeOpacity" value="{{ homepage.heroTitleStrokeOpacity }}" placeholder="90%" data-preview-input="stroke-opacity">
+                            </div>
+                        </div>
                     </div>
                     <div class="homepage-builder__field">
                         <label for="homepage-cta-label">Bouton principal</label>
-                        <input id="homepage-cta-label" name="primaryCtaLabel" value="{{ homepage.primaryCtaLabel }}">
+                        <input id="homepage-cta-label" name="primaryCtaLabel" value="{{ homepage.primaryCtaLabel }}" data-preview-input="cta-label">
                     </div>
                     <div class="homepage-builder__field">
                         <label for="homepage-cta-url">URL du bouton</label>
                         <input id="homepage-cta-url" name="primaryCtaUrl" value="{{ homepage.primaryCtaUrl }}">
                     </div>
-                </div>
-                <div class="mt-3">
-                    <button class="btn btn-primary" type="submit">Enregistrer le héros</button>
-                </div>
-            </form>
-        </section>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-primary" type="submit">Enregistrer le héros</button>
+                    </div>
+                </form>
 
-        <section class="homepage-builder__panel">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            </div>
+            </div>
+        </details>
+
+        <details id="builder-cards" class="homepage-builder__panel homepage-builder__accordion">
+            <summary class="homepage-builder__accordion-head">
                 <div>
                     <h2 class="h4 mb-1">Images des cartes (sections)</h2>
                     <p class="text-muted mb-0">Modifiez ici les visuels et textes des cartes, dont les entrées du bloc “Solliciter”, sans passer par le JSON brut.</p>
                 </div>
-            </div>
+                <span class="homepage-builder__accordion-chevron" aria-hidden="true">⌃</span>
+            </summary>
+            <div class="homepage-builder__accordion-body">
 
-            <form method="post">
+            <form id="homepage-cards-form" method="post">
                 <input type="hidden" name="_form" value="section_cards">
                 <input type="hidden" name="_token" value="{{ csrf_token('homepage_section_cards') }}">
                 <div class="homepage-builder__quick-actions">
@@ -349,16 +1089,21 @@
                     <button class="btn btn-primary" type="submit">Enregistrer les sections</button>
                 </div>
             </form>
-        </section>
+            </div>
+        </details>
 
-        <section class="homepage-builder__panel">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+        <details id="builder-themes" class="homepage-builder__panel homepage-builder__accordion">
+            <summary class="homepage-builder__accordion-head">
                 <div>
                     <h2 class="h4 mb-1">Thèmes cartothèque mis en avant (héros)</h2>
                     <p class="text-muted mb-0">Tous les thèmes cochés “mise en avant” apparaissent automatiquement sous le héros.</p>
                 </div>
-                <a class="btn btn-primary" href="{{ ea_url().unsetAll().setController(themeCrudController).setAction('index') }}">Gérer les thèmes</a>
-            </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a class="btn btn-primary" href="{{ ea_url().unsetAll().setController(themeCrudController).setAction('index') }}">Gérer les thèmes</a>
+                    <span class="homepage-builder__accordion-chevron" aria-hidden="true">⌃</span>
+                </div>
+            </summary>
+            <div class="homepage-builder__accordion-body">
 
             <div class="homepage-builder__quick-actions">
                 {% for theme in featuredThemes %}
@@ -377,7 +1122,13 @@
                         </div>
                         <div class="homepage-builder__field">
                             <label>Couleur</label>
-                            <input value="{{ theme.colorHex }}" readonly>
+                            <div class="homepage-builder__color-control">
+                                <input value="{{ theme.colorHex }}" readonly>
+                                <div class="homepage-builder__color-preview {{ theme.colorHex ? '' : 'is-empty' }}" style="{% if theme.colorHex %}--preview-color: {{ theme.colorHex }};{% endif %}">
+                                    <span class="homepage-builder__color-preview-swatch"></span>
+                                    <div><strong>Aperçu</strong><small>Thème</small></div>
+                                </div>
+                            </div>
                         </div>
                         <div class="homepage-builder__field">
                             <label>Position</label>
@@ -391,16 +1142,21 @@
                     <a class="btn btn-secondary" href="{{ ea_url().unsetAll().setController(themeCrudController).setAction('new') }}">Créer un thème</a>
                 </div>
             </div>
-        </section>
+            </div>
+        </details>
 
-        <section class="homepage-builder__panel">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+        <details id="builder-order" class="homepage-builder__panel homepage-builder__accordion">
+            <summary class="homepage-builder__accordion-head">
                 <div>
                     <h2 class="h4 mb-1">Sections</h2>
                     <p class="text-muted mb-0">Glissez les blocs pour modifier l’ordre d’affichage, puis enregistrez.</p>
                 </div>
-                <a class="btn btn-primary" href="{{ newSectionUrl }}">Créer une section</a>
-            </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a class="btn btn-primary" href="{{ newSectionUrl }}">Créer une section</a>
+                    <span class="homepage-builder__accordion-chevron" aria-hidden="true">⌃</span>
+                </div>
+            </summary>
+            <div class="homepage-builder__accordion-body">
 
             <div
                 data-homepage-builder
@@ -413,9 +1169,11 @@
                             <span class="homepage-builder__handle" aria-hidden="true">↕</span>
                             <div>
                                 <p class="homepage-builder__section-title">{{ section.title ?: section.name }}</p>
-                                <p class="homepage-builder__section-meta">
-                                    #{{ section.position }} · {{ section.type }} · {{ section.status }}
-                                </p>
+                                <div class="homepage-builder__section-badges">
+                                    <span class="homepage-builder__badge">#{{ section.position }}</span>
+                                    <span class="homepage-builder__badge">{{ section.type }}</span>
+                                    <span class="homepage-builder__badge homepage-builder__badge--status-{{ section.status|lower }}">{{ section.status }}</span>
+                                </div>
                             </div>
                             <a class="btn btn-secondary" href="{{ ea_url().unsetAll().setController(sectionCrudController).setAction('edit').setEntityId(section.id) }}">Modifier</a>
                         </li>
@@ -433,11 +1191,341 @@
                     <span class="homepage-builder__status text-muted" data-order-status aria-live="polite"></span>
                 </div>
             </div>
-        </section>
+            </div>
+        </details>
+
+        <div class="homepage-builder__stickybar">
+            <div class="homepage-builder__stickybar-group">
+                <button class="btn btn-primary" type="submit" form="homepage-hero-form">Enregistrer le hero</button>
+                <button class="btn btn-secondary" type="submit" form="homepage-cards-form">Enregistrer les cartes</button>
+                <button class="btn btn-secondary" type="button" data-save-order {{ sections is empty ? 'disabled' : '' }}>Enregistrer l’ordre</button>
+            </div>
+            <div class="homepage-builder__stickybar-group">
+                <button class="btn btn-light" type="button" data-focus-target="#builder-hero">Focus hero</button>
+                <button class="btn btn-light" type="button" data-focus-target="#builder-cards">Focus home</button>
+            </div>
+        </div>
     </div>
 
-    <script>
-        (() => {
+        <script>
+            (() => {
+                const heroForm = document.querySelector('[data-hero-form]');
+                if (heroForm) {
+                const summaryImageNode = document.querySelector('[data-summary-image]');
+                const summaryGradientNode = document.querySelector('[data-summary-gradient]');
+                const summaryStrokeNode = document.querySelector('[data-summary-stroke]');
+                const gradientFields = [...document.querySelectorAll('[data-gradient-field]')];
+                const strokeFields = [...document.querySelectorAll('[data-stroke-field]')];
+
+                const getInput = (name) => heroForm.querySelector(`[name="${name}"]`);
+                const titleInput = getInput('heroTitle');
+                const eyebrowInput = getInput('searchIntro');
+                const baselineInput = getInput('heroBaseline');
+                const backgroundImageInput = getInput('heroBackgroundImagePath');
+                const backgroundColorInput = getInput('heroBackgroundColor');
+                const gradientEnabledInput = getInput('heroBackgroundUseGradient');
+                const gradientFromInput = getInput('heroBackgroundGradientFromColor');
+                const gradientViaInput = getInput('heroBackgroundGradientViaColor');
+                const gradientToInput = getInput('heroBackgroundGradientToColor');
+                const gradientAngleInput = getInput('heroBackgroundGradientAngle');
+                const eyebrowColorInput = getInput('heroEyebrowColor');
+                const titleColorInput = getInput('heroTitleColor');
+                const baselineColorInput = getInput('heroBaselineColor');
+                const titleSizeInput = getInput('heroTitleFontSize');
+                const baselineSizeInput = getInput('heroBaselineFontSize');
+                const strokeEnabledInput = getInput('heroTitleStrokeEnabled');
+                const strokeColorInput = getInput('heroTitleStrokeColor');
+                const strokeWidthInput = getInput('heroTitleStrokeWidth');
+                const strokeOpacityInput = getInput('heroTitleStrokeOpacity');
+                const placeholderInput = getInput('searchPlaceholder');
+                const ctaLabelInput = getInput('primaryCtaLabel');
+                const ctaUrlInput = getInput('primaryCtaUrl');
+                const modeButtons = [...document.querySelectorAll('[data-mode]')];
+                const editor = heroForm.querySelector('[data-hero-editor]');
+                const previewColorMap = {
+                    'var(--color-brand-primary)': '#0E5AA7',
+                    'var(--color-brand-accent)': '#F3C623',
+                    'var(--rdg-orange-road)': '#EA5D29',
+                    'var(--color-text-heading)': '#111827',
+                    'var(--color-text-default)': '#1F2937',
+                    'var(--color-text-inverse)': '#FFFFFF',
+                    'var(--color-bg-default)': '#FFFFFF',
+                    'var(--color-border-default)': '#D9E2EC',
+                };
+                const recommendedDefaults = {
+                    name: 'Accueil principal',
+                    heroTitle: 'La plateforme Open Data et SIG de Routes de Guadeloupe',
+                    searchIntro: 'Explorer les ressources du portail',
+                    heroBaseline: 'Plateforme de référence pour la cartographie routière de la Guadeloupe. Cartothèque statique, cartes interactives, information usagers et services agents.',
+                    searchPlaceholder: 'Rechercher une carte, un jeu de données ou une ressource SIG',
+                    primaryCtaLabel: '',
+                    primaryCtaUrl: '',
+                    heroBackgroundImagePath: '',
+                    heroBackgroundColor: '',
+                    heroBackgroundUseGradient: '0',
+                    heroBackgroundGradientFromColor: '',
+                    heroBackgroundGradientViaColor: '',
+                    heroBackgroundGradientToColor: '',
+                    heroBackgroundGradientAngle: '135deg',
+                    heroEyebrowColor: '',
+                    heroTitleColor: '',
+                    heroBaselineColor: '',
+                    heroTitleFontSize: 'clamp(2rem, 4.8vw, 3.55rem)',
+                    heroBaselineFontSize: '1.08rem',
+                    heroTitleStrokeEnabled: '1',
+                    heroTitleStrokeColor: '',
+                    heroTitleStrokeWidth: '2px',
+                    heroTitleStrokeOpacity: '100%',
+                };
+
+                const setFieldValue = (fieldName, value) => {
+                    const input = getInput(fieldName);
+                    if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement || input instanceof HTMLSelectElement)) {
+                        return;
+                    }
+
+                    input.value = value;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                };
+
+                if (editor) {
+                    const fieldNode = (id) => document.querySelector(`#${id}`)?.closest('.homepage-builder__field');
+                    const sections = [
+                        {
+                            key: 'content',
+                            title: 'Contenu',
+                            help: 'Structure du message éditorial et des textes visibles en premier.',
+                            fields: ['homepage-name', 'homepage-title', 'homepage-search-intro', 'homepage-baseline'],
+                            advanced: ['homepage-name'],
+                        },
+                        {
+                            key: 'background',
+                            title: 'Fond',
+                            help: 'Image, fond uni et dégradé du hero.',
+                            fields: ['homepage-background-image', 'homepage-background-color', 'homepage-background-gradient-enabled', 'homepage-background-gradient-from', 'homepage-background-gradient-via', 'homepage-background-gradient-to', 'homepage-background-gradient-angle'],
+                            advanced: ['homepage-background-gradient-via', 'homepage-background-gradient-angle'],
+                        },
+                        {
+                            key: 'typo',
+                            title: 'Typo',
+                            help: 'Couleurs et tailles du libellé, du titre et de l’introduction.',
+                            fields: ['homepage-search-placeholder', 'homepage-eyebrow-color', 'homepage-title-color', 'homepage-baseline-color', 'homepage-title-size', 'homepage-baseline-size'],
+                            advanced: ['homepage-search-placeholder', 'homepage-baseline-size'],
+                        },
+                        {
+                            key: 'stroke',
+                            title: 'Contour',
+                            help: 'Activation et réglages fins du contour du titre.',
+                            fields: ['homepage-title-stroke-enabled', 'homepage-title-stroke-color', 'homepage-title-stroke-width', 'homepage-title-stroke-opacity'],
+                            advanced: ['homepage-title-stroke-opacity'],
+                        },
+                        {
+                            key: 'cta',
+                            title: 'CTA',
+                            help: 'Présence du bouton principal et destination.',
+                            fields: ['homepage-cta-label', 'homepage-cta-url'],
+                            advanced: ['homepage-cta-url'],
+                        },
+                    ];
+
+                    const fragment = document.createDocumentFragment();
+                    sections.forEach((section) => {
+                        const sectionElement = document.createElement('section');
+                        sectionElement.className = 'homepage-builder__editor-section';
+                        sectionElement.dataset.section = section.key;
+
+                        const header = document.createElement('div');
+                        header.className = 'homepage-builder__editor-head';
+                        header.innerHTML = `
+                            <div>
+                                <h3 class="homepage-builder__editor-title">${section.title}</h3>
+                                <p class="homepage-builder__editor-help">${section.help}</p>
+                            </div>
+                            <div class="homepage-builder__section-actions">
+                                <button class="homepage-builder__field-action" type="button" data-reset-section="${section.key}">Valeurs recommandées</button>
+                            </div>
+                        `;
+
+                        const grid = document.createElement('div');
+                        grid.className = 'homepage-builder__grid';
+
+                        section.fields.forEach((fieldId) => {
+                            const node = fieldNode(fieldId);
+                            if (!node) {
+                                return;
+                            }
+                            if (section.advanced.includes(fieldId)) {
+                                node.dataset.modeVisibility = 'advanced';
+                            }
+                            grid.appendChild(node);
+                        });
+
+                        sectionElement.append(header, grid);
+                        fragment.appendChild(sectionElement);
+                    });
+
+                    editor.innerHTML = '';
+                    editor.appendChild(fragment);
+
+                    const sectionDefaultMap = {
+                        content: ['name', 'heroTitle', 'searchIntro', 'heroBaseline'],
+                        background: ['heroBackgroundImagePath', 'heroBackgroundColor', 'heroBackgroundUseGradient', 'heroBackgroundGradientFromColor', 'heroBackgroundGradientViaColor', 'heroBackgroundGradientToColor', 'heroBackgroundGradientAngle'],
+                        typo: ['searchPlaceholder', 'heroEyebrowColor', 'heroTitleColor', 'heroBaselineColor', 'heroTitleFontSize', 'heroBaselineFontSize'],
+                        stroke: ['heroTitleStrokeEnabled', 'heroTitleStrokeColor', 'heroTitleStrokeWidth', 'heroTitleStrokeOpacity'],
+                        cta: ['primaryCtaLabel', 'primaryCtaUrl'],
+                    };
+
+                    document.querySelectorAll('[data-reset-section]').forEach((button) => {
+                        button.addEventListener('click', () => {
+                            const fields = sectionDefaultMap[button.dataset.resetSection] || [];
+                            fields.forEach((fieldName) => {
+                                setFieldValue(fieldName, recommendedDefaults[fieldName] ?? '');
+                            });
+                        });
+                    });
+                }
+                const syncRangeFromInput = (rangeInput) => {
+                    const target = document.querySelector(rangeInput.dataset.syncTarget);
+                    if (!target) {
+                        return;
+                    }
+                    const unit = rangeInput.dataset.syncUnit || '';
+                    const trimmed = target.value.trim();
+                    const match = trimmed.match(/-?\d+(?:[.,]\d+)?/);
+                    if (match) {
+                        rangeInput.value = Number.parseFloat(match[0].replace(',', '.'));
+                    } else if (!trimmed) {
+                        target.value = `${rangeInput.value}${unit}`;
+                    }
+                };
+
+                const refreshColorPreviews = () => {
+                    document.querySelectorAll('[data-color-preview-for]').forEach((preview) => {
+                        const input = document.getElementById(preview.dataset.colorPreviewFor);
+                        if (!(input instanceof HTMLInputElement)) {
+                            return;
+                        }
+
+                        const value = input.value.trim();
+                        const resolvedValue = previewColorMap[value] || value;
+                        preview.classList.toggle('is-empty', value === '');
+                        if (resolvedValue) {
+                            preview.style.setProperty('--preview-color', resolvedValue);
+                        } else {
+                            preview.style.removeProperty('--preview-color');
+                        }
+                    });
+                };
+
+                const refreshHeroFormState = () => {
+                    const gradientEnabled = (gradientEnabledInput?.value || '0') === '1';
+                    gradientFields.forEach((field) => field.classList.toggle('is-disabled', !gradientEnabled));
+
+                    const strokeEnabled = (strokeEnabledInput?.value || '1') === '1';
+                    strokeFields.forEach((field) => field.classList.toggle('is-disabled', !strokeEnabled));
+
+                    const hasImage = (backgroundImageInput?.value || '').trim() !== '';
+                    const hasGradientFrom = (gradientFromInput?.value || '').trim() !== '';
+                    const hasGradientVia = (gradientViaInput?.value || '').trim() !== '';
+                    const hasGradientTo = (gradientToInput?.value || '').trim() !== '';
+                    const gradientLabel = gradientEnabled && hasGradientFrom && hasGradientTo
+                        ? (hasGradientVia ? 'Dégradé 3 tons' : 'Dégradé 2 tons')
+                        : 'Fond uni';
+
+                    if (summaryImageNode) {
+                        summaryImageNode.textContent = hasImage ? 'Image active' : 'Sans image';
+                        summaryImageNode.classList.toggle('is-active', hasImage);
+                    }
+                    if (summaryGradientNode) {
+                        summaryGradientNode.textContent = gradientLabel;
+                        summaryGradientNode.classList.toggle('is-active', gradientEnabled && hasGradientFrom && hasGradientTo);
+                    }
+                    if (summaryStrokeNode) {
+                        summaryStrokeNode.textContent = strokeEnabled ? 'Contour actif' : 'Sans contour';
+                        summaryStrokeNode.classList.toggle('is-active', strokeEnabled);
+                    }
+
+                    refreshColorPreviews();
+                };
+
+                heroForm.querySelectorAll('input, textarea, select').forEach((field) => {
+                    field.addEventListener('input', refreshHeroFormState);
+                    field.addEventListener('change', refreshHeroFormState);
+                });
+
+                document.querySelectorAll('[data-apply-value]').forEach((button) => {
+                    button.addEventListener('click', () => {
+                        const target = document.querySelector(button.dataset.applyValue);
+                        if (!(target instanceof HTMLInputElement)) {
+                            return;
+                        }
+                        target.value = button.dataset.value || '';
+                        target.dispatchEvent(new Event('input', { bubbles: true }));
+                    });
+                });
+
+                document.querySelectorAll('[data-clear-target]').forEach((button) => {
+                    button.addEventListener('click', () => {
+                        const target = document.querySelector(button.dataset.clearTarget);
+                        if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) {
+                            return;
+                        }
+                        target.value = '';
+                        target.dispatchEvent(new Event('input', { bubbles: true }));
+                    });
+                });
+
+                document.querySelectorAll('[data-sync-target]').forEach((rangeInput) => {
+                    syncRangeFromInput(rangeInput);
+                    rangeInput.addEventListener('input', () => {
+                        const target = document.querySelector(rangeInput.dataset.syncTarget);
+                        if (!(target instanceof HTMLInputElement)) {
+                            return;
+                        }
+                        const unit = rangeInput.dataset.syncUnit || '';
+                        target.value = `${rangeInput.value}${unit}`;
+                        target.dispatchEvent(new Event('input', { bubbles: true }));
+                    });
+                });
+
+                [gradientAngleInput, strokeWidthInput, strokeOpacityInput].forEach((input) => {
+                    input?.addEventListener('input', () => {
+                        document.querySelectorAll('[data-sync-target]').forEach((rangeInput) => syncRangeFromInput(rangeInput));
+                    });
+                });
+
+                const switchEditorMode = (mode) => {
+                    editor?.setAttribute('data-editor-mode', mode);
+                    modeButtons.forEach((button) => {
+                        button.classList.toggle('is-active', button.dataset.mode === mode);
+                    });
+                    document.querySelectorAll('[data-mode-visibility="advanced"]').forEach((node) => {
+                        node.hidden = mode !== 'advanced';
+                    });
+                };
+
+                modeButtons.forEach((button) => {
+                    button.addEventListener('click', () => switchEditorMode(button.dataset.mode || 'compact'));
+                });
+
+                document.querySelectorAll('[data-focus-target]').forEach((button) => {
+                    button.addEventListener('click', () => {
+                        const target = document.querySelector(button.dataset.focusTarget);
+                        if (!target) {
+                            return;
+                        }
+                        if (target instanceof HTMLDetailsElement) {
+                            target.open = true;
+                        }
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+
+                switchEditorMode('compact');
+                refreshHeroFormState();
+                }
+
             const builder = document.querySelector('[data-homepage-builder]');
             if (!builder) {
                 return;

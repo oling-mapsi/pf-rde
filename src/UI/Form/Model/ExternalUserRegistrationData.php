@@ -15,4 +15,5 @@ final class ExternalUserRegistrationData
     public string $accountRequestReason = '';
     public ?string $websiteUrl = null;
     public string $password = '';
+    public bool $privacyNoticeAccepted = false;
 }
