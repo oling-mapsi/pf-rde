@@ -5266,6 +5266,30 @@ tbody tr:hover {
     margin-inline: auto;
 }
 
+.auth-panel .registration-privacy-notice {
+    margin-top: 0.25rem;
+    padding: 0.8rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-surface-alt);
+    box-shadow: none;
+}
+
+.auth-panel .registration-privacy-notice .form-row--consent label {
+    font-size: 0.86rem;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+}
+
+.auth-panel .registration-privacy-notice .form-row--consent .help-text {
+    font-size: 0.76rem;
+    line-height: 1.45;
+}
+
+.auth-panel .registration-privacy-notice .form-row--consent input[type='checkbox'] {
+    width: 1rem;
+    height: 1rem;
+}
+
 /* Legal and long-form content */
 .legal-content,
 .rich-content {

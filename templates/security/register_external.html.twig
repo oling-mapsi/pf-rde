@@ -27,10 +27,14 @@
                     {{ form_row(form.accountRequestReason) }}
                     {{ form_row(form.password.first) }}
                     {{ form_row(form.password.second) }}
-                    <section class="request-form-section request-form-section--consent">
-                        {{ form_row(form.privacyNoticeAccepted) }}
+                    <section class="request-form-section request-form-section--consent registration-privacy-notice">
+                        <div class="request-form-grid">
+                            <div class="request-form-grid__full">{{ form_row(form.privacyNoticeAccepted) }}</div>
+                        </div>
                     </section>
-                    <button type="submit" class="btn btn-primary">Créer mon compte</button>
+                    <div class="request-form-shell__actions">
+                        <button type="submit" class="btn btn-primary">Créer mon compte</button>
+                    </div>
                 {{ form_end(form) }}
 
                 <p class="mt-3">Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>
