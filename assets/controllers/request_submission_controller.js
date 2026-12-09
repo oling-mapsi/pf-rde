@@ -43,7 +43,7 @@ export default class extends Controller {
             return 'professional';
         }
 
-        return this.requesterTypeTarget.value || 'usager';
+        return this.requesterTypeTargets.find((input) => input.checked)?.value || 'usager';
     }
 
     selectedRequestKinds() {

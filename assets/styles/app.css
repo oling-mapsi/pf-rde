@@ -5375,35 +5375,35 @@ tbody tr:hover {
     margin-inline: auto;
 }
 
-.auth-panel .registration-account-type {
+.registration-account-type {
     margin: 1.25rem 0;
 }
 
-.auth-panel .registration-account-type > label {
+.registration-account-type > label {
     display: block;
     margin-bottom: 0.6rem;
     font-weight: 700;
     color: var(--color-text-heading);
 }
 
-.auth-panel .registration-account-type > div {
+.registration-account-type > div {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.65rem;
 }
 
-.auth-panel .registration-account-type > div > div {
+.registration-account-type > div > div {
     position: relative;
 }
 
-.auth-panel .registration-account-type input[type='radio'] {
+.registration-account-type input[type='radio'] {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
 }
 
-.auth-panel .registration-account-type input[type='radio'] + label {
+.registration-account-type input[type='radio'] + label {
     display: flex;
     min-height: 3rem;
     align-items: center;
@@ -5419,13 +5419,13 @@ tbody tr:hover {
     transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
 }
 
-.auth-panel .registration-account-type input[type='radio']:checked + label {
+.registration-account-type input[type='radio']:checked + label {
     border-color: var(--color-brand-primary);
     background: rgba(var(--rdg-orange-road-rgb), 0.1);
     color: var(--color-brand-primary);
 }
 
-.auth-panel .registration-account-type input[type='radio']:focus-visible + label {
+.registration-account-type input[type='radio']:focus-visible + label {
     outline: 3px solid rgba(var(--rdg-orange-road-rgb), 0.24);
     outline-offset: 2px;
 }
@@ -5470,7 +5470,7 @@ tbody tr:hover {
 }
 
 @media (max-width: 520px) {
-    .auth-panel .registration-account-type > div {
+    .registration-account-type > div {
         grid-template-columns: 1fr;
     }
 }

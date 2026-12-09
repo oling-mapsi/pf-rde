@@ -31,14 +31,18 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
                 'label' => 'Type de demandeur',
                 'empty_data' => '',
                 'choices' => [
-                    'Usager' => ExternalResourceRequest::REQUESTER_TYPE_USAGER,
                     'Professionnel' => ExternalResourceRequest::REQUESTER_TYPE_PROFESSIONAL,
+                    'Usager' => ExternalResourceRequest::REQUESTER_TYPE_USAGER,
                 ],
-                'expanded' => false,
+                'expanded' => true,
+                'placeholder' => false,
+                'row_attr' => [
+                    'class' => 'registration-account-type',
+                ],
                 'constraints' => [
                     new Assert\NotBlank(message: 'Choisissez Usager ou Professionnel.'),
                 ],
-                'attr' => [
+                'choice_attr' => static fn (): array => [
                     'data-request-submission-target' => 'requesterType',
                     'data-action' => 'request-submission#refresh',
                 ],
