@@ -13,15 +13,25 @@
             </nav>
 
             <section class="card form-panel auth-panel">
-                <h1>Créer un compte externe professionnel</h1>
-                <p class="text-muted">Tous les champs sont obligatoires, sauf le site web.</p>
+                <h1>Créer un compte externe</h1>
+                <p class="text-muted">Choisissez d’abord votre profil. Les informations de société ne sont demandées qu’aux professionnels.</p>
 
-                {{ form_start(form) }}
+                {{ form_start(form, {
+                    attr: {
+                        'data-controller': 'external-registration',
+                        'data-external-registration-lookup-url-value': path('app_register_external_siret_lookup')
+                    }
+                }) }}
+                    {{ form_row(form.accountType) }}
+                    <section class="registration-professional-fields" data-external-registration-target="professionalField" hidden>
+                        <h2>Informations de la structure</h2>
+                        {{ form_row(form.companySiret) }}
+                        <p class="registration-siret-status" data-external-registration-target="siretStatus" aria-live="polite"></p>
+                        {{ form_row(form.organizationName) }}
+                        {{ form_row(form.websiteUrl) }}
+                    </section>
                     {{ form_row(form.firstName) }}
                     {{ form_row(form.lastName) }}
-                    {{ form_row(form.organizationName) }}
-                    {{ form_row(form.companySiret) }}
-                    {{ form_row(form.websiteUrl) }}
                     {{ form_row(form.email) }}
                     {{ form_row(form.postalAddress) }}
                     {{ form_row(form.accountRequestReason) }}

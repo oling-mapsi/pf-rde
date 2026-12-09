@@ -44,6 +44,7 @@ final class ExtranetController extends AbstractController
 
         $effectiveUserType = $godModeService->getEffectiveUserType($user) ?? $user->getUserType();
         $isAgentExtranet = \in_array($effectiveUserType, User::ssoAccountTypes(), true);
+        $isUsagerExtranet = $effectiveUserType === User::TYPE_EXTERNAL_USAGER;
         $allowedScopes = $visibilityScopeResolver->resolveForUser($user);
         $externalRequests = $externalResourceRequestRepository->findLatestForUser($user);
         $agentRequests = $isAgentExtranet ? $agentRequestRepository->findLatestForUser($user) : [];
@@ -54,7 +55,9 @@ final class ExtranetController extends AbstractController
 
         return $this->render('extranet/dashboard.html.twig', [
             'isAgentExtranet' => $isAgentExtranet,
-            'extranetTitle' => $isAgentExtranet ? 'Espace extranet agent' : 'Espace extranet professionnel',
+            'extranetTitle' => $isAgentExtranet
+                ? 'Espace extranet agent'
+                : ($isUsagerExtranet ? 'Espace extranet usager' : 'Espace extranet professionnel'),
             'requestSummary' => [
                 'favorites' => \count($favoriteCards),
                 'external' => \count($externalRequests),

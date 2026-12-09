@@ -15,6 +15,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
@@ -26,7 +27,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final class RegistrationController extends AbstractController
 {
-    private const PRIVACY_NOTICE_VERSION = 'external-registration-v1';
+    private const PRIVACY_NOTICE_VERSION = 'external-registration-v2';
 
     public function __construct(
         private readonly MailerInterface $mailer,
@@ -57,15 +58,40 @@ final class RegistrationController extends AbstractController
             if ($userRepository->findOneBy(['email' => strtolower(trim($data->email))]) instanceof User) {
                 $this->addFlash('error', 'Un compte existe déjà avec cet email.');
             } else {
-                $siretValidation = $sireneSiretVerifier->validate($data->companySiret);
-                if (!$siretValidation->valid) {
-                    $form->get('companySiret')->addError(new \Symfony\Component\Form\FormError(
-                        $siretValidation->errorMessage ?? 'SIRET invalide.'
-                    ));
+                $isProfessional = $data->accountType === ExternalUserRegistrationData::ACCOUNT_TYPE_PROFESSIONAL;
+                $normalizedSiret = null;
 
-                    return $this->render('security/register_external.html.twig', [
-                        'form' => $form,
-                    ]);
+                if ($isProfessional) {
+                    $siretValidation = $sireneSiretVerifier->validate($data->companySiret);
+                    if (!$siretValidation->valid) {
+                        $form->get('companySiret')->addError(new \Symfony\Component\Form\FormError(
+                            $siretValidation->errorMessage ?? 'SIRET invalide.'
+                        ));
+
+                        return $this->render('security/register_external.html.twig', [
+                            'form' => $form,
+                        ]);
+                    }
+
+                    $normalizedSiret = $siretValidation->normalizedSiret;
+                    $data->organizationName = $siretValidation->companyName ?? trim($data->organizationName);
+                    if ($data->organizationName === '') {
+                        $form->get('organizationName')->addError(new \Symfony\Component\Form\FormError(
+                            'Le nom de la société n’a pas pu être récupéré. Renseignez-le manuellement.'
+                        ));
+
+                        return $this->render('security/register_external.html.twig', [
+                            'form' => $form,
+                        ]);
+                    }
+
+                    if ($siretValidation->postalAddress !== null) {
+                        $data->postalAddress = $siretValidation->postalAddress;
+                    }
+                } else {
+                    $data->organizationName = '';
+                    $data->companySiret = '';
+                    $data->websiteUrl = null;
                 }
 
                 $roleExternal = $roleRepository->findOneBy(['code' => 'ROLE_EXTERNAL']);
@@ -84,12 +110,12 @@ final class RegistrationController extends AbstractController
 
                 $user = (new User())
                     ->setEmail($data->email)
-                    ->setUserType(User::TYPE_EXTERNAL)
+                    ->setUserType($isProfessional ? User::TYPE_EXTERNAL : User::TYPE_EXTERNAL_USAGER)
                     ->setFirstName($data->firstName)
                     ->setLastName($data->lastName)
-                    ->setOrganizationName($data->organizationName)
-                    ->setCompanySiret($siretValidation->normalizedSiret)
-                    ->setWebsiteUrl($data->websiteUrl)
+                    ->setOrganizationName($isProfessional ? $data->organizationName : null)
+                    ->setCompanySiret($normalizedSiret)
+                    ->setWebsiteUrl($isProfessional ? $data->websiteUrl : null)
                     ->setPostalAddress($data->postalAddress)
                     ->setAccountRequestReason($data->accountRequestReason)
                     ->setPrivacyNoticeAcceptedAt(new \DateTimeImmutable())
@@ -130,6 +156,27 @@ final class RegistrationController extends AbstractController
 
         return $this->render('security/register_external.html.twig', [
             'form' => $form,
+        ]);
+    }
+
+    #[Route('/inscription/siret', name: 'app_register_external_siret_lookup', methods: ['GET'])]
+    public function lookupSiret(Request $request, SireneSiretVerifier $sireneSiretVerifier): JsonResponse
+    {
+        $siret = (string) $request->query->get('siret', '');
+        $validation = $sireneSiretVerifier->validate($siret);
+
+        if (!$validation->valid) {
+            return $this->json([
+                'ok' => false,
+                'message' => $validation->errorMessage ?? 'SIRET invalide.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        return $this->json([
+            'ok' => true,
+            'siret' => $validation->normalizedSiret,
+            'organizationName' => $validation->companyName,
+            'postalAddress' => $validation->postalAddress,
         ]);
     }
 
@@ -178,7 +225,7 @@ final class RegistrationController extends AbstractController
         $email = (new TemplatedEmail())
             ->from(new Address($this->registrationFromEmail, 'Routes de Guadeloupe'))
             ->to(new Address($user->getEmail(), $user->getDisplayName()))
-            ->subject('Confirmez votre compte externe professionnel')
+            ->subject('Confirmez votre compte externe')
             ->htmlTemplate('emails/external_registration_confirmation.html.twig')
             ->textTemplate('emails/external_registration_confirmation.txt.twig')
             ->context([

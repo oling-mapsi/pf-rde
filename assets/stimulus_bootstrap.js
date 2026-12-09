@@ -7,6 +7,7 @@ import SortTableController from './controllers/sort_table_controller.js';
 import InteractiveMapController from './controllers/interactive_map_controller.js';
 import RequestSubmissionController from './controllers/request_submission_controller.js';
 import AgentRequestSubmissionController from './controllers/agent_request_submission_controller.js';
+import ExternalRegistrationController from './controllers/external_registration_controller.js';
 
 const app = startStimulusApp();
 
@@ -18,3 +19,4 @@ app.register('sort-table', SortTableController);
 app.register('interactive-map', InteractiveMapController);
 app.register('request-submission', RequestSubmissionController);
 app.register('agent-request-submission', AgentRequestSubmissionController);
+app.register('external-registration', ExternalRegistrationController);

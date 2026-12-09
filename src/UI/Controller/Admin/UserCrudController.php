@@ -48,6 +48,7 @@ final class UserCrudController extends AbstractCrudController
                 'Comptes locaux' => [
                     User::TYPE_LABELS[User::TYPE_ADMIN_EXTERNAL] => User::TYPE_ADMIN_EXTERNAL,
                     User::TYPE_LABELS[User::TYPE_EXTERNAL] => User::TYPE_EXTERNAL,
+                    User::TYPE_LABELS[User::TYPE_EXTERNAL_USAGER] => User::TYPE_EXTERNAL_USAGER,
                 ],
                 'Comptes SSO' => [
                     User::TYPE_LABELS[User::TYPE_ADMIN_SSO] => User::TYPE_ADMIN_SSO,

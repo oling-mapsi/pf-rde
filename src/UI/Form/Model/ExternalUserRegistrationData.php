@@ -6,6 +6,10 @@ namespace App\UI\Form\Model;
 
 final class ExternalUserRegistrationData
 {
+    public const ACCOUNT_TYPE_PROFESSIONAL = 'professional';
+    public const ACCOUNT_TYPE_USAGER = 'usager';
+
+    public string $accountType = '';
     public string $firstName = '';
     public string $lastName = '';
     public string $organizationName = '';

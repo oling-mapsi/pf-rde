@@ -33,6 +33,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public const TYPE_AGENT_SSO = 'agent_sso';
     public const TYPE_EXTERNAL = 'external';
     public const TYPE_EXTERNAL_PROFESSIONAL = self::TYPE_EXTERNAL;
+    public const TYPE_EXTERNAL_USAGER = 'external_usager';
 
     public const AUTH_PROVIDER_LOCAL = 'local';
     public const AUTH_PROVIDER_SSO = 'sso';
@@ -42,7 +43,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         self::TYPE_ADMIN_SSO => 'Administrateur SSO',
         self::TYPE_MANAGER_SSO => 'Gestionnaire SSO',
         self::TYPE_AGENT_SSO => 'Agent SSO',
-        self::TYPE_EXTERNAL => 'Externe',
+        self::TYPE_EXTERNAL => 'Externe professionnel',
+        self::TYPE_EXTERNAL_USAGER => 'Externe usager',
     ];
 
     private const LEGACY_TYPE_MAP = [
@@ -437,6 +439,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         return \in_array($this->getUserType(), [
             self::TYPE_EXTERNAL,
+            self::TYPE_EXTERNAL_USAGER,
             self::TYPE_ADMIN_EXTERNAL,
         ], true);
     }
@@ -449,6 +452,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return [
             self::TYPE_ADMIN_EXTERNAL,
             self::TYPE_EXTERNAL,
+            self::TYPE_EXTERNAL_USAGER,
         ];
     }
 
@@ -502,6 +506,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             self::TYPE_MANAGER_SSO,
             self::TYPE_AGENT_SSO,
             self::TYPE_EXTERNAL => $normalized,
+            self::TYPE_EXTERNAL_USAGER => $normalized,
             default => self::TYPE_EXTERNAL,
         };
     }

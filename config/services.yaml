@@ -24,7 +24,7 @@ parameters:
     env(APP_GOD_MODE_EMAIL): 'florestan.rouet@oling.fr'
     env(APP_SIRENE_ENABLED): 'true'
     env(APP_SIRENE_API_TOKEN): ''
-    env(APP_SIRENE_SIRET_ENDPOINT_TEMPLATE): 'https://api.insee.fr/entreprises/sirene/V3.11/siret/{siret}'
+    env(APP_SIRENE_SIRET_ENDPOINT_TEMPLATE): 'https://api.insee.fr/api-sirene/3.11/siret/{siret}'
     env(APP_SIRENE_TIMEOUT_SECONDS): '8'
     env(APP_REGISTRATION_FROM_EMAIL): 'no-reply@routes-guadeloupe.local'
     app.security.password_min_length: '%env(int:APP_SECURITY_PASSWORD_MIN_LENGTH)%'

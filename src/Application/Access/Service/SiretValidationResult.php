@@ -11,16 +11,22 @@ final class SiretValidationResult
         public readonly string $normalizedSiret,
         public readonly ?string $errorMessage = null,
         public readonly ?string $companyName = null,
+        public readonly ?string $postalAddress = null,
     ) {
     }
 
-    public static function success(string $normalizedSiret, ?string $companyName = null): self
+    public static function success(
+        string $normalizedSiret,
+        ?string $companyName = null,
+        ?string $postalAddress = null,
+    ): self
     {
         return new self(
             valid: true,
             normalizedSiret: $normalizedSiret,
             errorMessage: null,
             companyName: $companyName,
+            postalAddress: $postalAddress,
         );
     }
 
