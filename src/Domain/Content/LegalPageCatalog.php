@@ -27,7 +27,7 @@ final class LegalPageCatalog
 <p>Le portail, sa base de données et ses fichiers applicatifs sont hébergés en France par <strong>OVH SAS</strong>, société par actions simplifiée au capital de 50 000 000 €, immatriculée au RCS de Lille Métropole sous le numéro 424 761 419, dont le siège social est situé 2 rue Kellermann, 59100 Roubaix, France.</p>
 <p>La région d’hébergement déclarée pour Routes de Guadeloupe est <strong>Gravelines (GRA), France</strong>.</p>
 <h2>Conception et réalisation</h2>
-<p>Ce site web a été réalisé par <strong>Oling Management et Technologies</strong>, Baie-Mahault, Guadeloupe.</p>
+<p>Ce site web a été réalisé par <strong>OLING Management et Cartophyl</strong>, Baie-Mahault, Guadeloupe.</p>
 <h2>Propriété intellectuelle et réutilisation</h2>
 <p>La structure du portail, les textes, photographies, éléments graphiques, cartes, bases documentaires, logos, icônes et logiciels sont protégés par les règles applicables à la propriété intellectuelle. Sauf mention ou licence contraire, leur reproduction, représentation, adaptation, extraction ou réutilisation, totale ou partielle, nécessite une autorisation préalable.</p>
 <p>Les jeux de données ou documents expressément diffusés en open data restent soumis à la licence indiquée sur leur fiche, notamment aux obligations d’attribution, de mention de la source et de respect de l’intégrité des données.</p>
