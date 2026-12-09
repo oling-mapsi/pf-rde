@@ -6,6 +6,29 @@
 {% set breadcrumbHomeLabel = app.user ? 'Extranet' : 'Accueil' %}
 
 {% block title %}{{ resolvedTitle }}{% endblock %}
+{% block metadata %}
+    {% if page and page.slug == 'mentions-legales' %}
+        <meta name="author" content="Oling Management et Technologies">
+        <meta name="creator" content="Oling Management et Technologies, Bémao, Guadeloupe">
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "Portail SIG Routes de Guadeloupe",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "Oling Management et Technologies",
+                    "address": {
+                        "@type": "PostalAddress",
+                        "addressLocality": "Bémao",
+                        "addressRegion": "Guadeloupe",
+                        "addressCountry": "FR"
+                    }
+                }
+            }
+        </script>
+    {% endif %}
+{% endblock %}
 {% block body_class %}public-page{% endblock %}
 
 {% block body %}
