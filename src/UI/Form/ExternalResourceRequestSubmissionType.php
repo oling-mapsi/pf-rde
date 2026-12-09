@@ -29,13 +29,14 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
         if ($showRequesterType) {
             $builder->add('requesterType', ChoiceType::class, [
                 'label' => 'Type de demandeur',
+                'empty_data' => '',
                 'choices' => [
                     'Usager' => ExternalResourceRequest::REQUESTER_TYPE_USAGER,
                     'Professionnel' => ExternalResourceRequest::REQUESTER_TYPE_PROFESSIONAL,
                 ],
                 'expanded' => false,
                 'constraints' => [
-                    new Assert\NotBlank(),
+                    new Assert\NotBlank(message: 'Choisissez Usager ou Professionnel.'),
                 ],
                 'attr' => [
                     'data-request-submission-target' => 'requesterType',
@@ -47,32 +48,40 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
         $builder
             ->add('lastName', TextType::class, [
                 'label' => 'Nom',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(max: 120),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Length(max: 120, maxMessage: 'Ce champ ne doit pas dépasser {{ limit }} caractères.'),
                 ],
             ])
             ->add('firstName', TextType::class, [
                 'label' => 'Prénom',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(max: 120),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Length(max: 120, maxMessage: 'Ce champ ne doit pas dépasser {{ limit }} caractères.'),
                 ],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Courriel',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Email(),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Email(message: 'Saisissez une adresse e-mail valide.'),
                 ],
             ]);
 
         if ($isPublicContext) {
             $builder->add('emailConfirmation', EmailType::class, [
                 'label' => 'Confirmation du courriel',
+                'empty_data' => '',
+                'attr' => [
+                    'data-match-name' => 'email',
+                    'data-match-message' => 'La confirmation du courriel doit être identique.',
+                ],
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Email(),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Email(message: 'Saisissez une adresse e-mail valide.'),
                 ],
             ]);
         }
@@ -83,7 +92,7 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
                 'required' => false,
                 'empty_data' => '',
                 'constraints' => [
-                    new Assert\Length(max: 32),
+                    new Assert\Length(max: 32, maxMessage: 'Le numéro ne doit pas dépasser {{ limit }} caractères.'),
                 ],
                 'row_attr' => [
                     'data-request-submission-target' => 'professionalField',
@@ -94,7 +103,7 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
                 'required' => false,
                 'empty_data' => '',
                 'constraints' => [
-                    new Assert\Length(max: 180),
+                    new Assert\Length(max: 180, maxMessage: 'Le nom ne doit pas dépasser {{ limit }} caractères.'),
                 ],
                 'row_attr' => [
                     'data-request-submission-target' => 'professionalField',
@@ -103,29 +112,37 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
             ->add('companySiret', TextType::class, [
                 'label' => 'Numéro SIRET',
                 'required' => false,
+                'attr' => [
+                    'inputmode' => 'numeric',
+                    'maxlength' => 14,
+                    'pattern' => '\\d{14}',
+                ],
                 'row_attr' => [
                     'data-request-submission-target' => 'professionalField',
                 ],
             ])
             ->add('postalCode', TextType::class, [
                 'label' => 'Code postal',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(max: 20),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Length(max: 20, maxMessage: 'Le code postal ne doit pas dépasser {{ limit }} caractères.'),
                 ],
             ])
             ->add('city', TextType::class, [
                 'label' => 'Ville',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(max: 120),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Length(max: 120, maxMessage: 'La ville ne doit pas dépasser {{ limit }} caractères.'),
                 ],
             ])
             ->add('subject', TextType::class, [
                 'label' => 'Objet / intitulé de la demande',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(max: 180),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Length(max: 180, maxMessage: "L’objet ne doit pas dépasser {{ limit }} caractères."),
                 ],
             ])
             ->add('requestKinds', ChoiceType::class, [
@@ -138,6 +155,9 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
                 'multiple' => true,
                 'constraints' => [
                     new Assert\Count(min: 1, minMessage: 'Sélectionnez au moins un type de demande.'),
+                ],
+                'row_attr' => [
+                    'data-public-required-group' => 'Sélectionnez au moins un type de demande.',
                 ],
                 'choice_attr' => static fn (): array => [
                     'data-action' => 'request-submission#refresh',
@@ -155,21 +175,32 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
                 'constraints' => [
                     new Assert\Count(min: 1, minMessage: 'Sélectionnez au moins un type de réseau.'),
                 ],
+                'row_attr' => [
+                    'data-public-required-group' => 'Sélectionnez au moins un type de réseau.',
+                ],
             ])
             ->add('message', TextareaType::class, [
                 'label' => 'Description de la demande',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(min: 10, max: 5000),
+                    new Assert\Sequentially([
+                        new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                        new Assert\Length(
+                            min: 10,
+                            max: 5000,
+                            minMessage: 'La description doit contenir au moins {{ limit }} caractères.',
+                            maxMessage: 'La description ne doit pas dépasser {{ limit }} caractères.',
+                        ),
+                    ]),
                 ],
-                'attr' => ['rows' => 7],
+                'attr' => ['rows' => 7, 'minlength' => 10, 'maxlength' => 5000],
             ])
             ->add('additionalInformation', TextareaType::class, [
                 'label' => 'Information complémentaire',
                 'required' => false,
                 'empty_data' => '',
                 'constraints' => [
-                    new Assert\Length(max: 3000),
+                    new Assert\Length(max: 3000, maxMessage: 'Ce champ ne doit pas dépasser {{ limit }} caractères.'),
                 ],
                 'attr' => ['rows' => 4],
             ])
@@ -188,6 +219,7 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
                 'required' => false,
                 'row_attr' => [
                     'data-request-submission-target' => 'dataSection',
+                    'data-public-required-group' => 'Sélectionnez au moins un format de données.',
                 ],
             ])
             ->add('projectionSystem', ChoiceType::class, [
@@ -217,6 +249,7 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
                 'required' => false,
                 'row_attr' => [
                     'data-request-submission-target' => 'mapSection',
+                    'data-public-required-group' => 'Sélectionnez au moins un format de carte.',
                 ],
             ])
             ->add('mapScale', ChoiceType::class, [

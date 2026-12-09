@@ -8,7 +8,7 @@ use App\Domain\Access\Entity\ExternalResourceRequest;
 
 final class ResourceRequestSubmissionData
 {
-    public string $requesterType = ExternalResourceRequest::REQUESTER_TYPE_USAGER;
+    public ?string $requesterType = ExternalResourceRequest::REQUESTER_TYPE_USAGER;
     public string $lastName = '';
     public string $firstName = '';
     public string $email = '';

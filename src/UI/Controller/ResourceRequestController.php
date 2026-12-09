@@ -344,7 +344,7 @@ final class ResourceRequestController extends AbstractController
     {
         $resourceRequest = (new ExternalResourceRequest())
             ->setRequester($requester)
-            ->setRequesterType($data->requesterType)
+            ->setRequesterType((string) $data->requesterType)
             ->setLastName($data->lastName)
             ->setFirstName($data->firstName)
             ->setEmail($data->email)

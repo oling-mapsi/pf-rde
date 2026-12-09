@@ -163,7 +163,10 @@
                 <div class="container mt-3">
                     {% for type, messages in flashes %}
                         {% for message in messages %}
-                            <div class="notice {{ type == 'error' ? 'notice-error' : (type == 'info' ? 'notice-info' : 'notice-success') }}">{{ message }}</div>
+                            <div class="notice {{ type == 'error' ? 'notice-error' : (type == 'info' ? 'notice-info' : 'notice-success') }}" role="{{ type == 'error' ? 'alert' : 'status' }}">
+                                <span class="notice__icon" aria-hidden="true">{{ type == 'error' ? '!' : (type == 'info' ? 'i' : '✓') }}</span>
+                                <span>{{ message }}</span>
+                            </div>
                         {% endfor %}
                     {% endfor %}
                 </div>

@@ -27,6 +27,7 @@ final class ExternalUserRegistrationType extends AbstractType
         $builder
             ->add('accountType', ChoiceType::class, [
                 'label' => 'Vous créez ce compte en tant que',
+                'empty_data' => '',
                 'choices' => [
                     'Professionnel' => ExternalUserRegistrationData::ACCOUNT_TYPE_PROFESSIONAL,
                     'Usager' => ExternalUserRegistrationData::ACCOUNT_TYPE_USAGER,
@@ -46,16 +47,18 @@ final class ExternalUserRegistrationType extends AbstractType
             ])
             ->add('firstName', TextType::class, [
                 'label' => 'Prénom',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(max: 120),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Length(max: 120, maxMessage: 'Ce champ ne doit pas dépasser {{ limit }} caractères.'),
                 ],
             ])
             ->add('lastName', TextType::class, [
                 'label' => 'Nom',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(max: 120),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Length(max: 120, maxMessage: 'Ce champ ne doit pas dépasser {{ limit }} caractères.'),
                 ],
             ])
             ->add('organizationName', TextType::class, [
@@ -64,7 +67,7 @@ final class ExternalUserRegistrationType extends AbstractType
                 'empty_data' => '',
                 'help' => 'Renseigné automatiquement après vérification du SIRET.',
                 'constraints' => [
-                    new Assert\Length(max: 180),
+                    new Assert\Length(max: 180, maxMessage: 'Le nom ne doit pas dépasser {{ limit }} caractères.'),
                 ],
                 'attr' => [
                     'data-external-registration-target' => 'organizationName',
@@ -79,6 +82,7 @@ final class ExternalUserRegistrationType extends AbstractType
                     'inputmode' => 'numeric',
                     'autocomplete' => 'off',
                     'maxlength' => 14,
+                    'pattern' => '\\d{14}',
                     'data-external-registration-target' => 'siret',
                     'data-action' => 'input->external-registration#scheduleLookup',
                 ],
@@ -87,22 +91,24 @@ final class ExternalUserRegistrationType extends AbstractType
                 'label' => 'Site web (optionnel)',
                 'required' => false,
                 'constraints' => [
-                    new Assert\Length(max: 512),
-                    new Assert\Url(protocols: ['http', 'https'], requireTld: false),
+                    new Assert\Length(max: 512, maxMessage: "L’adresse ne doit pas dépasser {{ limit }} caractères."),
+                    new Assert\Url(message: 'Saisissez une adresse web valide.', protocols: ['http', 'https'], requireTld: false),
                 ],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Email',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Email(),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Email(message: 'Saisissez une adresse e-mail valide.'),
                 ],
             ])
             ->add('postalAddress', TextareaType::class, [
                 'label' => 'Adresse',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(max: 255),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Length(max: 255, maxMessage: "L’adresse ne doit pas dépasser {{ limit }} caractères."),
                 ],
                 'attr' => [
                     'data-external-registration-target' => 'postalAddress',
@@ -110,23 +116,47 @@ final class ExternalUserRegistrationType extends AbstractType
             ])
             ->add('accountRequestReason', TextareaType::class, [
                 'label' => 'Pourquoi souhaitez-vous créer ce compte ?',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(min: 20, max: 2000),
+                    new Assert\Sequentially([
+                        new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                        new Assert\Length(
+                            min: 20,
+                            max: 2000,
+                            minMessage: 'Précisez votre besoin en au moins {{ limit }} caractères.',
+                            maxMessage: 'Ce champ ne doit pas dépasser {{ limit }} caractères.',
+                        ),
+                    ]),
                 ],
+                'attr' => ['minlength' => 20, 'maxlength' => 2000],
             ])
             ->add('password', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'invalid_message' => 'Les mots de passe ne correspondent pas.',
                 'first_options' => [
                     'label' => 'Mot de passe',
+                    'empty_data' => '',
+                    'attr' => ['minlength' => 12],
                 ],
                 'second_options' => [
                     'label' => 'Confirmer le mot de passe',
+                    'empty_data' => '',
+                    'attr' => [
+                        'minlength' => 12,
+                        'data-match-name' => 'first',
+                        'data-match-message' => 'Les mots de passe doivent être identiques.',
+                    ],
                 ],
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(min: 12, max: 4096),
+                    new Assert\Sequentially([
+                        new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                        new Assert\Length(
+                            min: 12,
+                            max: 4096,
+                            minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.',
+                            maxMessage: 'Le mot de passe est trop long.',
+                        ),
+                    ]),
                 ],
             ])
             ->add('privacyNoticeAccepted', CheckboxType::class, [

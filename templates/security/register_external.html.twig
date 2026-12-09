@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% form_theme form 'form/rdg_public_form_theme.html.twig' %}
 
 {% block title %}Inscription espace privé{% endblock %}
 
@@ -18,10 +19,13 @@
 
                 {{ form_start(form, {
                     attr: {
-                        'data-controller': 'external-registration',
+                        'class': 'public-form',
+                        'data-controller': 'external-registration public-form',
+                        'data-action': 'input->public-form#refresh change->public-form#refresh',
                         'data-external-registration-lookup-url-value': path('app_register_external_siret_lookup')
                     }
                 }) }}
+                    {% include 'public/_form_feedback.html.twig' with { form: form } only %}
                     {{ form_row(form.accountType) }}
                     <section class="registration-professional-fields" data-external-registration-target="professionalField" hidden>
                         <h2>Informations de la structure</h2>

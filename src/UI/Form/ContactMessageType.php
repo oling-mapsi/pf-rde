@@ -21,32 +21,45 @@ final class ContactMessageType extends AbstractType
         $builder
             ->add('fullName', TextType::class, [
                 'label' => 'Nom et prénom',
+                'empty_data' => '',
+                'attr' => ['maxlength' => 150],
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(max: 150),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Length(max: 150, maxMessage: 'Le nom ne doit pas dépasser {{ limit }} caractères.'),
                 ],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Email',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Email(),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Email(message: 'Saisissez une adresse e-mail valide.'),
                 ],
             ])
             ->add('subject', TextType::class, [
                 'label' => 'Objet',
+                'empty_data' => '',
+                'attr' => ['maxlength' => 255],
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(max: 255),
+                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                    new Assert\Length(max: 255, maxMessage: "L’objet ne doit pas dépasser {{ limit }} caractères."),
                 ],
             ])
             ->add('message', TextareaType::class, [
                 'label' => 'Message',
+                'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Length(min: 10, max: 4000),
+                    new Assert\Sequentially([
+                        new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
+                        new Assert\Length(
+                            min: 10,
+                            max: 4000,
+                            minMessage: 'Le message doit contenir au moins {{ limit }} caractères.',
+                            maxMessage: 'Le message ne doit pas dépasser {{ limit }} caractères.',
+                        ),
+                    ]),
                 ],
-                'attr' => ['rows' => 6],
+                'attr' => ['rows' => 6, 'minlength' => 10, 'maxlength' => 4000],
             ])
             ->add('privacyConsent', CheckboxType::class, [
                 'label' => "Je consens au traitement de mes données pour l'envoi et le traitement de ma demande de contact.",

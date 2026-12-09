@@ -11,9 +11,11 @@ export default class extends Controller {
         const isProfessional = this.currentRequesterType() === 'professional';
         this.professionalFieldTargets.forEach((field) => {
             field.hidden = !isProfessional;
+            this.toggleFields(field, isProfessional, isProfessional);
         });
         this.professionalSectionTargets.forEach((section) => {
             section.hidden = !isProfessional;
+            this.toggleFields(section, isProfessional, isProfessional);
         });
 
         const selectedKinds = this.selectedRequestKinds();
@@ -23,10 +25,12 @@ export default class extends Controller {
 
         this.dataSectionTargets.forEach((field) => {
             field.hidden = !wantsData;
+            this.toggleFields(field, wantsData);
         });
 
         this.mapSectionTargets.forEach((field) => {
             field.hidden = !wantsMap;
+            this.toggleFields(field, wantsMap);
         });
 
         this.deliverySectionTargets.forEach((section) => {
@@ -50,5 +54,13 @@ export default class extends Controller {
         return this.requestKindInputTargets
             .filter((input) => input.checked)
             .map((input) => input.value);
+    }
+
+    toggleFields(container, enabled, required = false) {
+        container.querySelectorAll('input, select, textarea').forEach((field) => {
+            field.disabled = !enabled;
+            field.required = enabled && required;
+            if (!enabled) field.setCustomValidity('');
+        });
     }
 }

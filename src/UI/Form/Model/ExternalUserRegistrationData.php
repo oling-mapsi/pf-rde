@@ -9,7 +9,7 @@ final class ExternalUserRegistrationData
     public const ACCOUNT_TYPE_PROFESSIONAL = 'professional';
     public const ACCOUNT_TYPE_USAGER = 'usager';
 
-    public string $accountType = '';
+    public ?string $accountType = null;
     public string $firstName = '';
     public string $lastName = '';
     public string $organizationName = '';

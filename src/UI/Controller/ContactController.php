@@ -47,10 +47,10 @@ final class ContactController extends AbstractController
             $entityManager->flush();
 
             if ($request->isXmlHttpRequest()) {
-                return new JsonResponse(['ok' => true, 'message' => 'Message envoye avec succes.']);
+                return new JsonResponse(['ok' => true, 'message' => 'Votre message a bien été envoyé.']);
             }
 
-            $this->addFlash('success', 'Votre message a ete transmis.');
+            $this->addFlash('success', 'Votre message a bien été envoyé.');
 
             return $this->redirectToRoute('app_contact');
         }

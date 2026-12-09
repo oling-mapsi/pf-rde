@@ -7,24 +7,39 @@ export default class extends Controller {
         event.preventDefault();
 
         const form = event.currentTarget;
-        const response = await fetch(form.action, {
-            method: form.method,
-            body: new FormData(form),
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-            },
-        });
+        const submitButton = form.querySelector('[type="submit"]');
+        submitButton?.setAttribute('aria-busy', 'true');
+        if (submitButton) submitButton.disabled = true;
 
-        const payload = await response.json();
+        try {
+            const response = await fetch(form.action, {
+                method: form.method,
+                body: new FormData(form),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+            const payload = await response.json();
 
-        if (!response.ok || !payload.ok) {
-            this.feedbackTarget.className = 'notice notice-error';
-            this.feedbackTarget.textContent = (payload.errors || ['Erreur de soumission.']).join(' ');
-            return;
+            if (!response.ok || !payload.ok) {
+                this.showFeedback('error', (payload.errors || ['La soumission a échoué. Vérifiez les champs.']).join(' '));
+                return;
+            }
+
+            this.showFeedback('success', payload.message || 'Votre demande a bien été envoyée.');
+            form.reset();
+        } catch (_error) {
+            this.showFeedback('error', 'Le message n’a pas pu être envoyé. Vérifiez votre connexion puis réessayez.');
+        } finally {
+            submitButton?.removeAttribute('aria-busy');
+            if (submitButton) submitButton.disabled = false;
         }
+    }
 
-        this.feedbackTarget.className = 'notice notice-success';
-        this.feedbackTarget.textContent = payload.message || 'Envoye.';
-        form.reset();
+    showFeedback(state, message) {
+        this.feedbackTarget.className = `public-form-feedback public-form-feedback--${state}`;
+        this.feedbackTarget.textContent = message;
+        this.feedbackTarget.hidden = false;
+        this.feedbackTarget.focus();
     }
 }

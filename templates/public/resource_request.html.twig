@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% form_theme form 'form/rdg_public_form_theme.html.twig' %}
 
 {% block title %}Demande de carte ou de données{% endblock %}
 
@@ -142,7 +143,12 @@
                         </div>
                     {% endif %}
 
-                    {{ form_start(form) }}
+                    {{ form_start(form, { attr: {
+                        'class': 'public-form',
+                        'data-controller': 'public-form',
+                        'data-action': 'input->public-form#refresh change->public-form#refresh'
+                    } }) }}
+                        {% include 'public/_form_feedback.html.twig' with { form: form } only %}
                         <div class="request-form-layout">
                             <section class="request-form-section">
                                 <div class="request-form-section__head">

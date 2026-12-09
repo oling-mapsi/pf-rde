@@ -35,6 +35,10 @@ export default class extends Controller {
             });
         });
 
+        if (this.hasSiretTarget) {
+            this.siretTarget.required = isProfessional;
+        }
+
         if (!isProfessional) {
             this.lookupAbortController?.abort();
             this.setStatus('');

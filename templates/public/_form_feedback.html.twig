@@ -1,0 +1,13 @@
+{% set hasErrors = form.vars.submitted and not form.vars.valid %}
+<div
+    class="public-form-feedback public-form-feedback--error"
+    role="alert"
+    tabindex="-1"
+    data-public-form-target="summary"
+    {% if asyncForm|default(false) %}data-async-form-target="feedback"{% endif %}
+    {% if not hasErrors %}hidden{% endif %}
+>
+    <strong>Le formulaire contient des erreurs.</strong>
+    <span>Vérifiez les champs signalés en rouge.</span>
+</div>
+<p class="public-form-required-note"><span aria-hidden="true">*</span> Champs obligatoires</p>

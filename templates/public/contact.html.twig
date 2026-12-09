@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% form_theme form 'form/rdg_public_form_theme.html.twig' %}
 
 {% block title %}Contact{% endblock %}
 
@@ -18,8 +19,12 @@
             </header>
 
             <section class="card form-panel" data-controller="async-form">
-                <div data-async-form-target="feedback"></div>
-                {{ form_start(form, { attr: { 'data-action': 'submit->async-form#submit' } }) }}
+                {{ form_start(form, { attr: {
+                    'class': 'public-form',
+                    'data-controller': 'public-form',
+                    'data-action': 'input->public-form#refresh change->public-form#refresh submit->async-form#submit'
+                } }) }}
+                    {% include 'public/_form_feedback.html.twig' with { form: form, asyncForm: true } only %}
                     <div class="request-form-layout">
                         <section class="request-form-section">
                             <div class="request-form-section__head">
