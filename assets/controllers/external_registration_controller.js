@@ -92,8 +92,7 @@ export default class extends Controller {
                 this.postalAddressTarget.value = payload.postalAddress;
             }
 
-            const companyLabel = payload.organizationName ? ` — ${payload.organizationName}` : '';
-            this.setStatus(`SIRET vérifié${companyLabel}.`, 'success');
+            this.setStatus('');
         } catch (error) {
             if (error.name !== 'AbortError') {
                 this.setStatus('Le service SIRENE est momentanément indisponible.', 'error');
