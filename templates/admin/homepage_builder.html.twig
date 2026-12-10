@@ -482,6 +482,51 @@
             text-decoration: underline;
         }
 
+        .homepage-builder__image-upload {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .65rem;
+            margin-bottom: .65rem;
+            padding: .7rem;
+            border: 1px dashed var(--border-color);
+            border-radius: 10px;
+            background: color-mix(in srgb, var(--body-bg) 94%, var(--rdg-ink) 6%);
+        }
+
+        .homepage-builder__image-upload.is-uploading {
+            opacity: .7;
+            pointer-events: none;
+        }
+
+        .homepage-builder__file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .homepage-builder__upload-status {
+            color: var(--text-muted);
+            font-size: .8rem;
+            line-height: 1.35;
+        }
+
+        .homepage-builder__upload-status[data-state="success"] {
+            color: var(--color-success, #16805c);
+            font-weight: 700;
+        }
+
+        .homepage-builder__upload-status[data-state="error"] {
+            color: var(--color-danger, #c62828);
+            font-weight: 700;
+        }
+
         .homepage-builder__field label {
             display: inline-flex;
             align-items: center;
@@ -876,6 +921,22 @@
                             <label for="homepage-background-image">Image de fond du héros</label>
                             <button class="homepage-builder__field-action" type="button" data-clear-target="#homepage-background-image">Supprimer</button>
                         </div>
+                        <div
+                            class="homepage-builder__image-upload"
+                            data-hero-image-uploader
+                            data-upload-url="{{ path('admin_page_content_image_upload') }}"
+                            data-upload-token="{{ csrf_token('page_content_image_upload') }}"
+                        >
+                            <label class="btn btn-secondary btn-sm mb-0" for="homepage-background-image-file">Choisir une image</label>
+                            <input
+                                class="homepage-builder__file-input"
+                                id="homepage-background-image-file"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp,image/gif"
+                                data-hero-image-upload
+                            >
+                            <span class="homepage-builder__upload-status" data-hero-image-upload-status aria-live="polite">JPG, PNG, WebP ou GIF — 5 Mo maximum.</span>
+                        </div>
                         <input
                             id="homepage-background-image"
                             name="heroBackgroundImagePath"
@@ -883,7 +944,7 @@
                             placeholder="/uploads/content/... ou https://..."
                             data-preview-input="background-image"
                         >
-                        <small>Laisse vide pour tester le vrai mode sans image.</small>
+                        <small>L’image importée renseigne automatiquement ce chemin. Une URL externe reste utilisable.</small>
                     </div>
                     <div class="homepage-builder__field">
                         <div class="homepage-builder__field-head">
@@ -1330,6 +1391,9 @@
                 const eyebrowInput = getInput('searchIntro');
                 const baselineInput = getInput('heroBaseline');
                 const backgroundImageInput = getInput('heroBackgroundImagePath');
+                const imageUploader = document.querySelector('[data-hero-image-uploader]');
+                const imageUploadInput = document.querySelector('[data-hero-image-upload]');
+                const imageUploadStatus = document.querySelector('[data-hero-image-upload-status]');
                 const backgroundColorInput = getInput('heroBackgroundColor');
                 const gradientEnabledInput = getInput('heroBackgroundUseGradient');
                 const gradientFromInput = getInput('heroBackgroundGradientFromColor');
@@ -1596,6 +1660,67 @@
 
                     refreshColorPreviews();
                 };
+
+                const setImageUploadStatus = (message, state = '') => {
+                    if (!imageUploadStatus) {
+                        return;
+                    }
+                    imageUploadStatus.textContent = message;
+                    imageUploadStatus.dataset.state = state;
+                };
+
+                imageUploadInput?.addEventListener('change', async () => {
+                    const file = imageUploadInput.files?.[0];
+                    if (!file || !imageUploader || !backgroundImageInput) {
+                        return;
+                    }
+
+                    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+                        setImageUploadStatus('Format refusé. Utilisez une image JPG, PNG, WebP ou GIF.', 'error');
+                        imageUploadInput.value = '';
+                        return;
+                    }
+
+                    if (file.size > 5_242_880) {
+                        setImageUploadStatus('Image trop volumineuse : 5 Mo maximum.', 'error');
+                        imageUploadInput.value = '';
+                        return;
+                    }
+
+                    const payload = new FormData();
+                    payload.append('file', file);
+                    imageUploadInput.disabled = true;
+                    imageUploader.classList.add('is-uploading');
+                    setImageUploadStatus('Téléversement en cours…');
+
+                    try {
+                        const response = await fetch(imageUploader.dataset.uploadUrl, {
+                            method: 'POST',
+                            headers: { 'X-CSRF-TOKEN': imageUploader.dataset.uploadToken || '' },
+                            body: payload,
+                        });
+                        const result = await response.json().catch(() => ({}));
+                        if (!response.ok) {
+                            throw new Error(result.error || 'Impossible de téléverser cette image.');
+                        }
+
+                        const imageUrl = result.url || result.location;
+                        if (!imageUrl) {
+                            throw new Error('Le serveur n’a pas retourné le chemin de l’image.');
+                        }
+
+                        backgroundImageInput.value = imageUrl;
+                        backgroundImageInput.dispatchEvent(new Event('input', { bubbles: true }));
+                        backgroundImageInput.dispatchEvent(new Event('change', { bubbles: true }));
+                        setImageUploadStatus('Image importée. Enregistre le héros pour la publier.', 'success');
+                    } catch (error) {
+                        setImageUploadStatus(error.message || 'Impossible de téléverser cette image.', 'error');
+                    } finally {
+                        imageUploadInput.disabled = false;
+                        imageUploadInput.value = '';
+                        imageUploader.classList.remove('is-uploading');
+                    }
+                });
 
                 heroForm.querySelectorAll('input, textarea, select').forEach((field) => {
                     field.addEventListener('input', refreshHeroFormState);
