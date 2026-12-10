@@ -84,7 +84,7 @@ final class AgentRequestCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         if (Crud::PAGE_EDIT === $pageName) {
-            yield FormField::addPanel('Traitement');
+            yield FormField::addFieldset('Traitement');
             yield ChoiceField::new('status', 'Statut')
                 ->setChoices(self::STATUS_CHOICES)
                 ->renderAsBadges(self::STATUS_BADGES)
@@ -94,7 +94,7 @@ final class AgentRequestCrudController extends AbstractCrudController
                 ->setColumns(4);
             yield DateTimeField::new('processedAt', 'Traitée le')
                 ->setColumns(4);
-            yield FormField::addPanel('Contexte');
+            yield FormField::addFieldset('Contexte');
             yield TextField::new('requestType', 'Type de ticket')->hideOnForm();
             yield TextField::new('requestKindLabel', 'Nature')->hideOnForm();
             yield TextField::new('urgencyLabel', 'Urgence')->hideOnForm();
@@ -119,10 +119,10 @@ final class AgentRequestCrudController extends AbstractCrudController
             ->setTemplatePath('admin/field/agent_request_attachments.html.twig');
 
         if (Crud::PAGE_DETAIL === $pageName) {
-            yield FormField::addPanel('Instruction');
+            yield FormField::addFieldset('Instruction');
             yield DateTimeField::new('processedAt', 'Traitée le');
             yield AssociationField::new('assignedTo', 'Assignée à');
-            yield FormField::addPanel('Demande');
+            yield FormField::addFieldset('Demande');
             yield TextareaField::new('description', 'Description');
             yield TextField::new('urgencyLabel', 'Urgence');
             yield TextField::new('requestKindLabel', 'Nature');
@@ -142,7 +142,7 @@ final class AgentRequestCrudController extends AbstractCrudController
             yield TextField::new('urgencyJustificationLabel', 'Justification urgence');
             yield Field::new('attachments', 'Pièces jointes')
                 ->setTemplatePath('admin/field/agent_request_attachments.html.twig');
-            yield FormField::addPanel('Traçabilité');
+            yield FormField::addFieldset('Traçabilité');
             yield DateTimeField::new('createdAt', 'Créée le');
             yield DateTimeField::new('updatedAt', 'Mise à jour le');
         }

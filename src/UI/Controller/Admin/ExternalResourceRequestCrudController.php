@@ -92,7 +92,7 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         if (Crud::PAGE_EDIT === $pageName) {
-            yield FormField::addPanel('Traitement');
+            yield FormField::addFieldset('Traitement');
             yield TextField::new('requestNumber', 'N°')->hideOnForm();
             yield ChoiceField::new('status', 'Statut')
                 ->setChoices(array_flip(ExternalResourceRequest::STATUS_LABELS))
@@ -101,7 +101,7 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
             yield DateTimeField::new('acknowledgedAt', 'Accusée le')->setColumns(4);
             yield DateTimeField::new('processedAt', 'Traitée le')->setColumns(4);
 
-            yield FormField::addPanel('Qualification');
+            yield FormField::addFieldset('Qualification');
             yield ChoiceField::new('requesterType', 'Profil')
                 ->setChoices(array_flip(ExternalResourceRequest::REQUESTER_TYPE_LABELS))
                 ->setColumns(4);
@@ -157,7 +157,7 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
         yield DateTimeField::new('processedAt', 'Traitée le')->hideOnIndex();
 
         if (Crud::PAGE_DETAIL === $pageName) {
-            yield FormField::addPanel('Demandeur');
+            yield FormField::addFieldset('Demandeur');
             yield TextField::new('requesterDisplayName', 'Nom complet');
             yield EmailField::new('email', 'Email');
             yield TextField::new('phoneNumber', 'Téléphone');
@@ -167,7 +167,7 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
             yield TextField::new('city', 'Ville');
             yield AssociationField::new('requester', 'Compte lié');
 
-            yield FormField::addPanel('Spécifications');
+            yield FormField::addFieldset('Spécifications');
             yield ArrayField::new('networkTypes', 'Réseaux');
             yield ArrayField::new('dataFormats', 'Formats données');
             yield TextField::new('projectionSystem', 'Projection');
@@ -175,7 +175,7 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
             yield TextField::new('mapScale', 'Échelle');
             yield TextField::new('deliveryDestination', 'Destination');
 
-            yield FormField::addPanel('Conformité');
+            yield FormField::addFieldset('Conformité');
             yield BooleanField::new('privacyConsent', 'Consentement RGPD');
             yield TextField::new('noticeVersion', 'Version mention');
             yield DateTimeField::new('createdAt', 'Créée le');
