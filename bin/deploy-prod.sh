@@ -2,8 +2,9 @@
 set -Eeuo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REMOTE_HOST="${REMOTE_HOST:-ubuntu@54.37.158.0}"
+REMOTE_HOST="${REMOTE_HOST:-ovh-vps-rdg-new}"
 REMOTE_APP_DIR="${REMOTE_APP_DIR:-/var/www/rdg.oling.fr}"
+HTTP_BASIC_AUTH="${HTTP_BASIC_AUTH:-}"
 REMOTE_URLS=(
   "https://sigr.routesdeguadeloupe.fr/"
   "https://sigr.routesdeguadeloupe.fr/connexion"
@@ -31,6 +32,15 @@ run() {
   if [[ "$DRY_RUN" -eq 0 ]]; then
     "$@"
   fi
+}
+
+check_http() {
+  local url="$1"
+  local curl_args=(-kfsSIL)
+  if [[ -n "$HTTP_BASIC_AUTH" ]]; then
+    curl_args+=(--user "$HTTP_BASIC_AUTH")
+  fi
+  curl "${curl_args[@]}" "$url" >/dev/null
 }
 
 usage() {
@@ -89,6 +99,7 @@ command -v git >/dev/null 2>&1 || fail "git missing"
 command -v php >/dev/null 2>&1 || fail "php missing"
 command -v curl >/dev/null 2>&1 || fail "curl missing"
 command -v ssh >/dev/null 2>&1 || fail "ssh missing"
+command -v tar >/dev/null 2>&1 || fail "tar missing"
 
 cd "$APP_DIR"
 
@@ -111,7 +122,12 @@ run git status --short
 run git fetch origin "$BRANCH"
 
 if [[ "$DRY_RUN" -eq 0 ]]; then
-  git diff --quiet "origin/$BRANCH"...HEAD || fail "Local branch differs from origin/$BRANCH. Rebase/merge first."
+  git merge-base --is-ancestor "origin/$BRANCH" HEAD || fail "origin/$BRANCH is not an ancestor of local HEAD. Rebase/merge first."
+  if [[ "$SKIP_REMOTE" -eq 0 ]]; then
+    for url in "${REMOTE_URLS[@]}"; do
+      check_http "$url" || fail "Remote preflight failed for $url (configure HTTP_BASIC_AUTH when required)"
+    done
+  fi
 fi
 
 log "Local verification"
@@ -152,9 +168,31 @@ git status --short
 git rev-parse --short HEAD
 
 TS=\$(date -u +%Y%m%d%H%M%S)
+PREVIOUS_COMMIT=\$(git rev-parse HEAD)
+BACKUP_DIR=/root/pf_rde_backups
+DB_BACKUP="\$BACKUP_DIR/pf_rde_pre_update_\$TS.dump"
+FILES_BACKUP="\$BACKUP_DIR/pf_rde_files_pre_update_\$TS.tar.gz"
+
+echo "[remote] Free space before backups:"
+df -h "\$APP_DIR"
+sudo install -d -m 700 "\$BACKUP_DIR"
 sudo -u postgres pg_dump -Fc -f /tmp/pf_rde_pre_update_\$TS.dump pf_rde
-sudo mv /tmp/pf_rde_pre_update_\$TS.dump /root/pf_rde_pre_update_\$TS.dump
-echo "[remote] Backup: /root/pf_rde_pre_update_\$TS.dump"
+sudo mv /tmp/pf_rde_pre_update_\$TS.dump "\$DB_BACKUP"
+sudo chmod 600 "\$DB_BACKUP"
+sudo pg_restore --list "\$DB_BACKUP" >/dev/null
+
+PERSISTENT_PATHS=()
+for path in .env.local .env.local.bak-* public/uploads var/uploads; do
+  [[ -e "\$path" ]] && PERSISTENT_PATHS+=("\$path")
+done
+[[ "\${#PERSISTENT_PATHS[@]}" -gt 0 ]] || { echo "No persistent files found" >&2; exit 1; }
+sudo tar -C "\$APP_DIR/current" -czf "\$FILES_BACKUP" "\${PERSISTENT_PATHS[@]}"
+sudo chmod 600 "\$FILES_BACKUP"
+sudo tar -tzf "\$FILES_BACKUP" >/dev/null
+
+echo "[remote] Previous commit: \$PREVIOUS_COMMIT"
+echo "[remote] Database backup: \$DB_BACKUP"
+echo "[remote] Persistent files backup: \$FILES_BACKUP"
 
 git fetch origin "\$BRANCH"
 git reset --hard "origin/\$BRANCH"
@@ -172,6 +210,15 @@ sudo -u www-data env APP_ENV=prod php bin/console asset-map:compile --no-interac
 sudo -u www-data env APP_ENV=prod php bin/console cache:clear --no-warmup
 sudo -u www-data env APP_ENV=prod php bin/console cache:warmup
 
+PHP_BIN=\$(command -v php)
+FLOCK_BIN=\$(command -v flock)
+CRON_FILE=/etc/cron.d/pf-rde-mail-outbox
+printf '%s\n' "* * * * * www-data cd \$APP_DIR/current && \$FLOCK_BIN -n \$APP_DIR/current/var/mail-outbox.lock \$PHP_BIN bin/console app:mail:process --env=prod --no-debug --limit=50 >> \$APP_DIR/current/var/log/mail-outbox-cron.log 2>&1" | sudo tee "\$CRON_FILE" >/dev/null
+sudo chown root:root "\$CRON_FILE"
+sudo chmod 644 "\$CRON_FILE"
+sudo systemctl is-active --quiet cron
+sudo -u www-data env APP_ENV=prod php bin/console help app:mail:process >/dev/null
+
 sudo systemctl reload apache2
 EOF
 )
@@ -183,7 +230,10 @@ EOF
 
   log "HTTP checks"
   for url in "${REMOTE_URLS[@]}"; do
-    run curl -kfsSIL "$url"
+    printf '+ HTTP check %s\n' "$url"
+    if [[ "$DRY_RUN" -eq 0 ]]; then
+      check_http "$url"
+    fi
   done
 fi
 
