@@ -41,7 +41,7 @@
         { key: 'containerMaxWidth', label: 'Largeur max. conteneur' },
         { key: 'contentMaxWidth', label: 'Largeur max. contenu' },
         { key: 'contentGap', label: 'Espacement vertical' },
-        { key: 'paddingTop', label: 'Marge haute' },
+        { key: 'paddingTop', label: 'Espacement supérieur sous la navigation' },
         { key: 'paddingBottom', label: 'Marge basse' },
         { key: 'searchEnabled', label: 'Afficher la recherche', boolean: true },
         { key: 'searchRadius', label: 'Arrondi de la recherche' },
@@ -57,10 +57,12 @@
         { key: 'themesVisibleMobile', label: 'Thèmes visibles mobile', boolean: true },
         { key: 'themesDisplayLimit', label: 'Nombre maximum de thèmes', number: true },
         { key: 'themesGapMobile', label: 'Espacement thèmes mobile' },
+        { key: 'themePanelEnabled', label: 'Activer le fond des thématiques', boolean: true },
+        { key: 'themePanelBlur', label: 'Flou du fond des thématiques (0–15px)' },
         { key: 'themeLabelFontSize', label: 'Taille libellé thème' },
         { key: 'themeLabelFontWeight', label: 'Graisse libellé thème', choices: ['400', '500', '600', '700', '800', '900'] },
-        { key: 'themeBorderColor', label: 'Couleur bordure thème' },
-        { key: 'themeBorderWidth', label: 'Épaisseur bordure thème' },
+        { key: 'themeBorderColor', label: 'Couleur bordure du fond des thématiques' },
+        { key: 'themeBorderWidth', label: 'Épaisseur bordure du fond des thématiques' },
     ] %}
     {% set heroLegacyFields = [
         { name: 'heroDarkOverlayOpacity', property: 'heroDarkOverlayOpacity', label: 'Opacité du voile sombre' },
@@ -74,11 +76,11 @@
         { name: 'heroPrimaryCtaTextColor', property: 'heroPrimaryCtaTextColor', label: 'Texte du CTA' },
         { name: 'heroPrimaryCtaBackgroundColor', property: 'heroPrimaryCtaBackgroundColor', label: 'Fond du CTA' },
         { name: 'heroThemesGap', property: 'heroThemesGap', label: 'Espacement thèmes desktop' },
-        { name: 'heroThemeButtonRadius', property: 'heroThemeButtonRadius', label: 'Arrondi des thèmes' },
-        { name: 'heroThemeButtonPadding', property: 'heroThemeButtonPadding', label: 'Marge interne des thèmes' },
+        { name: 'heroThemeButtonRadius', property: 'heroThemeButtonRadius', label: 'Arrondis du fond des thématiques' },
+        { name: 'heroThemeButtonPadding', property: 'heroThemeButtonPadding', label: 'Espacement interne du fond des thématiques' },
         { name: 'heroThemeLabelColor', property: 'heroThemeLabelColor', label: 'Couleur libellé thème' },
-        { name: 'heroThemeIconBackgroundColor', property: 'heroThemeIconBackgroundColor', label: 'Fond des thèmes' },
-        { name: 'heroThemeIconBackgroundOpacity', property: 'heroThemeIconBackgroundOpacity', label: 'Opacité fond des thèmes' },
+        { name: 'heroThemeIconBackgroundColor', property: 'heroThemeIconBackgroundColor', label: 'Couleur du fond des thématiques' },
+        { name: 'heroThemeIconBackgroundOpacity', property: 'heroThemeIconBackgroundOpacity', label: 'Opacité du fond des thématiques' },
         { name: 'heroThemeIconPadding', property: 'heroThemeIconPadding', label: 'Marge interne icône thème' },
         { name: 'heroThemeIconMargin', property: 'heroThemeIconMargin', label: 'Marge externe thème' },
     ] %}
@@ -1397,6 +1399,27 @@
 
                 if (editor) {
                     const fieldNode = (id) => document.querySelector(`#${id}`)?.closest('.homepage-builder__field');
+                    const themeFieldIds = [
+                        'homepage-style-themesEnabled',
+                        'homepage-style-themesVisibleDesktop',
+                        'homepage-style-themesVisibleMobile',
+                        'homepage-style-themesDisplayLimit',
+                        'homepage-legacy-heroThemesGap',
+                        'homepage-style-themesGapMobile',
+                        'homepage-style-themePanelEnabled',
+                        'homepage-legacy-heroThemeIconBackgroundColor',
+                        'homepage-legacy-heroThemeIconBackgroundOpacity',
+                        'homepage-style-themePanelBlur',
+                        'homepage-legacy-heroThemeButtonRadius',
+                        'homepage-legacy-heroThemeButtonPadding',
+                        'homepage-style-themeBorderColor',
+                        'homepage-style-themeBorderWidth',
+                        'homepage-legacy-heroThemeLabelColor',
+                        'homepage-style-themeLabelFontSize',
+                        'homepage-style-themeLabelFontWeight',
+                        'homepage-legacy-heroThemeIconPadding',
+                        'homepage-legacy-heroThemeIconMargin',
+                    ];
                     const sections = [
                         {
                             key: 'content',
@@ -1434,10 +1457,19 @@
                             advanced: ['homepage-cta-url'],
                         },
                         {
+                            key: 'themes',
+                            title: 'Thématiques',
+                            help: 'Fond indépendant, icônes, libellés et comportement responsive des raccourcis thématiques.',
+                            fields: themeFieldIds,
+                            advanced: [],
+                        },
+                        {
                             key: 'advanced',
                             title: 'Réglages avancés et responsive',
                             help: 'Valeurs validées et réutilisées par l’aperçu et le portail public.',
-                            fields: [...document.querySelectorAll('[data-hero-advanced] input, [data-hero-advanced] select')].map((field) => field.id),
+                            fields: [...document.querySelectorAll('[data-hero-advanced] input, [data-hero-advanced] select')]
+                                .map((field) => field.id)
+                                .filter((fieldId) => !themeFieldIds.includes(fieldId)),
                             advanced: [],
                         },
                     ];
@@ -1488,6 +1520,7 @@
                         typo: ['searchPlaceholder', 'heroEyebrowColor', 'heroTitleColor', 'heroBaselineColor', 'heroTitleFontSize', 'heroBaselineFontSize'],
                         stroke: ['heroTitleStrokeEnabled', 'heroTitleStrokeColor', 'heroTitleStrokeWidth', 'heroTitleStrokeOpacity'],
                         cta: ['primaryCtaLabel', 'primaryCtaUrl'],
+                        themes: [],
                         advanced: [],
                     };
 

@@ -20,11 +20,17 @@ final class HomepageHeroConfigurationServiceTest extends TestCase
             'heroTitle' => 'Titre contrôlé',
             'heroTitleFontSize' => '48px',
             'heroTitleStrokeWidth' => '8px',
-            'heroStyle' => ['textPanelBlur' => '15px'],
+            'heroStyle' => [
+                'textPanelBlur' => '15px',
+                'themePanelEnabled' => '1',
+                'themePanelBlur' => '0px',
+            ],
         ]);
 
         self::assertSame('draft', $homepage->getStatus());
         self::assertSame('15px', $homepage->getHeroStyleConfig()['textPanelBlur']);
+        self::assertTrue($homepage->getHeroStyleConfig()['themePanelEnabled']);
+        self::assertSame('0px', $service->buildStyles($homepage)['--home-hero-theme-panel-blur']);
         self::assertSame('48px', $service->buildStyles($homepage)['--home-hero-title-size']);
         self::assertSame('8px', $service->buildStyles($homepage)['--home-hero-title-stroke-width']);
     }
@@ -39,6 +45,19 @@ final class HomepageHeroConfigurationServiceTest extends TestCase
             'name' => 'Accueil',
             'heroTitle' => 'Titre contrôlé',
             'heroStyle' => ['textPanelBlur' => '16px'],
+        ]);
+    }
+
+    public function testRejectsThemePanelBlurAboveConfiguredBoundary(): void
+    {
+        $homepage = new HomepageContent();
+        $service = new HomepageHeroConfigurationService();
+
+        $this->expectException(\InvalidArgumentException::class);
+        $service->apply($homepage, [
+            'name' => 'Accueil',
+            'heroTitle' => 'Titre contrôlé',
+            'heroStyle' => ['themePanelBlur' => '16px'],
         ]);
     }
 }

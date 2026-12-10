@@ -85,6 +85,7 @@ final class HomepageQueryService
             'themesEnabled' => $settings['themesEnabled'],
             'themesVisibleDesktop' => $settings['themesVisibleDesktop'],
             'themesVisibleMobile' => $settings['themesVisibleMobile'],
+            'themePanelEnabled' => $settings['themePanelEnabled'],
             'styles' => $this->heroConfiguration->buildStyles($homepage),
         ];
     }

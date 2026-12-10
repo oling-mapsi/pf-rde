@@ -36,7 +36,7 @@
             {% endif %}
 
             {% if homepageHero.themesEnabled and homeHeroThemes is not empty %}
-                <nav class="home-hero-themes {{ homepageHero.themesVisibleDesktop ? '' : 'is-hidden-desktop' }} {{ homepageHero.themesVisibleMobile ? 'is-visible-mobile' : '' }}" aria-label="Thématiques du catalogue">
+                <nav class="home-hero-themes {{ homepageHero.themePanelEnabled ? 'has-theme-panel' : '' }} {{ homepageHero.themesVisibleDesktop ? '' : 'is-hidden-desktop' }} {{ homepageHero.themesVisibleMobile ? 'is-visible-mobile' : '' }}" aria-label="Thématiques du catalogue">
                     {% for theme in homeHeroThemes %}
                         {% set accent = theme.accent|default(cycle(['orange', 'blue', 'yellow', 'green'], loop.index0)) %}
                         {% set customColor = theme.color|default(null) %}
