@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REMOTE_HOST="${REMOTE_HOST:-ovh-vps-rdg-new}"
+REMOTE_IDENTITY_FILE="${REMOTE_IDENTITY_FILE:-}"
 REMOTE_APP_DIR="${REMOTE_APP_DIR:-/var/www/rdg.oling.fr}"
 HTTP_BASIC_AUTH="${HTTP_BASIC_AUTH:-}"
 REMOTE_URLS=(
@@ -100,6 +101,11 @@ command -v php >/dev/null 2>&1 || fail "php missing"
 command -v curl >/dev/null 2>&1 || fail "curl missing"
 command -v ssh >/dev/null 2>&1 || fail "ssh missing"
 command -v tar >/dev/null 2>&1 || fail "tar missing"
+
+SSH_ARGS=()
+if [[ -n "$REMOTE_IDENTITY_FILE" ]]; then
+  SSH_ARGS+=(-i "$REMOTE_IDENTITY_FILE")
+fi
 
 cd "$APP_DIR"
 
@@ -225,7 +231,7 @@ EOF
 
   printf '+ ssh %s %q\n' "$REMOTE_HOST" "$REMOTE_SCRIPT"
   if [[ "$DRY_RUN" -eq 0 ]]; then
-    ssh "$REMOTE_HOST" "$REMOTE_SCRIPT"
+    ssh "${SSH_ARGS[@]}" "$REMOTE_HOST" "$REMOTE_SCRIPT"
   fi
 
   log "HTTP checks"
