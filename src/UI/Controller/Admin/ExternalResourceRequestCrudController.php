@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\UI\Controller\Admin;
 
 use App\Application\Notification\MailNotificationService;
+use App\Application\Request\Service\RequestResponseFilePolicy;
+use App\Application\Request\Service\RequestWorkflowService;
 use App\Domain\Access\Entity\ExternalResourceRequest;
+use App\Domain\Access\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -18,20 +21,18 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 
 final class ExternalResourceRequestCrudController extends AbstractCrudController
 {
-    public function __construct(private readonly MailNotificationService $notificationService)
-    {
-    }
-
     private const STATUS_BADGES = [
         ExternalResourceRequest::STATUS_SUBMITTED => 'info',
         ExternalResourceRequest::STATUS_ACKNOWLEDGED => 'primary',
@@ -42,6 +43,12 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
         ExternalResourceRequest::STATUS_REJECTED => 'danger',
         ExternalResourceRequest::STATUS_ARCHIVED => 'secondary',
     ];
+
+    public function __construct(
+        private readonly MailNotificationService $notificationService,
+        private readonly RequestWorkflowService $workflow,
+    ) {
+    }
 
     public static function getEntityFqcn(): string
     {
@@ -54,16 +61,7 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Demande externe')
             ->setEntityLabelInPlural('Demandes externes')
             ->setDefaultSort(['submittedAt' => 'DESC'])
-            ->setSearchFields([
-                'requestNumber',
-                'subject',
-                'message',
-                'email',
-                'firstName',
-                'lastName',
-                'organizationName',
-                'companySiret',
-            ])
+            ->setSearchFields(['requestNumber', 'subject', 'message', 'email', 'firstName', 'lastName', 'organizationName', 'companySiret'])
             ->setPaginatorPageSize(30);
     }
 
@@ -73,7 +71,7 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
             ->disable(Action::NEW, Action::DELETE, Action::BATCH_DELETE)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->update(Crud::PAGE_INDEX, Action::EDIT, static fn (Action $action): Action => $action
-                ->setLabel('Instruire')
+                ->setLabel('Traiter')
                 ->setIcon('fa fa-pen-to-square'));
     }
 
@@ -83,8 +81,8 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
             ->add(ChoiceFilter::new('status', 'Statut')->setChoices(array_flip(ExternalResourceRequest::STATUS_LABELS)))
             ->add(ChoiceFilter::new('requesterType', 'Profil')->setChoices(array_flip(ExternalResourceRequest::REQUESTER_TYPE_LABELS)))
             ->add(ChoiceFilter::new('requestKind', 'Type')->setChoices(array_flip(ExternalResourceRequest::REQUEST_KIND_LABELS)))
-            ->add(BooleanFilter::new('privacyConsent', 'Consentement RGPD'))
             ->add(EntityFilter::new('requester', 'Compte lié'))
+            ->add(EntityFilter::new('assignedTo', 'Assignée à'))
             ->add(TextFilter::new('organizationName', 'Organisation'))
             ->add(TextFilter::new('companySiret', 'SIRET'));
     }
@@ -92,73 +90,61 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         if (Crud::PAGE_EDIT === $pageName) {
-            yield FormField::addFieldset('Traitement');
-            yield TextField::new('requestNumber', 'N°')->hideOnForm();
+            /** @var ExternalResourceRequest $request */
+            $request = $this->getContext()?->getEntity()->getInstance();
+            yield FormField::addFieldset('Gestion et suivi');
+            yield TextField::new('requestNumber', 'N°')->setFormTypeOption('disabled', true)->setColumns(4);
             yield ChoiceField::new('status', 'Statut')
-                ->setChoices(array_flip(ExternalResourceRequest::STATUS_LABELS))
+                ->setChoices($this->workflow->externalStatusChoices($request->getStatus()))
                 ->renderAsBadges(self::STATUS_BADGES)
                 ->setColumns(4);
-            yield DateTimeField::new('acknowledgedAt', 'Accusée le')->setColumns(4);
-            yield DateTimeField::new('processedAt', 'Traitée le')->setColumns(4);
+            yield AssociationField::new('assignedTo', 'Assignée à')->autocomplete()->setColumns(4);
 
-            yield FormField::addFieldset('Qualification');
-            yield ChoiceField::new('requesterType', 'Profil')
-                ->setChoices(array_flip(ExternalResourceRequest::REQUESTER_TYPE_LABELS))
-                ->setColumns(4);
-            yield ChoiceField::new('requestKind', 'Type')
-                ->setChoices(array_flip(ExternalResourceRequest::REQUEST_KIND_LABELS))
-                ->setColumns(4);
-            yield TextField::new('subject', 'Objet')->setColumns(4);
-            yield TextareaField::new('message', 'Description');
-            yield TextareaField::new('additionalInformation', 'Information complémentaire');
+            yield FormField::addFieldset('Informations du demandeur');
+            yield ChoiceField::new('requesterType', 'Profil')->setChoices(array_flip(ExternalResourceRequest::REQUESTER_TYPE_LABELS))->setFormTypeOption('disabled', true)->setColumns(4);
+            yield TextField::new('requesterDisplayName', 'Nom')->setFormTypeOption('disabled', true)->setColumns(4);
+            yield EmailField::new('email', 'Email')->setFormTypeOption('disabled', true)->setColumns(4);
+            yield TextField::new('organizationName', 'Organisation')->setFormTypeOption('disabled', true)->setColumns(6);
+            yield TextField::new('phoneNumber', 'Téléphone')->setFormTypeOption('disabled', true)->setColumns(6);
+
+            yield FormField::addFieldset('Expression du besoin');
+            yield ChoiceField::new('requestKind', 'Type')->setChoices(array_flip(ExternalResourceRequest::REQUEST_KIND_LABELS))->setFormTypeOption('disabled', true)->setColumns(4);
+            yield TextField::new('subject', 'Objet')->setFormTypeOption('disabled', true)->setColumns(8);
+            yield TextareaField::new('message', 'Description')->setFormTypeOption('disabled', true);
+            yield TextareaField::new('additionalInformation', 'Information fournie par le demandeur')->setFormTypeOption('disabled', true);
+
+            yield FormField::addFieldset('Réponse et fichiers de restitution');
+            yield TextareaField::new('responseMessage', 'Message au demandeur')->setColumns(12);
+            yield UrlField::new('responseMapUrl', 'Lien vers une carte')->setColumns(6);
+            yield UrlField::new('responseDataUrl', 'Lien vers un jeu de données')->setColumns(6);
+            yield TextareaField::new('responseAdditionalInformation', 'Informations complémentaires au demandeur')->setColumns(12);
+            yield Field::new('responseUpload', 'Ajouter un fichier de restitution')
+                ->setFormType(FileType::class)
+                ->setFormTypeOptions(['required' => false, 'constraints' => [RequestResponseFilePolicy::constraint()]])
+                ->setHelp('PDF, JPEG, PNG, CSV, XLSX, GeoJSON ou ZIP — 20 Mo maximum.');
+            yield BooleanField::new('publicDeliveryRevoked', 'Révoquer le lien de remise publique')
+                ->setHelp('Applicable uniquement aux demandes sans compte.');
+
+            yield FormField::addFieldset('Commentaire interne');
+            yield TextareaField::new('internalComment', 'Notes réservées aux gestionnaires')
+                ->setHelp('Ce contenu ne figure jamais dans les emails ni dans les espaces utilisateurs.');
 
             return;
         }
 
-        yield TextField::new('requestNumber', 'N°')->hideOnForm();
-        yield ChoiceField::new('requesterType', 'Profil')
-            ->setChoices(array_flip(ExternalResourceRequest::REQUESTER_TYPE_LABELS))
-            ->renderAsBadges([
-                ExternalResourceRequest::REQUESTER_TYPE_USAGER => 'secondary',
-                ExternalResourceRequest::REQUESTER_TYPE_PROFESSIONAL => 'info',
-                ExternalResourceRequest::REQUESTER_TYPE_AGENT => 'warning',
-            ]);
-        yield TextField::new('subject', 'Objet');
-        yield ChoiceField::new('requestKind', 'Type')
-            ->setChoices(array_flip(ExternalResourceRequest::REQUEST_KIND_LABELS))
-            ->renderAsBadges([
-                ExternalResourceRequest::REQUEST_KIND_MAP => 'success',
-                ExternalResourceRequest::REQUEST_KIND_DATA => 'primary',
-                ExternalResourceRequest::REQUEST_KIND_MIXED => 'warning',
-            ]);
-        yield ChoiceField::new('status', 'Statut')
-            ->setChoices(array_flip(ExternalResourceRequest::STATUS_LABELS))
-            ->renderAsBadges(self::STATUS_BADGES);
-        yield TextField::new('requesterDisplayName', 'Demandeur')->onlyOnIndex();
-        yield EmailField::new('email', 'Email')->hideOnIndex();
-        yield TextField::new('organizationName', 'Organisation')->hideOnIndex();
-        yield TextField::new('companySiret', 'SIRET')->hideOnIndex();
-        yield TextField::new('postalCode', 'Code postal')->hideOnIndex();
-        yield TextField::new('city', 'Ville')->hideOnIndex();
-        yield TextField::new('phoneNumber', 'Téléphone')->hideOnIndex();
-        yield AssociationField::new('requester', 'Compte lié')->hideOnIndex();
-        yield TextareaField::new('message', 'Description')->hideOnIndex();
-        yield TextareaField::new('additionalInformation', 'Information complémentaire')->hideOnIndex();
-        yield ArrayField::new('networkTypes', 'Réseaux')->hideOnIndex();
-        yield ArrayField::new('dataFormats', 'Formats données')->hideOnIndex();
-        yield ArrayField::new('mapFormats', 'Formats carte')->hideOnIndex();
-        yield TextField::new('projectionSystem', 'Projection')->hideOnIndex();
-        yield TextField::new('mapScale', 'Échelle')->hideOnIndex();
-        yield TextField::new('deliveryDestination', 'Destination')->hideOnIndex();
-        yield BooleanField::new('privacyConsent', 'Consentement RGPD')->hideOnIndex();
-        yield TextField::new('noticeVersion', 'Version mention')->hideOnIndex();
-        yield DateTimeField::new('submittedAt', 'Date soumission');
-        yield DateTimeField::new('acknowledgedAt', 'Accusée le')->hideOnIndex();
-        yield DateTimeField::new('processedAt', 'Traitée le')->hideOnIndex();
-
         if (Crud::PAGE_DETAIL === $pageName) {
-            yield FormField::addFieldset('Demandeur');
+            yield FormField::addFieldset('Gestion et suivi');
+            yield TextField::new('requestNumber', 'N°');
+            yield ChoiceField::new('status', 'Statut')->setChoices(array_flip(ExternalResourceRequest::STATUS_LABELS))->renderAsBadges(self::STATUS_BADGES);
+            yield AssociationField::new('assignedTo', 'Assignée à');
+            yield DateTimeField::new('submittedAt', 'Reçue le');
+            yield DateTimeField::new('acknowledgedAt', 'Accusée le');
+            yield DateTimeField::new('processedAt', 'Réponse publiée le');
+            yield DateTimeField::new('closedAt', 'Clôturée le');
+
+            yield FormField::addFieldset('Informations du demandeur');
             yield TextField::new('requesterDisplayName', 'Nom complet');
+            yield ChoiceField::new('requesterType', 'Profil')->setChoices(array_flip(ExternalResourceRequest::REQUESTER_TYPE_LABELS));
             yield EmailField::new('email', 'Email');
             yield TextField::new('phoneNumber', 'Téléphone');
             yield TextField::new('organizationName', 'Organisation');
@@ -167,7 +153,11 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
             yield TextField::new('city', 'Ville');
             yield AssociationField::new('requester', 'Compte lié');
 
-            yield FormField::addFieldset('Spécifications');
+            yield FormField::addFieldset('Expression du besoin');
+            yield TextField::new('subject', 'Objet');
+            yield TextareaField::new('message', 'Description');
+            yield TextareaField::new('additionalInformation', 'Information complémentaire');
+            yield ChoiceField::new('requestKind', 'Type')->setChoices(array_flip(ExternalResourceRequest::REQUEST_KIND_LABELS));
             yield ArrayField::new('networkTypes', 'Réseaux');
             yield ArrayField::new('dataFormats', 'Formats données');
             yield TextField::new('projectionSystem', 'Projection');
@@ -175,43 +165,52 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
             yield TextField::new('mapScale', 'Échelle');
             yield TextField::new('deliveryDestination', 'Destination');
 
-            yield FormField::addFieldset('Conformité');
-            yield BooleanField::new('privacyConsent', 'Consentement RGPD');
-            yield TextField::new('noticeVersion', 'Version mention');
+            yield FormField::addFieldset('Réponse et fichiers de restitution');
+            yield TextareaField::new('responseMessage', 'Message au demandeur');
+            yield UrlField::new('responseMapUrl', 'Lien vers une carte');
+            yield UrlField::new('responseDataUrl', 'Lien vers un jeu de données');
+            yield TextareaField::new('responseAdditionalInformation', 'Informations complémentaires');
+            yield Field::new('responseFiles', 'Fichiers de restitution')->setTemplatePath('admin/field/request_response_files.html.twig');
+            yield BooleanField::new('publicDeliveryRevoked', 'Lien public révoqué');
+
+            yield FormField::addFieldset('Commentaire interne');
+            yield TextareaField::new('internalComment', 'Notes réservées aux gestionnaires');
+
+            yield FormField::addFieldset('Historique');
+            yield Field::new('statusHistory', 'Changements de statut')->setTemplatePath('admin/field/request_status_history.html.twig');
             yield DateTimeField::new('createdAt', 'Créée le');
             yield DateTimeField::new('updatedAt', 'Mise à jour le');
-        }
-    }
-
-    public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
-    {
-        if ($entityInstance instanceof ExternalResourceRequest) {
-            $originalData = $entityManager->getUnitOfWork()->getOriginalEntityData($entityInstance);
-            $previousStatus = (string) ($originalData['status'] ?? '');
-
-            if ($entityInstance->getStatus() === ExternalResourceRequest::STATUS_ACKNOWLEDGED && $entityInstance->getAcknowledgedAt() === null) {
-                $entityInstance->setAcknowledgedAt(new \DateTimeImmutable());
-            }
-
-            if (\in_array($entityInstance->getStatus(), [
-                ExternalResourceRequest::STATUS_PROCESSED,
-                ExternalResourceRequest::STATUS_REJECTED,
-                ExternalResourceRequest::STATUS_ARCHIVED,
-            ], true) && $entityInstance->getProcessedAt() === null) {
-                $entityInstance->setProcessedAt(new \DateTimeImmutable());
-            }
-
-            parent::updateEntity($entityManager, $entityInstance);
-
-            if ($previousStatus !== '' && $previousStatus !== $entityInstance->getStatus()) {
-                $notifications = $this->notificationService->queueExternalRequestStatusUpdated($entityInstance);
-                $entityManager->flush();
-                $this->notificationService->dispatch($notifications);
-            }
 
             return;
         }
 
-        parent::updateEntity($entityManager, $entityInstance);
+        yield TextField::new('requestNumber', 'N°');
+        yield ChoiceField::new('requesterType', 'Profil')->setChoices(array_flip(ExternalResourceRequest::REQUESTER_TYPE_LABELS));
+        yield TextField::new('subject', 'Objet');
+        yield ChoiceField::new('requestKind', 'Type')->setChoices(array_flip(ExternalResourceRequest::REQUEST_KIND_LABELS));
+        yield ChoiceField::new('status', 'Statut')->setChoices(array_flip(ExternalResourceRequest::STATUS_LABELS))->renderAsBadges(self::STATUS_BADGES);
+        yield TextField::new('requesterDisplayName', 'Demandeur');
+        yield AssociationField::new('assignedTo', 'Assignée à');
+        yield DateTimeField::new('submittedAt', 'Reçue le');
+    }
+
+    public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        if (!$entityInstance instanceof ExternalResourceRequest) {
+            parent::updateEntity($entityManager, $entityInstance);
+
+            return;
+        }
+
+        $original = $entityManager->getUnitOfWork()->getOriginalEntityData($entityInstance);
+        $previousStatus = (string) ($original['status'] ?? $entityInstance->getStatus());
+        $actor = $this->getUser() instanceof User ? $this->getUser() : null;
+        $this->workflow->updateExternal($entityInstance, $previousStatus, $actor);
+
+        if ($previousStatus !== $entityInstance->getStatus()) {
+            $notifications = $this->notificationService->queueExternalRequestStatusUpdated($entityInstance);
+            $entityManager->flush();
+            $this->notificationService->dispatch($notifications);
+        }
     }
 }

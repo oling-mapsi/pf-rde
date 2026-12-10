@@ -53,6 +53,9 @@ class SecuritySettings
     #[ORM\Column(options: ['default' => 60])]
     private int $passwordResetTtlMinutes = 60;
 
+    #[ORM\Column(options: ['default' => 168])]
+    private int $publicDeliveryTtlHours = 168;
+
     public function isCaptchaEnabled(): bool { return $this->captchaEnabled; }
     public function setCaptchaEnabled(bool $value): static { $this->captchaEnabled = $value; return $this; }
     public function isRateLimitEnabled(): bool { return $this->rateLimitEnabled; }
@@ -77,4 +80,6 @@ class SecuritySettings
     public function setActivationTtlHours(int $value): static { $this->activationTtlHours = $value; return $this; }
     public function getPasswordResetTtlMinutes(): int { return $this->passwordResetTtlMinutes; }
     public function setPasswordResetTtlMinutes(int $value): static { $this->passwordResetTtlMinutes = $value; return $this; }
+    public function getPublicDeliveryTtlHours(): int { return $this->publicDeliveryTtlHours; }
+    public function setPublicDeliveryTtlHours(int $value): static { $this->publicDeliveryTtlHours = $value; return $this; }
 }

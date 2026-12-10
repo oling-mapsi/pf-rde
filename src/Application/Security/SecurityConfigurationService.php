@@ -76,6 +76,11 @@ final class SecurityConfigurationService
         return ($settings ?? $this->settings())->getPasswordResetTtlMinutes();
     }
 
+    public function publicDeliveryTtlHours(?SecuritySettings $settings = null): int
+    {
+        return ($settings ?? $this->settings())->getPublicDeliveryTtlHours();
+    }
+
     /** @return array<string, mixed> */
     public function effectiveConfiguration(?SecuritySettings $settings = null): array
     {

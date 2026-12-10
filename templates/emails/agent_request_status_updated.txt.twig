@@ -3,5 +3,12 @@ Routes de Guadeloupe — Portail SIG
 Bonjour {{ request.requester.displayName }},
 Le statut de votre demande {{ request.requestNumber }} ({{ request.title }}) est désormais : {{ request.statusLabel }}.
 
+{% if request.responseMessage %}Message du service SIG :
+{{ request.responseMessage }}
+{% endif %}
+{% if request.responseAdditionalInformation %}{{ request.responseAdditionalInformation }}
+{% endif %}
+Consulter la réponse : {{ privateUrl }}
+
 Suivi : {{ privateUrl }}
 Contact : {{ contactEmail }}

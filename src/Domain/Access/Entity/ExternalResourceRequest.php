@@ -7,9 +7,16 @@ namespace App\Domain\Access\Entity;
 use App\Domain\Common\Entity\Traits\IdentifierTrait;
 use App\Domain\Common\Entity\Traits\MetadataTrait;
 use App\Domain\Common\Entity\Traits\TimestampableTrait;
+use App\Domain\Request\Entity\RequestResponseFile;
+use App\Domain\Request\Entity\RequestStatusHistory;
 use App\Infrastructure\Repository\ExternalResourceRequestRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: ExternalResourceRequestRepository::class)]
 #[ORM\Table(name: 'external_resource_request')]
@@ -55,19 +62,23 @@ class ExternalResourceRequest
     ];
 
     public const STATUS_LABELS = [
-        self::STATUS_SUBMITTED => 'Soumise',
+        self::STATUS_SUBMITTED => 'Reçue',
         self::STATUS_ACKNOWLEDGED => 'Accusée',
         self::STATUS_IN_REVIEW => 'En analyse',
         self::STATUS_PROCESSING => 'En cours',
-        self::STATUS_ON_HOLD => 'En attente',
-        self::STATUS_PROCESSED => 'Traitée',
-        self::STATUS_REJECTED => 'Rejetée',
-        self::STATUS_ARCHIVED => 'Archivée',
+        self::STATUS_ON_HOLD => 'Précisions demandées',
+        self::STATUS_PROCESSED => 'Réponse disponible',
+        self::STATUS_REJECTED => 'Refusée',
+        self::STATUS_ARCHIVED => 'Clôturée',
     ];
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: 'requester_id', nullable: true, onDelete: 'SET NULL')]
     private ?User $requester = null;
+
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'assigned_to_id', nullable: true, onDelete: 'SET NULL')]
+    private ?User $assignedTo = null;
 
     #[ORM\Column(type: Types::STRING, length: 40, unique: true, nullable: true)]
     private ?string $requestNumber = null;
@@ -144,8 +155,49 @@ class ExternalResourceRequest
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $processedAt = null;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $closedAt = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $responseMessage = null;
+
+    #[ORM\Column(type: Types::STRING, length: 2048, nullable: true)]
+    private ?string $responseMapUrl = null;
+
+    #[ORM\Column(type: Types::STRING, length: 2048, nullable: true)]
+    private ?string $responseDataUrl = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $responseAdditionalInformation = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $internalComment = null;
+
+    #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
+    private ?string $deliveryTokenHash = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $deliveryTokenExpiresAt = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $deliveryRevokedAt = null;
+
+    private ?UploadedFile $responseUpload = null;
+
+    /** @var Collection<int, RequestResponseFile> */
+    #[ORM\OneToMany(mappedBy: 'externalRequest', targetEntity: RequestResponseFile::class, cascade: ['persist', 'remove'])]
+    #[ORM\OrderBy(['createdAt' => 'ASC'])]
+    private Collection $responseFiles;
+
+    /** @var Collection<int, RequestStatusHistory> */
+    #[ORM\OneToMany(mappedBy: 'externalRequest', targetEntity: RequestStatusHistory::class, cascade: ['persist', 'remove'])]
+    #[ORM\OrderBy(['changedAt' => 'DESC'])]
+    private Collection $statusHistory;
+
     #[ORM\Column(type: Types::STRING, length: 32, options: ['default' => self::STATUS_SUBMITTED])]
     private string $status = self::STATUS_SUBMITTED;
+
+    private ?string $persistedStatus = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $submittedAt;
@@ -153,6 +205,8 @@ class ExternalResourceRequest
     public function __construct()
     {
         $this->submittedAt = new \DateTimeImmutable();
+        $this->responseFiles = new ArrayCollection();
+        $this->statusHistory = new ArrayCollection();
     }
 
     #[ORM\PrePersist]
@@ -172,6 +226,9 @@ class ExternalResourceRequest
 
         return $this;
     }
+
+    public function getAssignedTo(): ?User { return $this->assignedTo; }
+    public function setAssignedTo(?User $value): static { $this->assignedTo = $value; return $this; }
 
     public function getRequestNumber(): ?string
     {
@@ -486,6 +543,83 @@ class ExternalResourceRequest
         return $this;
     }
 
+    public function getClosedAt(): ?\DateTimeImmutable { return $this->closedAt; }
+    public function setClosedAt(?\DateTimeImmutable $value): static { $this->closedAt = $value; return $this; }
+    public function getResponseMessage(): ?string { return $this->responseMessage; }
+    public function setResponseMessage(?string $value): static { $this->responseMessage = $this->cleanText($value); return $this; }
+    public function getResponseMapUrl(): ?string { return $this->responseMapUrl; }
+    public function setResponseMapUrl(?string $value): static { $this->responseMapUrl = $this->cleanText($value); return $this; }
+    public function getResponseDataUrl(): ?string { return $this->responseDataUrl; }
+    public function setResponseDataUrl(?string $value): static { $this->responseDataUrl = $this->cleanText($value); return $this; }
+    public function getResponseAdditionalInformation(): ?string { return $this->responseAdditionalInformation; }
+    public function setResponseAdditionalInformation(?string $value): static { $this->responseAdditionalInformation = $this->cleanText($value); return $this; }
+    public function getInternalComment(): ?string { return $this->internalComment; }
+    public function setInternalComment(?string $value): static { $this->internalComment = $this->cleanText($value); return $this; }
+    public function getResponseUpload(): ?UploadedFile { return $this->responseUpload; }
+    public function setResponseUpload(?UploadedFile $value): static { $this->responseUpload = $value; return $this; }
+    public function getDeliveryTokenHash(): ?string { return $this->deliveryTokenHash; }
+    public function setDeliveryTokenHash(?string $value): static { $this->deliveryTokenHash = $this->cleanText($value); return $this; }
+    public function getDeliveryTokenExpiresAt(): ?\DateTimeImmutable { return $this->deliveryTokenExpiresAt; }
+    public function setDeliveryTokenExpiresAt(?\DateTimeImmutable $value): static { $this->deliveryTokenExpiresAt = $value; return $this; }
+    public function getDeliveryRevokedAt(): ?\DateTimeImmutable { return $this->deliveryRevokedAt; }
+    public function setDeliveryRevokedAt(?\DateTimeImmutable $value): static { $this->deliveryRevokedAt = $value; return $this; }
+    public function isPublicDeliveryRevoked(): bool { return $this->deliveryRevokedAt !== null; }
+    public function setPublicDeliveryRevoked(bool $value): static { $this->deliveryRevokedAt = $value ? new \DateTimeImmutable() : null; return $this; }
+
+    /** @return Collection<int, RequestResponseFile> */
+    public function getResponseFiles(): Collection { return $this->responseFiles; }
+    public function addResponseFile(RequestResponseFile $file): static
+    {
+        if (!$this->responseFiles->contains($file)) {
+            $this->responseFiles->add($file);
+            $file->setExternalRequest($this);
+        }
+
+        return $this;
+    }
+
+    /** @return Collection<int, RequestStatusHistory> */
+    public function getStatusHistory(): Collection { return $this->statusHistory; }
+    public function addStatusHistory(RequestStatusHistory $history): static
+    {
+        if (!$this->statusHistory->contains($history)) {
+            $this->statusHistory->add($history);
+            $history->setExternalRequest($this);
+        }
+
+        return $this;
+    }
+
+    public function hasResponseContent(): bool
+    {
+        return $this->responseMessage !== null
+            || $this->responseMapUrl !== null
+            || $this->responseDataUrl !== null
+            || $this->responseAdditionalInformation !== null
+            || !$this->responseFiles->isEmpty()
+            || $this->responseUpload instanceof UploadedFile;
+    }
+
+    #[Assert\Callback]
+    public function validateWorkflow(ExecutionContextInterface $context): void
+    {
+        if (
+            \in_array($this->status, [self::STATUS_PROCESSED, self::STATUS_REJECTED], true)
+            && ($this->persistedStatus === null || $this->persistedStatus !== $this->status)
+            && !$this->hasResponseContent()
+        ) {
+            $context->buildViolation('Ajoutez un message, un lien ou un fichier de restitution avant de publier la réponse.')
+                ->atPath('responseMessage')
+                ->addViolation();
+        }
+    }
+
+    #[ORM\PostLoad]
+    public function rememberPersistedStatus(): void
+    {
+        $this->persistedStatus = $this->status;
+    }
+
     public function getStatus(): string
     {
         return $this->status;
@@ -558,6 +692,13 @@ class ExternalResourceRequest
         ), static fn (string $value): bool => $value !== ''));
 
         return $normalized !== [] ? $normalized : null;
+    }
+
+    private function cleanText(?string $value): ?string
+    {
+        $value = $value !== null ? trim($value) : null;
+
+        return $value !== '' ? $value : null;
     }
 
     private function buildRequestNumber(): string

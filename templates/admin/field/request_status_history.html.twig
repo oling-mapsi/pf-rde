@@ -1,0 +1,13 @@
+{% set history = field.value %}
+{% if history is empty %}
+    <span class="text-muted">Aucun changement de statut tracé.</span>
+{% else %}
+    <ol class="list-unstyled mb-0">
+        {% for event in history %}
+            <li class="mb-2">
+                <strong>{{ event.fromStatusLabel }} → {{ event.toStatusLabel }}</strong><br>
+                <span class="text-muted">{{ event.changedAt|date('d/m/Y H:i:s') }} — {{ event.changedBy ? event.changedBy.displayName : 'Système' }}</span>
+            </li>
+        {% endfor %}
+    </ol>
+{% endif %}

@@ -8,11 +8,16 @@ use App\Domain\Access\Entity\User;
 use App\Domain\Common\Entity\Traits\IdentifierTrait;
 use App\Domain\Common\Entity\Traits\MetadataTrait;
 use App\Domain\Common\Entity\Traits\TimestampableTrait;
+use App\Domain\Request\Entity\RequestResponseFile;
+use App\Domain\Request\Entity\RequestStatusHistory;
 use App\Infrastructure\Repository\AgentRequestRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: AgentRequestRepository::class)]
 #[ORM\Table(name: 'agent_request')]
@@ -21,6 +26,22 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\HasLifecycleCallbacks]
 class AgentRequest
 {
+    public const STATUS_SUBMITTED = 'submitted';
+    public const STATUS_PROCESSING = 'processing';
+    public const STATUS_ON_HOLD = 'on_hold';
+    public const STATUS_PROCESSED = 'processed';
+    public const STATUS_REJECTED = 'rejected';
+    public const STATUS_ARCHIVED = 'archived';
+
+    public const STATUS_LABELS = [
+        self::STATUS_SUBMITTED => 'Reçue',
+        self::STATUS_PROCESSING => 'En cours',
+        self::STATUS_ON_HOLD => 'Précisions demandées',
+        self::STATUS_PROCESSED => 'Réponse disponible',
+        self::STATUS_REJECTED => 'Refusée',
+        self::STATUS_ARCHIVED => 'Clôturée',
+    ];
+
     use IdentifierTrait;
     use TimestampableTrait;
     use MetadataTrait;
@@ -47,13 +68,35 @@ class AgentRequest
     private string $description = '';
 
     #[ORM\Column(type: Types::STRING, length: 32, options: ['default' => 'submitted'])]
-    private string $status = 'submitted';
+    private string $status = self::STATUS_SUBMITTED;
+
+    private ?string $persistedStatus = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $submittedAt;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $processedAt = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $closedAt = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $responseMessage = null;
+
+    #[ORM\Column(type: Types::STRING, length: 2048, nullable: true)]
+    private ?string $responseMapUrl = null;
+
+    #[ORM\Column(type: Types::STRING, length: 2048, nullable: true)]
+    private ?string $responseDataUrl = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $responseAdditionalInformation = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $internalComment = null;
+
+    private ?UploadedFile $responseUpload = null;
 
     /** @var array<string, mixed>|null */
     #[ORM\Column(type: Types::JSON, nullable: true)]
@@ -63,10 +106,22 @@ class AgentRequest
     #[ORM\OneToMany(mappedBy: 'agentRequest', targetEntity: AgentRequestAttachment::class, cascade: ['persist', 'remove'])]
     private Collection $attachments;
 
+    /** @var Collection<int, RequestResponseFile> */
+    #[ORM\OneToMany(mappedBy: 'agentRequest', targetEntity: RequestResponseFile::class, cascade: ['persist', 'remove'])]
+    #[ORM\OrderBy(['createdAt' => 'ASC'])]
+    private Collection $responseFiles;
+
+    /** @var Collection<int, RequestStatusHistory> */
+    #[ORM\OneToMany(mappedBy: 'agentRequest', targetEntity: RequestStatusHistory::class, cascade: ['persist', 'remove'])]
+    #[ORM\OrderBy(['changedAt' => 'DESC'])]
+    private Collection $statusHistory;
+
     public function __construct()
     {
         $this->submittedAt = new \DateTimeImmutable();
         $this->attachments = new ArrayCollection();
+        $this->responseFiles = new ArrayCollection();
+        $this->statusHistory = new ArrayCollection();
     }
 
     public function getRequestType(): ?AgentRequestType
@@ -177,6 +232,31 @@ class AgentRequest
         return $this;
     }
 
+    public function getClosedAt(): ?\DateTimeImmutable
+    {
+        return $this->closedAt;
+    }
+
+    public function setClosedAt(?\DateTimeImmutable $closedAt): static
+    {
+        $this->closedAt = $closedAt;
+
+        return $this;
+    }
+
+    public function getResponseMessage(): ?string { return $this->responseMessage; }
+    public function setResponseMessage(?string $value): static { $this->responseMessage = $this->cleanText($value); return $this; }
+    public function getResponseMapUrl(): ?string { return $this->responseMapUrl; }
+    public function setResponseMapUrl(?string $value): static { $this->responseMapUrl = $this->cleanText($value); return $this; }
+    public function getResponseDataUrl(): ?string { return $this->responseDataUrl; }
+    public function setResponseDataUrl(?string $value): static { $this->responseDataUrl = $this->cleanText($value); return $this; }
+    public function getResponseAdditionalInformation(): ?string { return $this->responseAdditionalInformation; }
+    public function setResponseAdditionalInformation(?string $value): static { $this->responseAdditionalInformation = $this->cleanText($value); return $this; }
+    public function getInternalComment(): ?string { return $this->internalComment; }
+    public function setInternalComment(?string $value): static { $this->internalComment = $this->cleanText($value); return $this; }
+    public function getResponseUpload(): ?UploadedFile { return $this->responseUpload; }
+    public function setResponseUpload(?UploadedFile $value): static { $this->responseUpload = $value; return $this; }
+
     /** @return array<string, mixed>|null */
     public function getPayload(): ?array
     {
@@ -207,16 +287,65 @@ class AgentRequest
         return $this;
     }
 
+    /** @return Collection<int, RequestResponseFile> */
+    public function getResponseFiles(): Collection { return $this->responseFiles; }
+
+    public function addResponseFile(RequestResponseFile $file): static
+    {
+        if (!$this->responseFiles->contains($file)) {
+            $this->responseFiles->add($file);
+            $file->setAgentRequest($this);
+        }
+
+        return $this;
+    }
+
+    /** @return Collection<int, RequestStatusHistory> */
+    public function getStatusHistory(): Collection { return $this->statusHistory; }
+
+    public function addStatusHistory(RequestStatusHistory $history): static
+    {
+        if (!$this->statusHistory->contains($history)) {
+            $this->statusHistory->add($history);
+            $history->setAgentRequest($this);
+        }
+
+        return $this;
+    }
+
+    public function hasResponseContent(): bool
+    {
+        return $this->responseMessage !== null
+            || $this->responseMapUrl !== null
+            || $this->responseDataUrl !== null
+            || $this->responseAdditionalInformation !== null
+            || !$this->responseFiles->isEmpty()
+            || $this->responseUpload instanceof UploadedFile;
+    }
+
+    #[Assert\Callback]
+    public function validateWorkflow(ExecutionContextInterface $context): void
+    {
+        if (
+            \in_array($this->status, [self::STATUS_PROCESSED, self::STATUS_REJECTED], true)
+            && ($this->persistedStatus === null || $this->persistedStatus !== $this->status)
+            && !$this->hasResponseContent()
+        ) {
+            $context->buildViolation('Ajoutez un message, un lien ou un fichier de restitution avant de publier la réponse.')
+                ->atPath('responseMessage')
+                ->addViolation();
+        }
+    }
+
+    #[ORM\PostLoad]
+    public function rememberPersistedStatus(): void
+    {
+        $this->persistedStatus = $this->status;
+    }
+
     public function getStatusLabel(): string
     {
-        return match ($this->status) {
-            'submitted' => 'Soumise',
-            'processing' => 'En cours',
-            'processed' => 'Traitée',
-            'rejected' => 'Rejetée',
-            'archived' => 'Archivée',
-            default => $this->status,
-        };
+        return self::STATUS_LABELS[$this->status] ?? $this->status;
     }
 
     public function getUrgencyLabel(): string
@@ -344,6 +473,13 @@ class AgentRequest
     private function getPayloadBool(string $key): bool
     {
         return (bool) ($this->payload[$key] ?? false);
+    }
+
+    private function cleanText(?string $value): ?string
+    {
+        $value = $value !== null ? trim($value) : null;
+
+        return $value !== '' ? $value : null;
     }
 
     public function __toString(): string

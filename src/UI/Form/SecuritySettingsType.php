@@ -29,7 +29,8 @@ final class SecuritySettingsType extends AbstractType
             ->add('accountActionLimit', IntegerType::class, ['label' => 'Renvois et récupérations par fenêtre', 'constraints' => $positiveLimit])
             ->add('loginLimit', IntegerType::class, ['label' => 'Tentatives de connexion par fenêtre', 'constraints' => $positiveLimit])
             ->add('activationTtlHours', IntegerType::class, ['label' => 'Validité du lien d’activation (heures)', 'constraints' => [new Assert\Range(min: 1, max: 168)]])
-            ->add('passwordResetTtlMinutes', IntegerType::class, ['label' => 'Validité du lien de récupération (minutes)', 'constraints' => [new Assert\Range(min: 15, max: 1440)]]);
+            ->add('passwordResetTtlMinutes', IntegerType::class, ['label' => 'Validité du lien de récupération (minutes)', 'constraints' => [new Assert\Range(min: 15, max: 1440)]])
+            ->add('publicDeliveryTtlHours', IntegerType::class, ['label' => 'Validité du lien de remise publique (heures)', 'constraints' => [new Assert\Range(min: 1, max: 720)]]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

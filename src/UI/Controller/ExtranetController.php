@@ -257,6 +257,13 @@ final class ExtranetController extends AbstractController
      *     geographicArea: string,
      *     requestKindLabel: string,
      *     destinationLabel: string
+     *     statusLabel: string,
+     *     responseMessage: ?string,
+     *     responseAdditionalInformation: ?string,
+     *     responseMapUrl: ?string,
+     *     responseDataUrl: ?string,
+     *     responseFiles: iterable,
+     *     respondedAt: ?\DateTimeImmutable
      * }
      */
     private function buildAgentRequestCard(AgentRequest $agentRequest): array
@@ -284,11 +291,18 @@ final class ExtranetController extends AbstractController
             'requestNumber' => $agentRequest->getRequestNumber(),
             'title' => $agentRequest->getTitle(),
             'status' => $agentRequest->getStatus(),
+            'statusLabel' => $agentRequest->getStatusLabel(),
             'submittedAt' => $agentRequest->getSubmittedAt(),
             'urgency' => $urgencyLabel,
             'geographicArea' => trim((string) ($payload['geographicArea'] ?? '')),
             'requestKindLabel' => $requestKindLabel,
             'destinationLabel' => $destinationLabel,
+            'responseMessage' => $agentRequest->getResponseMessage(),
+            'responseAdditionalInformation' => $agentRequest->getResponseAdditionalInformation(),
+            'responseMapUrl' => $agentRequest->getResponseMapUrl(),
+            'responseDataUrl' => $agentRequest->getResponseDataUrl(),
+            'responseFiles' => $agentRequest->getResponseFiles(),
+            'respondedAt' => $agentRequest->getProcessedAt(),
         ];
     }
 

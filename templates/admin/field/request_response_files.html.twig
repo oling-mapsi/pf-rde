@@ -1,0 +1,13 @@
+{% set files = field.value %}
+{% if files is empty %}
+    <span class="text-muted">Aucun fichier de restitution.</span>
+{% else %}
+    <ul class="list-unstyled mb-0">
+        {% for file in files %}
+            <li class="mb-2">
+                <a href="{{ path('admin_request_response_file_download', {id: file.id}) }}">{{ file.originalName }}</a>
+                <span class="text-muted">({{ (file.sizeBytes / 1024)|number_format(1, ',', ' ') }} Ko, {{ file.mimeType }})</span>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

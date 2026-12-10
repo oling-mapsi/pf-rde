@@ -199,7 +199,24 @@ final class MailOutboxProcessor
     /** @param array<string, mixed> $context @return array{string, string} */
     private function externalStatusTemplates(MailNotification $notification, array &$context): array
     {
-        $context['request'] = $this->find(ExternalResourceRequest::class, $notification);
+        /** @var ExternalResourceRequest $request */
+        $request = $this->find(ExternalResourceRequest::class, $notification);
+        $context['request'] = $request;
+        if (
+            $request->getRequester() === null
+            && $request->getDeliveryRevokedAt() === null
+            && $request->hasResponseContent()
+            && \in_array($request->getStatus(), [ExternalResourceRequest::STATUS_PROCESSED, ExternalResourceRequest::STATUS_REJECTED], true)
+        ) {
+            $token = bin2hex(random_bytes(32));
+            $ttlHours = $this->securityConfiguration->publicDeliveryTtlHours();
+            $request
+                ->setDeliveryTokenHash(hash('sha256', $token))
+                ->setDeliveryTokenExpiresAt(new \DateTimeImmutable(sprintf('+%d hours', $ttlHours)));
+            $this->entityManager->flush();
+            $context['publicDeliveryUrl'] = $this->router->generate('public_request_delivery_show', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
+            $context['publicDeliveryTtlHours'] = $ttlHours;
+        }
         return ['emails/external_request_status_updated.html.twig', 'emails/external_request_status_updated.txt.twig'];
     }
 

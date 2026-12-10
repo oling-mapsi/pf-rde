@@ -44,4 +44,13 @@ class ExternalResourceRequestRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function findOneByDeliveryTokenHash(string $hash): ?ExternalResourceRequest
+    {
+        return $this->createQueryBuilder('r')
+            ->andWhere('r.deliveryTokenHash = :hash')
+            ->setParameter('hash', $hash)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 }

@@ -46,11 +46,16 @@ security:
         - { path: ^/sso/callback, roles: PUBLIC_ACCESS }
         - { path: ^/inscription, roles: PUBLIC_ACCESS }
         - { path: ^/admin/agent-request, roles: ROLE_MANAGER }
+        - { path: ^/admin/external-resource-request, roles: ROLE_MANAGER }
         - { path: ^/admin/demandes-cartes/pieces-jointes, roles: ROLE_MANAGER }
+        - { path: ^/admin/demandes/reponses/fichiers, roles: ROLE_MANAGER }
+        - { path: ^/admin/demandes/statistiques, roles: ROLE_MANAGER }
+        - { path: ^/admin$, roles: ROLE_MANAGER }
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/agents, roles: ROLE_AGENT }
         - { path: ^/espace-prive, roles: ROLE_USER }
         - { path: ^/extranet, roles: ROLE_USER }
+        - { path: ^/api/admin/dashboard/metrics, roles: ROLE_MANAGER }
         - { path: ^/api/admin, roles: ROLE_ADMIN }
 
 when@test:

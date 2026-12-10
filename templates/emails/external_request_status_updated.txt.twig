@@ -3,5 +3,15 @@ Routes de Guadeloupe — Portail SIG
 Bonjour {{ request.requesterDisplayName }},
 Le statut de votre demande {{ request.requestNumber }} ({{ request.subject }}) est désormais : {{ request.statusLabel }}.
 
+{% if request.responseMessage %}Message du service SIG :
+{{ request.responseMessage }}
+{% endif %}
+{% if request.responseAdditionalInformation %}{{ request.responseAdditionalInformation }}
+{% endif %}
+{% if request.requester %}Consulter la réponse : {{ privateUrl }}
+{% elseif publicDeliveryUrl is defined %}Remise sécurisée : {{ publicDeliveryUrl }}
+Ce lien est personnel, révocable et valable {{ publicDeliveryTtlHours }} heure{{ publicDeliveryTtlHours > 1 ? 's' : '' }}.
+{% endif %}
+
 {% if request.requester %}Suivi : {{ privateUrl }}
 {% endif %}Contact : {{ contactEmail }}

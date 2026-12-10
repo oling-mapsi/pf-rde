@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UI\Controller\Admin;
 
+use App\Application\Request\Service\RequestStatisticsService;
 use App\Infrastructure\Repository\HomepageContentRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -12,6 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -48,6 +50,20 @@ final class DashboardController extends AbstractDashboardController
             ->setTitle('Routes de Guadeloupe - Portail SIG');
     }
 
+    #[Route('/admin/demandes/statistiques', name: 'admin_request_statistics', methods: ['GET'])]
+    public function requestStatistics(
+        Request $request,
+        RequestStatisticsService $statistics,
+        AdminUrlGenerator $adminUrlGenerator,
+    ): Response
+    {
+        if (!$request->query->has('routeName')) {
+            return $this->redirect($adminUrlGenerator->unsetAll()->setRoute('admin_request_statistics')->generateUrl());
+        }
+
+        return $this->render('admin/request_statistics.html.twig', ['metrics' => $statistics->metrics()]);
+    }
+
     public function configureMenuItems(): iterable
     {
         $isAdmin = $this->isGranted('ROLE_ADMIN');
@@ -73,8 +89,10 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Demandes');
         yield MenuItem::linkTo(AgentRequestCrudController::class, 'Demandes de cartes', 'fa fa-clipboard-list');
 
+        yield MenuItem::linkTo(ExternalResourceRequestCrudController::class, 'Demandes externes', 'fa fa-inbox');
+        yield MenuItem::linkToRoute('Statistiques des demandes', 'fa fa-chart-column', 'admin_request_statistics');
+
         if ($isAdmin) {
-            yield MenuItem::linkTo(ExternalResourceRequestCrudController::class, 'Demandes externes', 'fa fa-inbox');
             yield MenuItem::section('Accès');
             yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fa fa-users');
         }

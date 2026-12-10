@@ -113,7 +113,10 @@ final class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
         }
 
         return str_starts_with($path, '/admin/agent-request')
-            || str_starts_with($path, '/admin/demandes-cartes/pieces-jointes');
+            || str_starts_with($path, '/admin/external-resource-request')
+            || str_starts_with($path, '/admin/demandes-cartes/pieces-jointes')
+            || str_starts_with($path, '/admin/demandes/reponses/fichiers')
+            || str_starts_with($path, '/admin/demandes/statistiques');
     }
 
 }

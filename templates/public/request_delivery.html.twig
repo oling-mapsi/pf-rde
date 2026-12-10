@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Remise de la demande {{ request.requestNumber }}{% endblock %}
+
+{% block body %}
+    <section class="page-shell">
+        <div class="container container--content">
+            <header class="page-header">
+                <p class="page-header__eyebrow">Remise sécurisée</p>
+                <h1 class="page-header__title">Réponse à la demande {{ request.requestNumber }}</h1>
+                <p class="page-header__lead">{{ request.subject }}</p>
+            </header>
+            <section class="card form-panel">
+                <p><strong>Statut :</strong> {{ request.statusLabel }}</p>
+                {% if request.responseMessage %}<div class="prose"><h2>Message du service SIG</h2><p>{{ request.responseMessage|nl2br }}</p></div>{% endif %}
+                {% if request.responseAdditionalInformation %}<p>{{ request.responseAdditionalInformation|nl2br }}</p>{% endif %}
+                {% if request.responseMapUrl or request.responseDataUrl %}
+                    <h2>Liens de restitution</h2>
+                    <ul>
+                        {% if request.responseMapUrl %}<li><a href="{{ request.responseMapUrl }}" rel="noopener noreferrer">Consulter la carte</a></li>{% endif %}
+                        {% if request.responseDataUrl %}<li><a href="{{ request.responseDataUrl }}" rel="noopener noreferrer">Consulter le jeu de données</a></li>{% endif %}
+                    </ul>
+                {% endif %}
+                {% if request.responseFiles is not empty %}
+                    <h2>Fichiers de restitution</h2>
+                    <ul class="download-list">
+                        {% for file in request.responseFiles %}
+                            <li><span>{{ file.originalName }}</span><a class="btn btn-outline" href="{{ path('public_request_delivery_file', {token: token, id: file.id}) }}">Télécharger</a></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        </div>
+    </section>
+{% endblock %}

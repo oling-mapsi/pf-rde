@@ -60,6 +60,13 @@ final class GodModeAccessSubscriber implements EventSubscriberInterface
             }
 
             $canManageRequestsOnly = $this->godModeService->hasEffectiveRole($user, 'ROLE_MANAGER');
+            if ($canManageRequestsOnly
+                && $route === 'admin_dashboard'
+                && $request->query->getString('routeName') === 'admin_request_statistics'
+            ) {
+                return;
+            }
+
             $allowedManagerRoutes = [
                 'admin_dashboard_agent_request_index',
                 'admin_dashboard_agent_request_edit',
@@ -67,6 +74,13 @@ final class GodModeAccessSubscriber implements EventSubscriberInterface
                 'admin_dashboard_agent_request_render_filters',
                 'admin_dashboard_agent_request_autocomplete',
                 'admin_agent_request_attachment_download',
+                'admin_dashboard_external_resource_request_index',
+                'admin_dashboard_external_resource_request_edit',
+                'admin_dashboard_external_resource_request_detail',
+                'admin_dashboard_external_resource_request_render_filters',
+                'admin_dashboard_external_resource_request_autocomplete',
+                'admin_request_response_file_download',
+                'admin_request_statistics',
             ];
 
             if ($canManageRequestsOnly && \in_array($route, $allowedManagerRoutes, true)) {

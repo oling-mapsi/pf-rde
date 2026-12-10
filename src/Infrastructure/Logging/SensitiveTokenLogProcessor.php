@@ -41,7 +41,7 @@ final class SensitiveTokenLogProcessor implements ProcessorInterface
     private function redactString(string $value): string
     {
         return preg_replace(
-            '#(/(?:inscription/confirmation|mot-de-passe/reinitialiser)/)[a-f0-9]{64}#i',
+            '#(/(?:inscription/confirmation|mot-de-passe/reinitialiser|demande/cartes-donnees/remise)/)[a-f0-9]{64}#i',
             '$1'.self::REDACTED,
             $value,
         ) ?? $value;

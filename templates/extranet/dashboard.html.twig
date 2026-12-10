@@ -213,6 +213,7 @@
                                             <th>Profil</th>
                                             <th>Statut</th>
                                             <th>Date</th>
+                                            <th>Réponse</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -224,6 +225,17 @@
                                                 <td data-label="Profil">{{ item.requesterTypeLabel }}</td>
                                                 <td data-label="Statut">{{ item.statusLabel }}</td>
                                                 <td data-label="Date">{{ item.submittedAt|date('d/m/Y H:i') }}</td>
+                                                <td data-label="Réponse">
+                                                    {% if item.responseMessage or item.responseAdditionalInformation or item.responseMapUrl or item.responseDataUrl or item.responseFiles is not empty %}
+                                                        {% if item.responseMessage %}<p>{{ item.responseMessage }}</p>{% endif %}
+                                                        {% if item.responseAdditionalInformation %}<p>{{ item.responseAdditionalInformation }}</p>{% endif %}
+                                                        {% if item.responseMapUrl %}<p><a href="{{ item.responseMapUrl }}" rel="noopener noreferrer">Carte</a></p>{% endif %}
+                                                        {% if item.responseDataUrl %}<p><a href="{{ item.responseDataUrl }}" rel="noopener noreferrer">Données</a></p>{% endif %}
+                                                        {% for file in item.responseFiles %}<p><a href="{{ path('extranet_request_response_file_download', {id: file.id}) }}">{{ file.originalName }}</a></p>{% endfor %}
+                                                    {% else %}
+                                                        <span class="text-muted">Pas encore disponible</span>
+                                                    {% endif %}
+                                                </td>
                                             </tr>
                                         {% endfor %}
                                     </tbody>
@@ -255,6 +267,7 @@
                                                 <th>Emprise</th>
                                                 <th>Statut</th>
                                                 <th>Date</th>
+                                                <th>Réponse</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -266,8 +279,19 @@
                                                     <td data-label="Urgence">{{ item.urgency }}</td>
                                                     <td data-label="Destination">{{ item.destinationLabel }}</td>
                                                     <td data-label="Emprise">{{ item.geographicArea ?: 'Non précisée' }}</td>
-                                                    <td data-label="Statut">{{ item.status|replace({'_': ' '})|title }}</td>
+                                                    <td data-label="Statut">{{ item.statusLabel }}</td>
                                                     <td data-label="Date">{{ item.submittedAt|date('d/m/Y H:i') }}</td>
+                                                    <td data-label="Réponse">
+                                                        {% if item.responseMessage or item.responseAdditionalInformation or item.responseMapUrl or item.responseDataUrl or item.responseFiles is not empty %}
+                                                            {% if item.responseMessage %}<p>{{ item.responseMessage }}</p>{% endif %}
+                                                            {% if item.responseAdditionalInformation %}<p>{{ item.responseAdditionalInformation }}</p>{% endif %}
+                                                            {% if item.responseMapUrl %}<p><a href="{{ item.responseMapUrl }}" rel="noopener noreferrer">Carte</a></p>{% endif %}
+                                                            {% if item.responseDataUrl %}<p><a href="{{ item.responseDataUrl }}" rel="noopener noreferrer">Données</a></p>{% endif %}
+                                                            {% for file in item.responseFiles %}<p><a href="{{ path('extranet_request_response_file_download', {id: file.id}) }}">{{ file.originalName }}</a></p>{% endfor %}
+                                                        {% else %}
+                                                            <span class="text-muted">Pas encore disponible</span>
+                                                        {% endif %}
+                                                    </td>
                                                 </tr>
                                             {% endfor %}
                                         </tbody>
