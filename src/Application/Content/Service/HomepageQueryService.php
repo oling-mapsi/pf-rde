@@ -29,6 +29,7 @@ final class HomepageQueryService
         private readonly HomepageSectionRepository $homepageSectionRepository,
         private readonly TaxonomyTermRepository $taxonomyTermRepository,
         private readonly LogoPaletteService $logoPaletteService,
+        private readonly HomepageHeroConfigurationService $heroConfiguration,
     ) {
     }
 
@@ -40,8 +41,8 @@ final class HomepageQueryService
         $sourceThemeCount = $this->dataSourceRepository->countPublishedThemes();
         $datasetCount = $sourceCount > 0 ? $sourceCount : $legacyDatasetCount;
         $themeCount = $sourceThemeCount > 0 ? $sourceThemeCount : $legacyThemeCount;
-        $heroThemeItems = $this->buildFeaturedThemeHeroItems();
         $homepage = $this->homepageContentRepository->findPublishedHomepage();
+        $heroThemeItems = $this->buildHeroThemeItems($homepage);
         $sections = $this->homepageSectionRepository->findPublishedOrdered();
         $homepageSections = $sections === []
             ? $this->buildDefaultSections($datasetCount, $themeCount, $heroThemeItems)
@@ -62,10 +63,11 @@ final class HomepageQueryService
     }
 
     /** @return array<string, mixed> */
-    private function buildHeroViewModel(?HomepageContent $homepage, int $datasetCount, int $themeCount): array
+    public function buildHeroViewModel(?HomepageContent $homepage, int $datasetCount, int $themeCount): array
     {
         $title = $homepage?->getHeroTitle() ?: 'La plateforme Open Data et SIG de Routes de Guadeloupe';
         $baseline = $homepage?->getHeroBaseline() ?: 'Plateforme de référence pour la cartographie routière de la Guadeloupe. Cartothèque statique, cartes interactives, information usagers et services agents.';
+        $settings = $this->heroConfiguration->effectiveSettings($homepage);
 
         return [
             'title' => $title,
@@ -77,39 +79,23 @@ final class HomepageQueryService
             'primaryCtaLabel' => $homepage?->getPrimaryCtaLabel(),
             'primaryCtaUrl' => $homepage?->getPrimaryCtaUrl(),
             'titleStrokeEnabled' => $homepage?->isHeroTitleStrokeEnabled() ?? true,
-            'styles' => array_filter([
-                '--home-hero-background-image' => $this->normalizeHeroBackgroundImage($homepage?->getHeroBackgroundImagePath()) ?? 'none',
-                '--home-hero-background-base' => $this->normalizeCssColor($homepage?->getHeroBackgroundColor()),
-                '--home-hero-background-gradient' => $this->buildHeroGradient($homepage),
-                '--home-hero-dark-overlay-opacity' => $this->normalizeOpacity($homepage?->getHeroDarkOverlayOpacity()),
-                '--home-hero-white-veil-opacity' => $this->normalizeOpacity($homepage?->getHeroWhiteVeilOpacity()),
-                '--home-hero-eyebrow-color' => $this->normalizeCssColor($homepage?->getHeroEyebrowColor()),
-                '--home-hero-title-color' => $this->normalizeCssColor($homepage?->getHeroTitleColor()),
-                '--home-hero-baseline-color' => $this->normalizeCssColor($homepage?->getHeroBaselineColor()),
-                '--home-hero-title-size' => $this->normalizeCssSize($homepage?->getHeroTitleFontSize()),
-                '--home-hero-baseline-size' => $this->normalizeCssSize($homepage?->getHeroBaselineFontSize()),
-                '--home-hero-title-stroke-color' => $this->normalizeCssColor($homepage?->getHeroTitleStrokeColor()),
-                '--home-hero-title-stroke-width' => $this->normalizeCssSize($homepage?->getHeroTitleStrokeWidth()),
-                '--home-hero-title-stroke-opacity' => $this->normalizeOpacity($homepage?->getHeroTitleStrokeOpacity()),
-                '--home-hero-title-stroke-opacity-percent' => $this->normalizeOpacityPercent($homepage?->getHeroTitleStrokeOpacity()),
-                '--home-hero-search-background' => $this->normalizeCssColor($homepage?->getHeroSearchBackgroundColor()),
-                '--home-hero-search-border' => $this->normalizeCssColor($homepage?->getHeroSearchBorderColor()),
-                '--home-hero-search-text' => $this->normalizeCssColor($homepage?->getHeroSearchTextColor()),
-                '--home-hero-search-placeholder' => $this->normalizeCssColor($homepage?->getHeroSearchPlaceholderColor()),
-                '--home-hero-search-button-color' => $this->normalizeCssColor($homepage?->getHeroSearchButtonColor()),
-                '--home-hero-search-button-background' => $this->normalizeCssColor($homepage?->getHeroSearchButtonBackgroundColor()),
-                '--home-hero-primary-cta-background' => $this->normalizeCssColor($homepage?->getHeroPrimaryCtaBackgroundColor()),
-                '--home-hero-primary-cta-color' => $this->normalizeCssColor($homepage?->getHeroPrimaryCtaTextColor()),
-                '--home-hero-themes-gap' => $this->normalizeCssSize($homepage?->getHeroThemesGap(), true),
-                '--home-hero-theme-padding' => $this->normalizeCssSize($homepage?->getHeroThemeButtonPadding(), true),
-                '--home-hero-theme-radius' => $this->normalizeCssSize($homepage?->getHeroThemeButtonRadius()),
-                '--home-hero-theme-label-color' => $this->normalizeCssColor($homepage?->getHeroThemeLabelColor()),
-                '--home-hero-theme-icon-background' => $this->normalizeCssColor($homepage?->getHeroThemeIconBackgroundColor()),
-                '--home-hero-theme-icon-background-opacity' => $this->normalizeOpacity($homepage?->getHeroThemeIconBackgroundOpacity()),
-                '--home-hero-theme-icon-padding' => $this->normalizeCssSize($homepage?->getHeroThemeIconPadding(), true),
-                '--home-hero-theme-icon-margin' => $this->normalizeCssSize($homepage?->getHeroThemeIconMargin(), true),
-            ], static fn (mixed $value): bool => $value !== null && $value !== ''),
+            'textPanelEnabled' => $settings['textPanelEnabled'],
+            'searchEnabled' => $settings['searchEnabled'],
+            'ctaEnabled' => $settings['ctaEnabled'],
+            'themesEnabled' => $settings['themesEnabled'],
+            'themesVisibleDesktop' => $settings['themesVisibleDesktop'],
+            'themesVisibleMobile' => $settings['themesVisibleMobile'],
+            'styles' => $this->heroConfiguration->buildStyles($homepage),
         ];
+    }
+
+    /** @return list<array{title: string, url: string, label: string, icon: string, color: string, accent: string}> */
+    public function buildHeroThemeItems(?HomepageContent $homepage): array
+    {
+        $items = $this->buildFeaturedThemeHeroItems();
+        $limit = (int) $this->heroConfiguration->effectiveSettings($homepage)['themesDisplayLimit'];
+
+        return $limit > 0 ? array_slice($items, 0, $limit) : $items;
     }
 
     /** @return list<string> */
@@ -165,144 +151,6 @@ final class HomepageQueryService
         $lines = array_values(array_filter(array_map('trim', $lines)));
 
         return $lines !== [] ? $lines : [$text];
-    }
-
-    private function normalizeCssColor(?string $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        $value = trim($value);
-        if ($value === '') {
-            return null;
-        }
-
-        if (preg_match('/^#[0-9a-fA-F]{3,8}$/', $value) === 1) {
-            return $value;
-        }
-
-        if (preg_match('/^(?:rgb|rgba|hsl|hsla)\([\d\s.,%+-]+\)$/', $value) === 1) {
-            return $value;
-        }
-
-        if (preg_match('/^var\(--[a-zA-Z0-9-]+\)$/', $value) === 1) {
-            return $value;
-        }
-
-        if (preg_match('/^[a-zA-Z]+$/', $value) === 1) {
-            return strtolower($value);
-        }
-
-        return null;
-    }
-
-    private function normalizeCssSize(?string $value, bool $allowCompound = false): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        $value = trim($value);
-        if ($value === '') {
-            return null;
-        }
-
-        $pattern = $allowCompound
-            ? '/^[\d\s.,%()+\-\/a-zA-Z]+$|^var\(--[a-zA-Z0-9-]+\)$/'
-            : '/^[\d.,%()+\-\/a-zA-Z]+$|^var\(--[a-zA-Z0-9-]+\)$/';
-
-        return preg_match($pattern, $value) === 1 ? $value : null;
-    }
-
-    private function normalizeOpacity(?string $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        $value = trim(str_replace(',', '.', $value));
-        if ($value === '') {
-            return null;
-        }
-
-        if (str_ends_with($value, '%')) {
-            $number = (float) rtrim($value, '%');
-            if ($number < 0 || $number > 100) {
-                return null;
-            }
-
-            return (string) round($number / 100, 3);
-        }
-
-        if (!is_numeric($value)) {
-            return null;
-        }
-
-        $number = (float) $value;
-        if ($number < 0 || $number > 1) {
-            return null;
-        }
-
-        return (string) round($number, 3);
-    }
-
-    private function normalizeOpacityPercent(?string $value): ?string
-    {
-        $opacity = $this->normalizeOpacity($value);
-        if ($opacity === null) {
-            return null;
-        }
-
-        return sprintf('%d%%', (int) round(((float) $opacity) * 100));
-    }
-
-    private function normalizeHeroBackgroundImage(?string $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        $value = trim($value);
-        if ($value === '') {
-            return null;
-        }
-
-        if (str_starts_with($value, '/')) {
-            return sprintf("url('%s')", $value);
-        }
-
-        if (preg_match('#^https?://#i', $value) === 1) {
-            return sprintf("url('%s')", $value);
-        }
-
-        if (preg_match('/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/', $value) === 1) {
-            return sprintf("url('/uploads/content/%s')", $value);
-        }
-
-        return null;
-    }
-
-    private function buildHeroGradient(?HomepageContent $homepage): ?string
-    {
-        if (!$homepage?->isHeroBackgroundUseGradient()) {
-            return null;
-        }
-
-        $from = $this->normalizeCssColor($homepage->getHeroBackgroundGradientFromColor());
-        $to = $this->normalizeCssColor($homepage->getHeroBackgroundGradientToColor());
-        if ($from === null || $to === null) {
-            return null;
-        }
-
-        $angle = $this->normalizeCssSize($homepage->getHeroBackgroundGradientAngle()) ?? '135deg';
-        $via = $this->normalizeCssColor($homepage->getHeroBackgroundGradientViaColor());
-
-        if ($via !== null) {
-            return sprintf('linear-gradient(%s, %s 0%%, %s 52%%, %s 100%%)', $angle, $from, $via, $to);
-        }
-
-        return sprintf('linear-gradient(%s, %s 0%%, %s 100%%)', $angle, $from, $to);
     }
 
     /**

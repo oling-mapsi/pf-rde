@@ -56,11 +56,9 @@ final class DashboardController extends AbstractDashboardController
 
         if ($isAdmin) {
             yield MenuItem::section('Contenus');
-            yield MenuItem::linkToRoute('Builder page d’accueil', 'fa fa-layer-group', 'admin_homepage_builder');
-            yield MenuItem::linkTo(HomepageContentCrudController::class, 'Héros d’accueil', 'fa fa-heading');
+            yield MenuItem::linkToRoute('Page d’accueil · Hero et sections', 'fa fa-layer-group', 'admin_homepage_builder');
             yield MenuItem::section('Design');
             yield MenuItem::linkToRoute('Couleurs du site', 'fa fa-palette', 'admin_design_colors');
-            yield MenuItem::linkTo(HomepageSectionCrudController::class, 'Sections d’accueil', 'fa fa-grip');
             yield MenuItem::linkTo(PageCrudController::class, 'Pages', 'fa fa-file-lines');
             yield MenuItem::linkTo(NewsCrudController::class, 'Actualités', 'fa fa-newspaper');
             yield MenuItem::linkTo(DataSourceCrudController::class, 'Sources de données', 'fa fa-database');

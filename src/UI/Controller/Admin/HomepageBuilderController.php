@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\UI\Controller\Admin;
 
-use App\Domain\Content\Entity\HomepageContent;
+use App\Application\Content\Service\HomepageHeroConfigurationService;
+use App\Application\Content\Service\HomepageQueryService;
 use App\Domain\Content\Entity\HomepageSection;
 use App\Infrastructure\Repository\HomepageContentRepository;
 use App\Infrastructure\Repository\HomepageSectionRepository;
@@ -30,7 +31,12 @@ final class HomepageBuilderController extends AbstractController
         TaxonomyTermRepository $taxonomyTermRepository,
         EntityManagerInterface $entityManager,
         AdminUrlGenerator $adminUrlGenerator,
+        HomepageHeroConfigurationService $heroConfiguration,
     ): Response {
+        if ($request->isMethod('GET') && !$request->query->has('routeName')) {
+            return $this->redirect($this->builderUrl($adminUrlGenerator));
+        }
+
         $homepage = $homepageContentRepository->findEditableHomepage();
         $sections = $homepageSectionRepository->findAllOrdered();
         $featuredThemes = $taxonomyTermRepository->findFeaturedMapThemes();
@@ -62,7 +68,13 @@ final class HomepageBuilderController extends AbstractController
 
             if ($form === 'hero') {
                 $this->validateCsrf((string) $request->request->get('_token'), 'homepage_builder');
-                $this->hydrateHomepage($homepage, $request);
+                try {
+                    $heroConfiguration->apply($homepage, $request->request->all());
+                } catch (\InvalidArgumentException $exception) {
+                    $this->addFlash('danger', $exception->getMessage());
+
+                    return $this->redirect($this->builderUrl($adminUrlGenerator));
+                }
 
                 if ($homepage->getId() === null) {
                     $entityManager->persist($homepage);
@@ -88,23 +100,45 @@ final class HomepageBuilderController extends AbstractController
             ->setAction(Action::NEW)
             ->generateUrl();
 
-        $heroCrudUrl = $adminUrlGenerator
-            ->unsetAll()
-            ->setController(HomepageContentCrudController::class)
-            ->setAction($homepage->getId() === null ? Action::NEW : Action::EDIT)
-            ->setEntityId($homepage->getId())
-            ->generateUrl();
-
         return $this->render('admin/homepage_builder.html.twig', [
             'homepage' => $homepage,
             'sections' => $sections,
             'editableCardsSections' => $editableCardsSections,
             'featuredThemes' => $featuredThemes,
             'newSectionUrl' => $newSectionUrl,
-            'heroCrudUrl' => $heroCrudUrl,
+            'heroSettings' => $heroConfiguration->effectiveSettings($homepage),
+            'previewUrl' => $this->generateUrl('admin_homepage_hero_preview'),
             'themeCrudController' => MapThemeCrudController::class,
             'sectionCrudController' => HomepageSectionCrudController::class,
             'reorderUrl' => $this->generateUrl('admin_homepage_sections_reorder'),
+        ]);
+    }
+
+    #[Route('/admin/page-accueil/hero/preview', name: 'admin_homepage_hero_preview', methods: ['POST'])]
+    public function previewHero(
+        Request $request,
+        HomepageContentRepository $homepageContentRepository,
+        HomepageHeroConfigurationService $heroConfiguration,
+        HomepageQueryService $homepageQuery,
+    ): Response {
+        $this->validateCsrf((string) $request->request->get('_token'), 'homepage_builder');
+        $homepage = clone $homepageContentRepository->findEditableHomepage();
+
+        try {
+            $heroConfiguration->apply($homepage, $request->request->all());
+        } catch (\InvalidArgumentException $exception) {
+            return new Response($exception->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $publicModel = $homepageQuery->buildHomepageViewModel();
+
+        return $this->render('admin/homepage_hero_preview.html.twig', [
+            'homepageHero' => $homepageQuery->buildHeroViewModel(
+                $homepage,
+                (int) $publicModel['datasetCount'],
+                (int) $publicModel['themeCount'],
+            ),
+            'homeHeroThemes' => $homepageQuery->buildHeroThemeItems($homepage),
         ]);
     }
 
@@ -139,36 +173,6 @@ final class HomepageBuilderController extends AbstractController
         $entityManager->flush();
 
         return new JsonResponse(['status' => 'ok']);
-    }
-
-    private function hydrateHomepage(HomepageContent $homepage, Request $request): void
-    {
-        $homepage
-            ->setName(trim((string) $request->request->get('name', 'Accueil principal')))
-            ->setHeroTitle(trim((string) $request->request->get('heroTitle', '')))
-            ->setSearchIntro($this->nullIfBlank($request->request->get('searchIntro')))
-            ->setHeroBaseline($this->nullIfBlank($request->request->get('heroBaseline')))
-            ->setSearchPlaceholder($this->nullIfBlank($request->request->get('searchPlaceholder')))
-            ->setPrimaryCtaLabel($this->nullIfBlank($request->request->get('primaryCtaLabel')))
-            ->setPrimaryCtaUrl($this->nullIfBlank($request->request->get('primaryCtaUrl')))
-            ->setHeroBackgroundImagePath($this->nullIfBlank($request->request->get('heroBackgroundImagePath')))
-            ->setHeroBackgroundColor($this->nullIfBlank($request->request->get('heroBackgroundColor')))
-            ->setHeroBackgroundUseGradient($request->request->getBoolean('heroBackgroundUseGradient'))
-            ->setHeroBackgroundGradientFromColor($this->nullIfBlank($request->request->get('heroBackgroundGradientFromColor')))
-            ->setHeroBackgroundGradientViaColor($this->nullIfBlank($request->request->get('heroBackgroundGradientViaColor')))
-            ->setHeroBackgroundGradientToColor($this->nullIfBlank($request->request->get('heroBackgroundGradientToColor')))
-            ->setHeroBackgroundGradientAngle($this->nullIfBlank($request->request->get('heroBackgroundGradientAngle')))
-            ->setHeroEyebrowColor($this->nullIfBlank($request->request->get('heroEyebrowColor')))
-            ->setHeroTitleColor($this->nullIfBlank($request->request->get('heroTitleColor')))
-            ->setHeroBaselineColor($this->nullIfBlank($request->request->get('heroBaselineColor')))
-            ->setHeroTitleFontSize($this->nullIfBlank($request->request->get('heroTitleFontSize')))
-            ->setHeroBaselineFontSize($this->nullIfBlank($request->request->get('heroBaselineFontSize')))
-            ->setHeroTitleStrokeEnabled($request->request->getBoolean('heroTitleStrokeEnabled', true))
-            ->setHeroTitleStrokeColor($this->nullIfBlank($request->request->get('heroTitleStrokeColor')))
-            ->setHeroTitleStrokeWidth($this->nullIfBlank($request->request->get('heroTitleStrokeWidth')))
-            ->setHeroTitleStrokeOpacity($this->nullIfBlank($request->request->get('heroTitleStrokeOpacity')))
-            ->setStatus('published')
-            ->setPublishedAt(new \DateTimeImmutable());
     }
 
     private function builderUrl(AdminUrlGenerator $adminUrlGenerator): string
@@ -235,15 +239,9 @@ final class HomepageBuilderController extends AbstractController
             $normalizedItems[] = $normalized;
         }
 
-        if ($normalizedItems === []) {
-            $normalizedItems = $currentItems;
-        }
-
         $section
             ->setItemsConfig(json_encode($normalizedItems, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '[]')
-            ->setImagePath($this->nullIfBlank($sectionPayload['imagePath'] ?? null))
-            ->setStatus('published')
-            ->setPublishedAt($section->getPublishedAt() ?? new \DateTimeImmutable());
+            ->setImagePath($this->nullIfBlank($sectionPayload['imagePath'] ?? null));
     }
 
     private function nullIfBlank(mixed $value): ?string

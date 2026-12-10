@@ -12,7 +12,6 @@
     or ('solliciter' in normalizedSectionTitle and 'routes de guadeloupe' in normalizedSectionTitle)
     or ('demande de cartes et de données' in normalizedSectionName) %}
 {% set isAboutSection = 'qui sommes-nous' in normalizedSectionTitle or 'qui sommes nous' in normalizedSectionTitle %}
-{% set displayTitle = isSigSection ? 'Solliciter le SIG de Routes de Guadeloupe' : section.title %}
 {% set sectionClass = section.backgroundStyle == 'kpi'
     ? 'home-kpis'
     : 'home-dynamic-section home-dynamic-section--' ~ section.backgroundStyle ~ ' home-dynamic-section--' ~ section.type ~ ' home-dynamic-section--layout-' ~ section.layout ~ (isVisualHighlightSection ? ' home-dynamic-section--visual-highlights' : '') ~ (isSigSection ? ' home-dynamic-section--sig' : '') ~ (isAboutSection ? ' home-dynamic-section--about' : '') %}
@@ -35,7 +34,7 @@
                     class="h2 home-section-title"
                     style="display:block !important; width:100% !important; max-width:none !important; margin:0 auto !important; text-align:center !important; white-space:normal !important;"
                 >
-                    {{ displayTitle|replace({"\r": ' ', "\n": ' '}) }}
+                    {{ section.title|replace({"\r": ' ', "\n": ' '}) }}
                 </h2>
                 {% if section.intro %}
                     <p class="section-intro">{{ section.intro }}</p>

@@ -13,6 +13,75 @@
         { label: 'Fond', value: 'var(--color-bg-default)', preview: '#FFFFFF' },
         { label: 'Bordure', value: 'var(--color-border-default)', preview: '#D9E2EC' },
     ] %}
+    {% set heroAdvancedFields = [
+        { key: 'backgroundPosition', label: 'Position du fond (desktop)' },
+        { key: 'backgroundPositionMobile', label: 'Position du fond (mobile)' },
+        { key: 'backgroundSize', label: 'Taille du fond', choices: ['cover', 'contain', 'auto'] },
+        { key: 'textPanelEnabled', label: 'Fond sous les textes', boolean: true },
+        { key: 'textPanelColor', label: 'Couleur du fond texte' },
+        { key: 'textPanelOpacity', label: 'Opacité du fond texte' },
+        { key: 'textPanelBlur', label: 'Flou sous les textes (0–15px)' },
+        { key: 'textPanelRadius', label: 'Arrondi du fond texte' },
+        { key: 'textPanelBorderColor', label: 'Couleur bordure du fond texte' },
+        { key: 'textPanelBorderWidth', label: 'Épaisseur bordure du fond texte' },
+        { key: 'textPanelMaxWidth', label: 'Largeur max. du fond texte' },
+        { key: 'textPanelPaddingX', label: 'Marge interne horizontale du fond texte' },
+        { key: 'textPanelPaddingY', label: 'Marge interne verticale du fond texte' },
+        { key: 'titleSizeMobile', label: 'Taille du titre (mobile)' },
+        { key: 'titleWeight', label: 'Graisse du titre', choices: ['400', '500', '600', '700', '800', '900'] },
+        { key: 'titleLineHeight', label: 'Interligne du titre' },
+        { key: 'titleAlign', label: 'Alignement du titre', choices: ['left', 'center', 'right'] },
+        { key: 'titleMaxWidth', label: 'Largeur max. du titre' },
+        { key: 'baselineSizeMobile', label: 'Taille introduction (mobile)' },
+        { key: 'baselineWeight', label: 'Graisse introduction', choices: ['400', '500', '600', '700', '800', '900'] },
+        { key: 'baselineLineHeight', label: 'Interligne introduction' },
+        { key: 'baselineAlign', label: 'Alignement introduction', choices: ['left', 'center', 'right'] },
+        { key: 'baselineMaxWidth', label: 'Largeur max. introduction' },
+        { key: 'heroMinHeight', label: 'Hauteur minimale du héros' },
+        { key: 'containerMaxWidth', label: 'Largeur max. conteneur' },
+        { key: 'contentMaxWidth', label: 'Largeur max. contenu' },
+        { key: 'contentGap', label: 'Espacement vertical' },
+        { key: 'paddingTop', label: 'Marge haute' },
+        { key: 'paddingBottom', label: 'Marge basse' },
+        { key: 'searchEnabled', label: 'Afficher la recherche', boolean: true },
+        { key: 'searchRadius', label: 'Arrondi de la recherche' },
+        { key: 'searchMaxWidth', label: 'Largeur max. recherche' },
+        { key: 'searchMarginTop', label: 'Marge haute recherche' },
+        { key: 'ctaEnabled', label: 'Afficher le CTA', boolean: true },
+        { key: 'ctaRadius', label: 'Arrondi du CTA' },
+        { key: 'ctaBorderColor', label: 'Couleur bordure CTA' },
+        { key: 'ctaBorderWidth', label: 'Épaisseur bordure CTA' },
+        { key: 'ctaFontWeight', label: 'Graisse CTA', choices: ['400', '500', '600', '700', '800', '900'] },
+        { key: 'themesEnabled', label: 'Afficher les thèmes', boolean: true },
+        { key: 'themesVisibleDesktop', label: 'Thèmes visibles desktop', boolean: true },
+        { key: 'themesVisibleMobile', label: 'Thèmes visibles mobile', boolean: true },
+        { key: 'themesDisplayLimit', label: 'Nombre maximum de thèmes', number: true },
+        { key: 'themesGapMobile', label: 'Espacement thèmes mobile' },
+        { key: 'themeLabelFontSize', label: 'Taille libellé thème' },
+        { key: 'themeLabelFontWeight', label: 'Graisse libellé thème', choices: ['400', '500', '600', '700', '800', '900'] },
+        { key: 'themeBorderColor', label: 'Couleur bordure thème' },
+        { key: 'themeBorderWidth', label: 'Épaisseur bordure thème' },
+    ] %}
+    {% set heroLegacyFields = [
+        { name: 'heroDarkOverlayOpacity', property: 'heroDarkOverlayOpacity', label: 'Opacité du voile sombre' },
+        { name: 'heroWhiteVeilOpacity', property: 'heroWhiteVeilOpacity', label: 'Opacité du voile clair' },
+        { name: 'heroSearchBackgroundColor', property: 'heroSearchBackgroundColor', label: 'Fond de la recherche' },
+        { name: 'heroSearchTextColor', property: 'heroSearchTextColor', label: 'Texte de la recherche' },
+        { name: 'heroSearchPlaceholderColor', property: 'heroSearchPlaceholderColor', label: 'Placeholder de la recherche' },
+        { name: 'heroSearchButtonColor', property: 'heroSearchButtonColor', label: 'Icône de recherche' },
+        { name: 'heroSearchButtonBackgroundColor', property: 'heroSearchButtonBackgroundColor', label: 'Fond du bouton recherche' },
+        { name: 'heroSearchBorderColor', property: 'heroSearchBorderColor', label: 'Bordure de la recherche' },
+        { name: 'heroPrimaryCtaTextColor', property: 'heroPrimaryCtaTextColor', label: 'Texte du CTA' },
+        { name: 'heroPrimaryCtaBackgroundColor', property: 'heroPrimaryCtaBackgroundColor', label: 'Fond du CTA' },
+        { name: 'heroThemesGap', property: 'heroThemesGap', label: 'Espacement thèmes desktop' },
+        { name: 'heroThemeButtonRadius', property: 'heroThemeButtonRadius', label: 'Arrondi des thèmes' },
+        { name: 'heroThemeButtonPadding', property: 'heroThemeButtonPadding', label: 'Marge interne des thèmes' },
+        { name: 'heroThemeLabelColor', property: 'heroThemeLabelColor', label: 'Couleur libellé thème' },
+        { name: 'heroThemeIconBackgroundColor', property: 'heroThemeIconBackgroundColor', label: 'Fond des thèmes' },
+        { name: 'heroThemeIconBackgroundOpacity', property: 'heroThemeIconBackgroundOpacity', label: 'Opacité fond des thèmes' },
+        { name: 'heroThemeIconPadding', property: 'heroThemeIconPadding', label: 'Marge interne icône thème' },
+        { name: 'heroThemeIconMargin', property: 'heroThemeIconMargin', label: 'Marge externe thème' },
+    ] %}
     <style>
         .homepage-builder {
             display: grid;
@@ -269,6 +338,12 @@
             grid-template-columns: minmax(0, 1fr);
             align-items: start;
         }
+
+        .homepage-builder__previews { display:grid; gap:1rem; margin-top:1.25rem; grid-template-columns:minmax(0,1fr); }
+        .homepage-builder__preview-frame { width:100%; min-height:36rem; border:1px solid var(--border-color); border-radius:12px; background:#fff; }
+        .homepage-builder__preview-frame--mobile { width:min(390px,100%); justify-self:center; }
+        .homepage-builder__preview-status { color:var(--text-muted); font-size:.85rem; }
+        @media (min-width: 90rem) { .homepage-builder__previews { grid-template-columns:minmax(0,1fr) 390px; } }
 
         .homepage-builder__control-row,
         .homepage-builder__chips {
@@ -754,10 +829,7 @@
                     <h2 class="h4 mb-1">Héros</h2>
                     <p class="text-muted mb-0">Texte principal, recherche et appel à l’action de la première zone visible.</p>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <a class="btn btn-secondary" href="{{ heroCrudUrl }}">Mode CRUD complet</a>
-                    <span class="homepage-builder__accordion-chevron" aria-hidden="true">⌃</span>
-                </div>
+                <span class="homepage-builder__accordion-chevron" aria-hidden="true">⌃</span>
             </summary>
             <div class="homepage-builder__accordion-body">
             <nav class="homepage-builder__hero-nav" aria-label="Navigation rapide du builder">
@@ -1017,12 +1089,46 @@
                         <label for="homepage-cta-url">URL du bouton</label>
                         <input id="homepage-cta-url" name="primaryCtaUrl" value="{{ homepage.primaryCtaUrl }}">
                     </div>
+                    <div class="homepage-builder__field" data-hero-advanced>
+                        <label for="homepage-status">Publication</label>
+                        <select id="homepage-status" name="status">
+                            {% for value, label in {draft: 'Brouillon', published: 'Publié', archived: 'Archivé'} %}
+                                <option value="{{ value }}" {{ homepage.status == value ? 'selected' : '' }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% for field in heroAdvancedFields %}
+                        <div class="homepage-builder__field" data-hero-advanced>
+                            <label for="homepage-style-{{ field.key }}">{{ field.label }}</label>
+                            {% if field.boolean|default(false) %}
+                                <select id="homepage-style-{{ field.key }}" name="heroStyle[{{ field.key }}]">
+                                    <option value="1" {{ attribute(heroSettings, field.key) ? 'selected' : '' }}>Oui</option>
+                                    <option value="0" {{ not attribute(heroSettings, field.key) ? 'selected' : '' }}>Non</option>
+                                </select>
+                            {% elseif field.choices|default([]) is not empty %}
+                                <select id="homepage-style-{{ field.key }}" name="heroStyle[{{ field.key }}]">
+                                    {% for choice in field.choices %}<option value="{{ choice }}" {{ attribute(heroSettings, field.key) == choice ? 'selected' : '' }}>{{ choice }}</option>{% endfor %}
+                                </select>
+                            {% else %}
+                                <input id="homepage-style-{{ field.key }}" name="heroStyle[{{ field.key }}]" value="{{ attribute(heroSettings, field.key) }}" {{ field.number|default(false) ? 'type="number" min="0" max="20"' : '' }}>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    {% for field in heroLegacyFields %}
+                        <div class="homepage-builder__field" data-hero-advanced>
+                            <label for="homepage-legacy-{{ field.name }}">{{ field.label }}</label>
+                            <input id="homepage-legacy-{{ field.name }}" name="{{ field.name }}" value="{{ attribute(homepage, field.property) }}">
+                        </div>
+                    {% endfor %}
                     </div>
                     <div class="mt-3">
                         <button class="btn btn-primary" type="submit">Enregistrer le héros</button>
                     </div>
                 </form>
-
+                <div class="homepage-builder__previews" data-hero-previews data-preview-url="{{ previewUrl }}">
+                    <div><p class="homepage-builder__preview-status" data-preview-status>Aperçu synchronisé avec le rendu public.</p><iframe class="homepage-builder__preview-frame" title="Aperçu desktop du héros" data-preview-frame></iframe></div>
+                    <div><p class="homepage-builder__preview-status">390 px</p><iframe class="homepage-builder__preview-frame homepage-builder__preview-frame--mobile" title="Aperçu mobile du héros" data-preview-frame></iframe></div>
+                </div>
             </div>
             </div>
         </details>
@@ -1327,6 +1433,13 @@
                             fields: ['homepage-cta-label', 'homepage-cta-url'],
                             advanced: ['homepage-cta-url'],
                         },
+                        {
+                            key: 'advanced',
+                            title: 'Réglages avancés et responsive',
+                            help: 'Valeurs validées et réutilisées par l’aperçu et le portail public.',
+                            fields: [...document.querySelectorAll('[data-hero-advanced] input, [data-hero-advanced] select')].map((field) => field.id),
+                            advanced: [],
+                        },
                     ];
 
                     const fragment = document.createDocumentFragment();
@@ -1334,6 +1447,7 @@
                         const sectionElement = document.createElement('section');
                         sectionElement.className = 'homepage-builder__editor-section';
                         sectionElement.dataset.section = section.key;
+                        if (section.key === 'advanced') sectionElement.dataset.modeVisibility = 'advanced';
 
                         const header = document.createElement('div');
                         header.className = 'homepage-builder__editor-head';
@@ -1374,6 +1488,7 @@
                         typo: ['searchPlaceholder', 'heroEyebrowColor', 'heroTitleColor', 'heroBaselineColor', 'heroTitleFontSize', 'heroBaselineFontSize'],
                         stroke: ['heroTitleStrokeEnabled', 'heroTitleStrokeColor', 'heroTitleStrokeWidth', 'heroTitleStrokeOpacity'],
                         cta: ['primaryCtaLabel', 'primaryCtaUrl'],
+                        advanced: [],
                     };
 
                     document.querySelectorAll('[data-reset-section]').forEach((button) => {
@@ -1524,6 +1639,32 @@
 
                 switchEditorMode('compact');
                 refreshHeroFormState();
+
+                const previewRoot = document.querySelector('[data-hero-previews]');
+                const previewFrames = [...document.querySelectorAll('[data-preview-frame]')];
+                const previewStatus = document.querySelector('[data-preview-status]');
+                let previewTimer;
+                let previewController;
+                const refreshPreview = () => {
+                    window.clearTimeout(previewTimer);
+                    previewTimer = window.setTimeout(async () => {
+                        previewController?.abort();
+                        previewController = new AbortController();
+                        previewStatus.textContent = 'Actualisation…';
+                        try {
+                            const response = await fetch(previewRoot.dataset.previewUrl, { method: 'POST', body: new FormData(heroForm), signal: previewController.signal });
+                            const html = await response.text();
+                            if (!response.ok) throw new Error(html);
+                            previewFrames.forEach((frame) => { frame.srcdoc = html; });
+                            previewStatus.textContent = 'Aperçu à jour.';
+                        } catch (error) {
+                            if (error.name !== 'AbortError') previewStatus.textContent = error.message || 'Aperçu indisponible.';
+                        }
+                    }, 350);
+                };
+                heroForm.addEventListener('input', refreshPreview);
+                heroForm.addEventListener('change', refreshPreview);
+                refreshPreview();
                 }
 
             const builder = document.querySelector('[data-homepage-builder]');

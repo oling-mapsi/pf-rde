@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Aperçu du héros</title>
+        {{ importmap('app') }}
+        {% set siteDesignStyles = app_site_design_styles() %}
+        {% if siteDesignStyles is not empty %}<style>:root { {% for name, value in siteDesignStyles %}{{ name }}:{{ value }};{% endfor %} }</style>{% endif %}
+        <style>body{margin:0}.site-header{display:none!important}.home-feder-badge{display:none!important}</style>
+    </head>
+    <body class="home-page rdg-home">
+        {% include 'public/home/_hero.html.twig' with { homepageHero: homepageHero, homeHeroThemes: homeHeroThemes } only %}
+    </body>
+</html>

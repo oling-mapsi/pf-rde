@@ -19,7 +19,7 @@ final class SiteDesignTokenService
     /** @return array<string, string> */
     public function buildGlobalStyles(): array
     {
-        $homepage = $this->homepageContentRepository->findEditableHomepage();
+        $homepage = $this->homepageContentRepository->findPublishedHomepage();
         $primary = $this->normalizeCssColor($homepage?->getBrandPrimaryColor());
         $secondary = $this->normalizeCssColor($homepage?->getBrandSecondaryColor());
         $accent = $this->normalizeCssColor($homepage?->getBrandAccentColor());

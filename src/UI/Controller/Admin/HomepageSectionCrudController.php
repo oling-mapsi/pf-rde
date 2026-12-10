@@ -34,7 +34,8 @@ final class HomepageSectionCrudController extends AbstractCrudController
         return $assets
             ->addJsFile(Asset::new('/vendor/tinymce/tinymce.min.js')->onlyOnForms())
             ->addCssFile(Asset::new('/admin-assets/page-rich-text.css')->onlyOnForms())
-            ->addJsFile(Asset::new('/admin-assets/page-rich-text.js')->onlyOnForms()->defer());
+            ->addJsFile(Asset::new('/admin-assets/page-rich-text.js')->onlyOnForms()->defer())
+            ->addJsFile(Asset::new('/admin-assets/homepage-section-fields.js')->onlyOnForms()->defer());
     }
 
     public function configureCrud(Crud $crud): Crud
@@ -61,6 +62,7 @@ final class HomepageSectionCrudController extends AbstractCrudController
                 'Chiffres clés data' => HomepageSection::TYPE_DATA_HIGHLIGHTS,
                 'Sollicitation SIGR' => HomepageSection::TYPE_REQUEST_GATEWAY,
             ])
+            ->setFormTypeOption('attr.data-homepage-section-type', '1')
             ->setColumns(6);
         yield IntegerField::new('position', 'Ordre')->setColumns(4);
         yield ChoiceField::new('layout', 'Mise en page')
@@ -86,23 +88,30 @@ final class HomepageSectionCrudController extends AbstractCrudController
             ->hideOnIndex()
             ->setNumOfRows(18)
             ->setColumns(12)
+            ->setFormTypeOption('row_attr.data-section-types', 'manual_cards message sponsor')
             ->setHelp('Éditeur avancé PF : tableaux, images, colonnes et blocs éditoriaux réutilisables.')
             ->setFormTypeOption('attr.data-rich-text-upload-url', $this->generateUrl('admin_page_content_image_upload'))
             ->setFormTypeOption('attr.data-rich-text-upload-token', (string) $this->csrfTokenManager->getToken('page_content_image_upload'))
             ->setFormTypeOption('attr.data-admin-rich-text', 'site');
-        yield TextField::new('imagePath', 'Image')->hideOnIndex()->setHelp('Chemin public ou URL, ex. /images/hero-guadeloupe-map-v5.png')->setColumns(6);
-        yield TextField::new('ctaLabel', 'Libellé du bouton')->hideOnIndex()->setColumns(3);
-        yield TextField::new('ctaUrl', 'URL du bouton')->hideOnIndex()->setColumns(3);
+        yield TextField::new('imagePath', 'Image')->hideOnIndex()->setHelp('Chemin public ou URL, ex. /images/hero-guadeloupe-map-v5.png')->setColumns(6)
+            ->setFormTypeOption('row_attr.data-section-types', 'manual_cards message sponsor request_gateway');
+        yield TextField::new('ctaLabel', 'Libellé du bouton')->hideOnIndex()->setColumns(3)
+            ->setFormTypeOption('row_attr.data-section-types', 'manual_cards message sponsor');
+        yield TextField::new('ctaUrl', 'URL du bouton')->hideOnIndex()->setColumns(3)
+            ->setFormTypeOption('row_attr.data-section-types', 'manual_cards message sponsor');
 
         yield FormField::addTab('Source dynamique');
-        yield IntegerField::new('itemLimit', 'Nombre d’éléments')->setColumns(3);
+        yield IntegerField::new('itemLimit', 'Nombre d’éléments')->setColumns(3)
+            ->setFormTypeOption('row_attr.data-section-types', 'latest_news featured_resources quick_links data_highlights');
         yield CodeEditorField::new('filtersConfig', 'Filtres JSON')->hideOnIndex()
             ->setLanguage('js')
             ->setHelp('Pour les ressources : {"theme":"Mobilité"} ou {"query":"travaux"}.')
+            ->setFormTypeOption('row_attr.data-section-types', 'featured_resources')
             ->setColumns(12);
         yield CodeEditorField::new('itemsConfig', 'Cartes manuelles JSON')->hideOnIndex()
             ->setLanguage('js')
             ->setHelp('[{"title":"Titre","text":"Texte","imagePath":"/images/...","url":"/page","label":"Lire","icon":"map","accent":"orange"}]')
+            ->setFormTypeOption('row_attr.data-section-types', 'manual_cards request_gateway')
             ->setColumns(12);
 
         yield FormField::addTab('Publication');

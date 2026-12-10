@@ -145,6 +145,15 @@ class HomepageContent
     #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
     private ?string $heroThemeIconMargin = null;
 
+    /**
+     * Paramètres avancés du héros. Les clés et valeurs sont strictement
+     * normalisées par HomepageHeroConfigurationService avant persistance.
+     *
+     * @var array<string, bool|int|string|null>
+     */
+    #[ORM\Column(type: Types::JSON, options: ['default' => '{}'])]
+    private array $heroStyleConfig = [];
+
     #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
     private ?string $brandPrimaryColor = null;
 
@@ -716,6 +725,25 @@ class HomepageContent
         $this->heroThemeIconMargin = $heroThemeIconMargin;
 
         return $this;
+    }
+
+    /** @return array<string, bool|int|string|null> */
+    public function getHeroStyleConfig(): array
+    {
+        return $this->heroStyleConfig;
+    }
+
+    /** @param array<string, bool|int|string|null> $heroStyleConfig */
+    public function setHeroStyleConfig(array $heroStyleConfig): static
+    {
+        $this->heroStyleConfig = $heroStyleConfig;
+
+        return $this;
+    }
+
+    public function getHeroStyle(string $key, bool|int|string|null $default = null): bool|int|string|null
+    {
+        return $this->heroStyleConfig[$key] ?? $default;
     }
 
     public function getBrandPrimaryColor(): ?string

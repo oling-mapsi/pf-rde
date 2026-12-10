@@ -11,6 +11,7 @@ use App\Domain\Common\Entity\Traits\TimestampableTrait;
 use App\Infrastructure\Repository\HomepageSectionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: HomepageSectionRepository::class)]
 #[ORM\Table(name: 'homepage_section')]
@@ -73,9 +74,11 @@ class HomepageSection
     private int $itemLimit = 3;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Json(message: 'La configuration des cartes doit être un JSON valide.')]
     private ?string $itemsConfig = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Json(message: 'La configuration des filtres doit être un JSON valide.')]
     private ?string $filtersConfig = null;
 
     public function getName(): string
