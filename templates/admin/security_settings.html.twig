@@ -3,48 +3,104 @@
 {% block content_title %}Sécurité des formulaires{% endblock %}
 
 {% block main %}
-    <div class="row g-4">
-        <div class="col-12 col-xl-7">
-            <div class="content-panel p-4">
-                {{ form_start(settingsForm) }}
-                    <h2 class="h5">Protections communes</h2>
-                    {{ form_row(settingsForm.captchaEnabled) }}
-                    {{ form_row(settingsForm.rateLimitEnabled) }}
-                    {{ form_row(settingsForm.captchaTtlSeconds) }}
-                    {{ form_row(settingsForm.rateLimitWindowMinutes) }}
-                    <h2 class="h5 mt-4">Seuils par fenêtre</h2>
-                    {{ form_row(settingsForm.contactLimit) }}
-                    {{ form_row(settingsForm.publicRequestLimit) }}
-                    {{ form_row(settingsForm.authenticatedRequestLimit) }}
-                    {{ form_row(settingsForm.registrationLimit) }}
-                    {{ form_row(settingsForm.accountActionLimit) }}
-                    {{ form_row(settingsForm.loginLimit) }}
-                    <h2 class="h5 mt-4">Liens de compte</h2>
-                    {{ form_row(settingsForm.activationTtlHours) }}
-                    {{ form_row(settingsForm.passwordResetTtlMinutes) }}
-                    {{ form_row(settingsForm.publicDeliveryTtlHours) }}
-                    <button class="btn btn-primary" type="submit">Enregistrer</button>
-                {{ form_end(settingsForm) }}
-            </div>
-        </div>
-        <div class="col-12 col-xl-5">
-            <div class="content-panel p-4 mb-4">
-                <h2 class="h5">Configuration effective</h2>
-                <dl>
-                    <dt>CAPTCHA</dt><dd>{{ effective.captchaEnabled ? 'Actif' : 'Inactif' }} — {{ effective.captchaOrigin }}</dd>
-                    <dt>Limitation</dt><dd>{{ effective.rateLimitEnabled ? 'Active' : 'Inactive' }} — {{ effective.rateLimitOrigin }}</dd>
-                    <dt>Difficulté locale</dt><dd>{{ effective.captchaDifficulty }} bits</dd>
-                </dl>
-                <p>Les protections imposées par l’environnement restent actives même si la case administrative est désactivée.</p>
-            </div>
-            <div class="content-panel p-4 mb-4">
-                <h2 class="h5">Formulaires protégés</h2>
-                <ul>{% for label in effective.protectedForms %}<li>{{ label }}</li>{% endfor %}</ul>
-            </div>
-            <div class="content-panel p-4">
-                <h2 class="h5">Confidentialité</h2>
-                <p>Aucun service CAPTCHA tiers. Les identifiants de session, adresses et compteurs sont conservés sous empreinte technique. La durée de conservation des journaux de sécurité reste à valider avec le DPO.</p>
-            </div>
+<style>
+.security-admin{--security-border:var(--bs-border-color,#dce3ec);--security-muted:var(--text-muted,#667085);--security-primary:var(--color-primary,#5368e8);--security-soft:#f7f9fc;display:grid;gap:1.25rem;max-width:1180px;padding-bottom:2rem;color:var(--text-color,#24324a)}
+.security-admin *{box-sizing:border-box}.security-admin h2,.security-admin h3,.security-admin p{margin-top:0}.security-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem;padding:1.1rem 1.25rem;border:1px solid var(--security-border);border-radius:.85rem;background:linear-gradient(135deg,#fff 0%,#f6f8ff 100%)}.security-intro p{max-width:46rem;margin-bottom:0;color:var(--security-muted);line-height:1.55}.security-summary{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}.security-pill{display:inline-flex;align-items:center;gap:.4rem;min-height:1.85rem;padding:.3rem .65rem;border:1px solid var(--security-border);border-radius:999px;background:#fff;color:#344054;font-size:.78rem;font-weight:700;white-space:nowrap}.security-pill::before{content:'';width:.48rem;height:.48rem;border-radius:50%;background:#98a2b3}.security-pill--success::before{background:#17a673}.security-pill--warning::before{background:#f59e0b}
+.security-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(19rem,.8fr);gap:1.25rem;align-items:start}.security-card{overflow:hidden;border:1px solid var(--security-border);border-radius:.9rem;background:#fff;box-shadow:0 6px 20px rgba(31,42,68,.055)}.security-card__header{padding:1rem 1.15rem;border-bottom:1px solid var(--security-border);background:var(--security-soft)}.security-card__header h2{margin:0;color:#24324a;font-size:1.1rem}.security-card__header p{margin:.25rem 0 0;color:var(--security-muted);font-size:.84rem;line-height:1.45}.security-card__body{padding:1.1rem}
+.security-form{display:grid;gap:1rem}.security-form-section{padding:1rem;border:1px solid var(--security-border);border-radius:.75rem;background:#fff}.security-form-section__head{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:1rem}.security-form-section__number{display:grid;place-items:center;flex:0 0 1.8rem;width:1.8rem;height:1.8rem;border-radius:.5rem;background:var(--security-primary);color:#fff;font-size:.82rem;font-weight:800}.security-form-section__head h3{margin:0;color:#344054;font-size:.98rem}.security-form-section__head p{margin:.2rem 0 0;color:var(--security-muted);font-size:.78rem;line-height:1.4}.security-toggle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-bottom:.9rem}.security-toggle{padding:.75rem .8rem;border:1px solid color-mix(in srgb,var(--security-primary) 24%,var(--security-border));border-radius:.62rem;background:color-mix(in srgb,var(--security-primary) 5%,#fff)}.security-toggle>div{display:flex;align-items:flex-start;gap:.65rem}.security-toggle input[type=checkbox]{order:-1;flex:0 0 auto;width:1.05rem;height:1.05rem;margin:.13rem 0 0;accent-color:var(--security-primary)}.security-toggle label{margin:0;color:#344054;font-size:.83rem;font-weight:700;line-height:1.35}.security-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.security-fields--limits{grid-template-columns:repeat(3,minmax(0,1fr))}.security-field{min-width:0}.security-field>div{display:grid;gap:.34rem}.security-field label{display:block;margin:0;color:#344054;font-size:.79rem;font-weight:700;line-height:1.35}.security-field input{display:block;width:100%;min-height:2.55rem;padding:.55rem .7rem;border:1px solid #cfd7e3;border-radius:.5rem;background:#fff;color:#1f2937;font:inherit;line-height:1.35}.security-field input:focus{border-color:var(--security-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--security-primary) 16%,transparent);outline:0}.security-field .invalid-feedback,.security-field .form-error-message{color:#b42318;font-size:.76rem}.security-save{display:flex;justify-content:flex-end;padding-top:.15rem}.security-save .btn{min-width:10rem}
+.security-aside{display:grid;gap:1rem}.security-status-list{display:grid;gap:.7rem;margin:0}.security-status{display:grid;gap:.18rem;padding:.75rem;border:1px solid var(--security-border);border-radius:.65rem;background:var(--security-soft)}.security-status dt{color:var(--security-muted);font-size:.7rem;font-weight:750;letter-spacing:.035em;text-transform:uppercase}.security-status dd{margin:0;color:#24324a;font-size:.86rem;font-weight:700;line-height:1.4}.security-status small{display:block;margin-top:.12rem;color:var(--security-muted);font-size:.72rem;font-weight:500}.security-notice{display:flex;align-items:flex-start;gap:.65rem;margin-top:.85rem;padding:.75rem .8rem;border:1px solid #f3d19e;border-radius:.62rem;background:#fff8e8;color:#7a4d00;font-size:.78rem;line-height:1.45}.security-notice::before{content:'!';display:grid;place-items:center;flex:0 0 1.3rem;width:1.3rem;height:1.3rem;border-radius:50%;background:#f59e0b;color:#fff;font-weight:800}.security-protected{display:flex;flex-wrap:wrap;gap:.5rem;margin:0;padding:0;list-style:none}.security-protected li{display:inline-flex;padding:.36rem .58rem;border:1px solid var(--security-border);border-radius:999px;background:var(--security-soft);color:#344054;font-size:.76rem;font-weight:650}.security-privacy{margin:0;color:var(--security-muted);font-size:.81rem;line-height:1.55}
+@media(max-width:1050px){.security-layout{grid-template-columns:1fr}.security-aside{grid-template-columns:repeat(2,minmax(0,1fr))}.security-aside .security-card:first-child{grid-column:1/-1}.security-intro{display:grid}.security-summary{justify-content:flex-start}.security-fields--limits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.security-admin{gap:1rem}.security-intro,.security-card__body,.security-card__header{padding:.9rem}.security-toggle-grid,.security-fields,.security-fields--limits,.security-aside{grid-template-columns:1fr}.security-aside .security-card:first-child{grid-column:auto}.security-form-section{padding:.85rem}.security-form-section__head{align-items:flex-start}.security-save{justify-content:stretch}.security-save .btn{width:100%}.security-summary{gap:.4rem}.security-pill{white-space:normal}}
+</style>
+
+<div class="security-admin">
+    <div class="security-intro">
+        <p>Réglez les protections communes, les seuils de fréquence et la durée de validité des liens sensibles. Les contraintes imposées par l’environnement restent prioritaires.</p>
+        <div class="security-summary" aria-label="État effectif des protections">
+            <span class="security-pill {{ effective.captchaEnabled ? 'security-pill--success' : 'security-pill--warning' }}">CAPTCHA {{ effective.captchaEnabled ? 'actif' : 'inactif' }}</span>
+            <span class="security-pill {{ effective.rateLimitEnabled ? 'security-pill--success' : 'security-pill--warning' }}">Limitation {{ effective.rateLimitEnabled ? 'active' : 'inactive' }}</span>
+            <span class="security-pill">Difficulté {{ effective.captchaDifficulty }} bits</span>
         </div>
     </div>
+
+    <div class="security-layout">
+        <section class="security-card">
+            <header class="security-card__header">
+                <h2>Paramètres administrables</h2>
+                <p>Les valeurs sont contrôlées côté serveur avant enregistrement.</p>
+            </header>
+            <div class="security-card__body">
+                {{ form_start(settingsForm, {attr: {class: 'security-form'}}) }}
+                    <section class="security-form-section">
+                        <div class="security-form-section__head">
+                            <span class="security-form-section__number">1</span>
+                            <div><h3>Protections communes</h3><p>Activation des contrôles et durée de leurs fenêtres techniques.</p></div>
+                        </div>
+                        <div class="security-toggle-grid">
+                            <div class="security-toggle">{{ form_row(settingsForm.captchaEnabled) }}</div>
+                            <div class="security-toggle">{{ form_row(settingsForm.rateLimitEnabled) }}</div>
+                        </div>
+                        <div class="security-fields">
+                            <div class="security-field">{{ form_row(settingsForm.captchaTtlSeconds) }}</div>
+                            <div class="security-field">{{ form_row(settingsForm.rateLimitWindowMinutes) }}</div>
+                        </div>
+                    </section>
+
+                    <section class="security-form-section">
+                        <div class="security-form-section__head">
+                            <span class="security-form-section__number">2</span>
+                            <div><h3>Seuils par fenêtre</h3><p>Nombre maximum d’actions autorisées pendant la fenêtre configurée.</p></div>
+                        </div>
+                        <div class="security-fields security-fields--limits">
+                            <div class="security-field">{{ form_row(settingsForm.contactLimit) }}</div>
+                            <div class="security-field">{{ form_row(settingsForm.publicRequestLimit) }}</div>
+                            <div class="security-field">{{ form_row(settingsForm.authenticatedRequestLimit) }}</div>
+                            <div class="security-field">{{ form_row(settingsForm.registrationLimit) }}</div>
+                            <div class="security-field">{{ form_row(settingsForm.accountActionLimit) }}</div>
+                            <div class="security-field">{{ form_row(settingsForm.loginLimit) }}</div>
+                        </div>
+                    </section>
+
+                    <section class="security-form-section">
+                        <div class="security-form-section__head">
+                            <span class="security-form-section__number">3</span>
+                            <div><h3>Liens temporaires</h3><p>Durée de validité des parcours d’activation, de récupération et de remise.</p></div>
+                        </div>
+                        <div class="security-fields security-fields--limits">
+                            <div class="security-field">{{ form_row(settingsForm.activationTtlHours) }}</div>
+                            <div class="security-field">{{ form_row(settingsForm.passwordResetTtlMinutes) }}</div>
+                            <div class="security-field">{{ form_row(settingsForm.publicDeliveryTtlHours) }}</div>
+                        </div>
+                    </section>
+
+                    <div class="security-save"><button class="btn btn-primary" type="submit">Enregistrer les paramètres</button></div>
+                {{ form_end(settingsForm) }}
+            </div>
+        </section>
+
+        <aside class="security-aside">
+            <section class="security-card">
+                <header class="security-card__header"><h2>Configuration effective</h2></header>
+                <div class="security-card__body">
+                    <dl class="security-status-list">
+                        <div class="security-status"><dt>CAPTCHA</dt><dd>{{ effective.captchaEnabled ? 'Actif' : 'Inactif' }}<small>{{ effective.captchaOrigin }}</small></dd></div>
+                        <div class="security-status"><dt>Limitation de fréquence</dt><dd>{{ effective.rateLimitEnabled ? 'Active' : 'Inactive' }}<small>{{ effective.rateLimitOrigin }}</small></dd></div>
+                        <div class="security-status"><dt>Difficulté locale</dt><dd>{{ effective.captchaDifficulty }} bits</dd></div>
+                    </dl>
+                    <div class="security-notice">Les protections imposées par l’environnement restent actives même si leur case administrative est désactivée.</div>
+                </div>
+            </section>
+
+            <section class="security-card">
+                <header class="security-card__header"><h2>Formulaires protégés</h2></header>
+                <div class="security-card__body"><ul class="security-protected">{% for label in effective.protectedForms %}<li>{{ label }}</li>{% endfor %}</ul></div>
+            </section>
+
+            <section class="security-card">
+                <header class="security-card__header"><h2>Confidentialité</h2></header>
+                <div class="security-card__body"><p class="security-privacy">Aucun service CAPTCHA tiers. Les identifiants de session, adresses et compteurs sont conservés sous empreinte technique. La durée de conservation des journaux de sécurité reste à valider avec le DPO.</p></div>
+            </section>
+        </aside>
+    </div>
+</div>
 {% endblock %}
