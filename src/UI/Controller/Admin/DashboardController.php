@@ -8,6 +8,8 @@ use App\Application\Request\Service\RequestStatisticsService;
 use App\Infrastructure\Repository\HomepageContentRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
@@ -48,6 +50,12 @@ final class DashboardController extends AbstractDashboardController
     {
         return Dashboard::new()
             ->setTitle('Routes de Guadeloupe - Portail SIG');
+    }
+
+    public function configureAssets(): Assets
+    {
+        return Assets::new()
+            ->addCssFile(Asset::new('/admin-assets/admin-standard.css'));
     }
 
     #[Route('/admin/demandes/statistiques', name: 'admin_request_statistics', methods: ['GET'])]

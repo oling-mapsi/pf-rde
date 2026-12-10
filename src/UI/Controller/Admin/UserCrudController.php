@@ -80,7 +80,6 @@ final class UserCrudController extends AbstractCrudController
                 ->andWhere('role.code != :godRole')
                 ->setParameter('godRole', self::GOD_ROLE_CODE)
                 ->orderBy('role.label', 'ASC'))
-            ->autocomplete()
             ->hideOnIndex();
     }
 

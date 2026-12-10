@@ -3,11 +3,27 @@
 {% block content_title 'Tableau de bord SIG' %}
 
 {% block main %}
-    <div class="content-panel" data-controller="dashboard-refresh" data-dashboard-refresh-url-value="{{ path('api_dashboard_metrics') }}">
-        <h2>État des métriques</h2>
-        <ul data-dashboard-refresh-target="list">
-            <li>Chargement des métriques...</li>
-        </ul>
-        <p>Indicateurs métier calculés directement sur les demandes, sans doublon lié aux changements de statut.</p>
+    <div class="rdg-admin-page" data-controller="dashboard-refresh" data-dashboard-refresh-url-value="{{ path('api_dashboard_metrics') }}">
+        <div class="rdg-admin-intro">
+            <div>
+                <h2>Vue d’ensemble</h2>
+                <p>Indicateurs métier calculés directement sur les demandes, sans doublon lié aux changements de statut.</p>
+            </div>
+            <span class="rdg-admin-pill rdg-admin-pill--success">Actualisation automatique</span>
+        </div>
+
+        <section class="rdg-admin-card">
+            <header class="rdg-admin-card__header">
+                <div>
+                    <h2>État des métriques</h2>
+                    <p>Les données sont actualisées toutes les 20 secondes.</p>
+                </div>
+            </header>
+            <div class="rdg-admin-card__body">
+                <ul class="rdg-admin-metric-list" data-dashboard-refresh-target="list">
+                    <li><span>Chargement des métriques…</span></li>
+                </ul>
+            </div>
+        </section>
     </div>
 {% endblock %}
