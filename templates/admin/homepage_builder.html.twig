@@ -499,14 +499,17 @@
             pointer-events: none;
         }
 
-        .homepage-builder__file-input {
+        .homepage-builder__field .homepage-builder__file-input {
             position: absolute;
             width: 1px;
+            min-width: 1px;
+            max-width: 1px;
             height: 1px;
             padding: 0;
             margin: -1px;
             overflow: hidden;
             clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
             white-space: nowrap;
             border: 0;
         }
@@ -841,13 +844,20 @@
             background: color-mix(in srgb, var(--body-bg) 92%, var(--rdg-ink) 8%);
         }
 
-        @media (max-width: 760px) {
+        @media (max-width: 900px) {
+            .homepage-builder,
+            .homepage-builder__panel,
+            .homepage-builder__editor-section,
+            .homepage-builder__field {
+                min-width: 0;
+            }
+
             .homepage-builder__hero-layout,
             .homepage-builder__grid,
             .homepage-builder__section,
             .homepage-builder__quick-row,
             .homepage-builder__card-row {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
 
             .homepage-builder__editor-head {
@@ -856,6 +866,42 @@
 
             .homepage-builder__color-control {
                 grid-template-columns: 1fr;
+            }
+
+            .homepage-builder__stickybar {
+                position: static;
+                align-items: stretch;
+            }
+
+            .homepage-builder__stickybar-group {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .homepage-builder__page-nav {
+                position: static;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .homepage-builder__page-link {
+                justify-content: center;
+                min-width: 0;
+                padding-inline: .55rem;
+            }
+
+            .homepage-builder__panel,
+            .homepage-builder__editor-section {
+                padding: .8rem;
+            }
+
+            .homepage-builder__stickybar {
+                padding: .75rem;
+            }
+
+            .homepage-builder__stickybar-group .btn {
+                flex: 1 1 8rem;
             }
         }
     </style>
