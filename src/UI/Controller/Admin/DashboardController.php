@@ -65,6 +65,8 @@ final class DashboardController extends AbstractDashboardController
             yield MenuItem::linkTo(DataCategoryCrudController::class, 'Catégories de ressources', 'fa fa-folder-tree');
             yield MenuItem::linkTo(MapThemeCrudController::class, 'Thèmes cartothèque', 'fa fa-tags');
             yield MenuItem::linkTo(ContactMessageCrudController::class, 'Messages contact', 'fa fa-envelope');
+            yield MenuItem::section('Paramètres');
+            yield MenuItem::linkToRoute('Messagerie et notifications', 'fa fa-paper-plane', 'admin_mail_settings');
         }
 
         yield MenuItem::section('Demandes');

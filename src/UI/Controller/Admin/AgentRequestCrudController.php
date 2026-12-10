@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\UI\Controller\Admin;
 
-use App\Application\Notification\RequestNotificationService;
+use App\Application\Notification\MailNotificationService;
 use App\Domain\Agent\Entity\AgentRequest;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -25,7 +25,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 
 final class AgentRequestCrudController extends AbstractCrudController
 {
-    public function __construct(private readonly RequestNotificationService $requestNotificationService)
+    public function __construct(private readonly MailNotificationService $notificationService)
     {
     }
 
@@ -153,6 +153,7 @@ final class AgentRequestCrudController extends AbstractCrudController
         if ($entityInstance instanceof AgentRequest) {
             $originalData = $entityManager->getUnitOfWork()->getOriginalEntityData($entityInstance);
             $previousStatus = (string) ($originalData['status'] ?? '');
+            $previousAssignee = $originalData['assignedTo'] ?? null;
 
             if ($entityInstance->getProcessedAt() === null && \in_array($entityInstance->getStatus(), ['processed', 'rejected'], true)) {
                 $entityInstance->setProcessedAt(new \DateTimeImmutable());
@@ -160,8 +161,16 @@ final class AgentRequestCrudController extends AbstractCrudController
 
             parent::updateEntity($entityManager, $entityInstance);
 
+            $notifications = [];
             if ($previousStatus !== '' && $previousStatus !== $entityInstance->getStatus()) {
-                $this->requestNotificationService->sendAgentRequestStatusUpdated($entityInstance);
+                $notifications = $this->notificationService->queueAgentRequestStatusUpdated($entityInstance);
+            }
+            if ($entityInstance->getAssignedTo() !== null && $previousAssignee !== $entityInstance->getAssignedTo()) {
+                $notifications = array_merge($notifications, $this->notificationService->queueAgentAssignment($entityInstance));
+            }
+            if ($notifications !== []) {
+                $entityManager->flush();
+                $this->notificationService->dispatch($notifications);
             }
 
             return;

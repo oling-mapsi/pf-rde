@@ -1,10 +1,11 @@
+Routes de Guadeloupe — Portail SIG
+
 Bonjour {{ request.requesterDisplayName }},
-
 Votre demande de carte ou de données a bien été enregistrée.
+Référence : {{ request.requestNumber }}
+Objet : {{ request.subject }}
+Type : {{ request.requestKindLabel }}
+Statut : {{ request.statusLabel }}
 
-- Numéro : {{ request.requestNumber }}
-- Objet : {{ request.subject }}
-- Type : {{ request.requestKindLabel }}
-- Statut initial : {{ request.statusLabel }}
-
-Cette notification correspond à une première version locale du suivi e-mail.
+{% if request.requester %}Suivi : {{ privateUrl }}
+{% endif %}Contact : {{ contactEmail }}

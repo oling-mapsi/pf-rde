@@ -27,6 +27,9 @@ parameters:
     env(APP_SIRENE_SIRET_ENDPOINT_TEMPLATE): 'https://api.insee.fr/api-sirene/3.11/siret/{siret}'
     env(APP_SIRENE_TIMEOUT_SECONDS): '8'
     env(APP_REGISTRATION_FROM_EMAIL): 'no-reply@routes-guadeloupe.local'
+    env(MAILER_DSN): 'smtp://127.0.0.1:1025?timeout=5'
+    env(APP_MAILER_ALLOWED_HOSTS): '["127.0.0.1","localhost","mailer"]'
+    env(APP_MAILER_FORCE_DISABLED): 'false'
     app.security.password_min_length: '%env(int:APP_SECURITY_PASSWORD_MIN_LENGTH)%'
     app.cookie_consent.enabled: '%env(bool:APP_COOKIE_CONSENT_ENABLED)%'
     app.file_upload.max_size_mb: '%env(int:APP_UPLOAD_MAX_SIZE_MB)%'
@@ -51,6 +54,8 @@ parameters:
     app.sirene.api_token: '%env(string:APP_SIRENE_API_TOKEN)%'
     app.sirene.siret_endpoint_template: '%env(string:APP_SIRENE_SIRET_ENDPOINT_TEMPLATE)%'
     app.sirene.timeout_seconds: '%env(float:APP_SIRENE_TIMEOUT_SECONDS)%'
+    app.mailer.allowed_hosts: '%env(json:APP_MAILER_ALLOWED_HOSTS)%'
+    app.mailer.force_disabled: '%env(bool:APP_MAILER_FORCE_DISABLED)%'
 
 services:
     # default configuration for services in *this* file

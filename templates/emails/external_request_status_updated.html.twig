@@ -1,13 +1,1 @@
-<h1>Suivi de votre demande</h1>
-
-<p>Bonjour {{ request.requesterDisplayName }},</p>
-
-<p>Le statut de votre demande a été mis à jour.</p>
-
-<ul>
-    <li>Numéro : <strong>{{ request.requestNumber }}</strong></li>
-    <li>Objet : <strong>{{ request.subject }}</strong></li>
-    <li>Nouveau statut : <strong>{{ request.statusLabel }}</strong></li>
-</ul>
-
-<p>Cette notification correspond à une première version locale du suivi e-mail.</p>
+{% extends 'emails/_layout.html.twig' %}{% block content %}<h1>Suivi de votre demande</h1><p>Bonjour {{ request.requesterDisplayName }},</p><p>Le statut de votre demande a été mis à jour.</p><div class="meta"><strong>Référence :</strong> {{ request.requestNumber }}<br><strong>Objet :</strong> {{ request.subject }}<br><strong>Nouveau statut :</strong> {{ request.statusLabel }}</div>{% if request.requester %}<p><a class="button" href="{{ privateUrl }}">Consulter mon espace</a></p>{% endif %}{% endblock %}

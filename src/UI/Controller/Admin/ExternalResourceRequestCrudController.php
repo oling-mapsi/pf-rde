@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\UI\Controller\Admin;
 
-use App\Application\Notification\RequestNotificationService;
+use App\Application\Notification\MailNotificationService;
 use App\Domain\Access\Entity\ExternalResourceRequest;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -28,7 +28,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 
 final class ExternalResourceRequestCrudController extends AbstractCrudController
 {
-    public function __construct(private readonly RequestNotificationService $requestNotificationService)
+    public function __construct(private readonly MailNotificationService $notificationService)
     {
     }
 
@@ -204,7 +204,9 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
             parent::updateEntity($entityManager, $entityInstance);
 
             if ($previousStatus !== '' && $previousStatus !== $entityInstance->getStatus()) {
-                $this->requestNotificationService->sendExternalRequestStatusUpdated($entityInstance);
+                $notifications = $this->notificationService->queueExternalRequestStatusUpdated($entityInstance);
+                $entityManager->flush();
+                $this->notificationService->dispatch($notifications);
             }
 
             return;

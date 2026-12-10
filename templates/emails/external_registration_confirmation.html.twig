@@ -1,16 +1,1 @@
-<h1>Confirmez votre compte externe</h1>
-
-<p>Bonjour {{ user.displayName }},</p>
-
-<p>
-    Votre compte a été créé sur le portail SIG Routes de Guadeloupe.
-    Pour l’activer, cliquez sur le lien ci-dessous :
-</p>
-
-<p>
-    <a href="{{ confirmationUrl }}">Confirmer mon adresse email</a>
-</p>
-
-<p>
-    Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet email.
-</p>
+{% extends 'emails/_layout.html.twig' %}{% block content %}<h1>Activez votre compte externe</h1><p>Bonjour {{ user.displayName }},</p><p>Votre compte a été créé sur le portail SIG Routes de Guadeloupe. Il reste inactif tant que vous n’avez pas confirmé votre adresse.</p><p><a class="button" href="{{ confirmationUrl }}">Activer mon compte</a></p><p>Si vous n’êtes pas à l’origine de cette demande, ignorez ce message.</p>{% endblock %}

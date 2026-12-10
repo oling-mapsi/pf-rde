@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Request\Service;
 
-use App\Application\Notification\RequestNotificationService;
+use App\Application\Notification\MailNotificationService;
 use App\Domain\Access\Entity\User;
 use App\Domain\Agent\Entity\AgentRequest;
 use App\Domain\Agent\Entity\AgentRequestAttachment;
@@ -25,7 +25,7 @@ final class AgentRequestSubmissionService
         private readonly EntityManagerInterface $entityManager,
         private readonly AgentRequestTypeRepository $requestTypeRepository,
         private readonly AuditLogger $auditLogger,
-        private readonly RequestNotificationService $notificationService,
+        private readonly MailNotificationService $notificationService,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
     ) {
@@ -112,8 +112,9 @@ final class AgentRequestSubmissionService
                 'request_kinds' => $data->requestKinds,
             ]
         );
+        $notifications = $this->notificationService->queueAgentRequestSubmitted($agentRequest);
         $this->entityManager->flush();
-        $this->notificationService->sendAgentRequestSubmitted($agentRequest);
+        $this->notificationService->dispatch($notifications);
 
         return $agentRequest;
     }

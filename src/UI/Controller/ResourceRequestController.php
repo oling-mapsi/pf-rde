@@ -7,7 +7,7 @@ namespace App\UI\Controller;
 use App\Application\Access\Service\GodModeService;
 use App\Application\Common\Service\FormSubmissionGuardService;
 use App\Application\Common\Service\SubmissionConfirmationStore;
-use App\Application\Notification\RequestNotificationService;
+use App\Application\Notification\MailNotificationService;
 use App\Application\Request\Service\AgentRequestSubmissionService;
 use App\Domain\Access\Entity\ExternalResourceRequest;
 use App\Domain\Access\Entity\User;
@@ -36,7 +36,7 @@ final class ResourceRequestController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         AuditLogger $auditLogger,
-        RequestNotificationService $notificationService,
+        MailNotificationService $notificationService,
         AgentRequestSubmissionService $agentSubmissionService,
         FormSubmissionGuardService $submissionGuard,
         SubmissionConfirmationStore $confirmationStore,
@@ -98,7 +98,7 @@ final class ResourceRequestController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         AuditLogger $auditLogger,
-        RequestNotificationService $notificationService,
+        MailNotificationService $notificationService,
         FormSubmissionGuardService $submissionGuard,
         SubmissionConfirmationStore $confirmationStore,
     ): Response {
@@ -133,7 +133,7 @@ final class ResourceRequestController extends AbstractController
         ?User $requester,
         EntityManagerInterface $entityManager,
         AuditLogger $auditLogger,
-        RequestNotificationService $notificationService,
+        MailNotificationService $notificationService,
         FormSubmissionGuardService $submissionGuard,
         SubmissionConfirmationStore $confirmationStore,
         string $scope,
@@ -179,8 +179,12 @@ final class ResourceRequestController extends AbstractController
                             'request_kind' => $resourceRequest->getRequestKind(),
                         ]
                     );
+                    $notifications = $notificationService->queueExternalRequestSubmitted(
+                        $resourceRequest,
+                        $requester instanceof User ? 'partner' : 'public',
+                    );
                     $entityManager->flush();
-                    $notificationService->sendExternalRequestSubmitted($resourceRequest);
+                    $notificationService->dispatch($notifications);
                     $reference = $resourceRequest->getRequestNumber();
                     $confirmation = $this->requestConfirmation($reference, $actionRoute, $returnRoute);
                     $confirmationStore->put($request, $scope, $confirmation);

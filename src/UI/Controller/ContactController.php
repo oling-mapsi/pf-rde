@@ -6,6 +6,7 @@ namespace App\UI\Controller;
 
 use App\Application\Common\Service\FormSubmissionGuardService;
 use App\Application\Common\Service\SubmissionConfirmationStore;
+use App\Application\Notification\MailNotificationService;
 use App\Domain\Access\Entity\User;
 use App\Domain\Content\Entity\ContactMessage;
 use App\Infrastructure\Logging\AuditLogger;
@@ -27,6 +28,7 @@ final class ContactController extends AbstractController
         AuditLogger $auditLogger,
         FormSubmissionGuardService $submissionGuard,
         SubmissionConfirmationStore $confirmationStore,
+        MailNotificationService $notificationService,
     ): Response {
         $scope = 'contact';
         $contactMessage = new ContactMessage();
@@ -58,7 +60,9 @@ final class ContactController extends AbstractController
                         ipAddress: $request->getClientIp(),
                         userAgent: $request->headers->get('User-Agent')
                     );
+                    $notifications = $notificationService->queueContact($contactMessage);
                     $entityManager->flush();
+                    $notificationService->dispatch($notifications);
                     $confirmationStore->put($request, $scope, $confirmation);
                     $submissionGuard->complete($scope, $token, (string) $contactMessage->getUuid());
                 } catch (\Throwable $exception) {

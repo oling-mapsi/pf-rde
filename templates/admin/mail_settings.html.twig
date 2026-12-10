@@ -1,0 +1,52 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Messagerie et notifications{% endblock %}
+
+{% block main %}
+<style>
+.mail-admin{display:grid;gap:1.5rem}.mail-admin section{border-top:3px solid var(--color-primary);padding-top:1rem}.mail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.mail-kv{display:grid;grid-template-columns:minmax(180px,1fr) 2fr;gap:.45rem 1rem;margin:0}.mail-kv dt{font-weight:700}.mail-kv dd{margin:0}.mail-origin{color:var(--text-muted);font-size:.85rem}.mail-actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end}.mail-history{width:100%;font-size:.9rem}.mail-history th,.mail-history td{padding:.55rem;border-bottom:1px solid var(--border-color);vertical-align:top}.mail-error{max-width:28rem;word-break:break-word;color:var(--color-danger)}@media(max-width:760px){.mail-grid{grid-template-columns:1fr}.mail-kv{grid-template-columns:1fr}.mail-history{display:block;overflow-x:auto}}
+</style>
+<div class="mail-admin">
+    <section id="transport">
+        <h2>1. Configuration du transport</h2>
+        <p>Le transport et ses secrets sont imposés par l’environnement. Ils ne sont jamais enregistrés ni affichés par le portail.</p>
+        <dl class="mail-kv">
+            <dt>État effectif</dt><dd>{{ effective.enabled ? 'Activée' : 'Désactivée' }} <span class="mail-origin">{{ effective.enabledOrigin }}</span></dd>
+            <dt>Transport</dt><dd>{{ effective.transportType|upper }} <span class="mail-origin">{{ effective.transportOrigin }}</span></dd>
+            <dt>Serveur / port</dt><dd>{{ effective.host|default('Non applicable') }}{% if effective.port %}:{{ effective.port }}{% endif %} — {{ effective.hostAllowed ? 'destination autorisée' : 'destination refusée' }}</dd>
+            <dt>Chiffrement</dt><dd>{{ effective.encryption }}</dd>
+            <dt>Authentification</dt><dd>{{ effective.authentication ? 'Oui' : 'Non' }}{% if effective.username %} — {{ effective.username }}{% endif %}; secret {{ effective.secretConfigured ? 'configuré' : 'absent' }}</dd>
+            <dt>Timeout</dt><dd>{{ effective.timeout }} s</dd>
+            <dt>Domaine des liens</dt><dd>{{ effective.defaultUri }} <span class="mail-origin">DEFAULT_URI</span></dd>
+        </dl>
+        <div class="mail-actions mt-3">
+            <form method="post" action="{{ path('admin_mail_test_connection') }}"><input type="hidden" name="_token" value="{{ csrf_token('mail_test_connection') }}"><button class="btn btn-secondary" type="submit">Tester la connexion SMTP</button></form>
+            {% if settingsForm.vars.data.lastConnectionTestAt %}<span>Dernier test : {{ settingsForm.vars.data.lastConnectionTestAt|date('d/m/Y H:i:s') }} — {{ settingsForm.vars.data.lastConnectionTestStatus }}{% if settingsForm.vars.data.lastConnectionTestError %} · {{ settingsForm.vars.data.lastConnectionTestError }}{% endif %}</span>{% endif %}
+        </div>
+    </section>
+
+    {{ form_start(settingsForm) }}
+    <section id="addresses">
+        <h2>2. Expéditeur et destinataires</h2>
+        <div class="mail-grid"><div>{{ form_row(settingsForm.enabled) }}{{ form_row(settingsForm.fromEmail, {help: 'Vide : valeur APP_REGISTRATION_FROM_EMAIL.'}) }}{{ form_row(settingsForm.fromName) }}{{ form_row(settingsForm.replyToEmail) }}</div><div>{{ form_row(settingsForm.sigRecipients, {help: 'Adresse commune utilisée par défaut. Plusieurs adresses : virgule ou retour à la ligne.'}) }}{{ form_row(settingsForm.publicRequestRecipients) }}{{ form_row(settingsForm.agentRequestRecipients) }}{{ form_row(settingsForm.partnerRequestRecipients) }}{{ form_row(settingsForm.contactRecipients) }}{{ form_row(settingsForm.adminRecipients) }}</div></div>
+    </section>
+    <section id="events">
+        <h2>3. Notifications métier</h2>
+        <p>L’activation de compte reste toujours générée car le parcours en dépend.</p>
+        <div class="mail-grid"><div>{{ form_row(settingsForm.contactAcknowledgementEnabled) }}{{ form_row(settingsForm.requestAcknowledgementsEnabled) }}{{ form_row(settingsForm.serviceNotificationsEnabled) }}</div><div>{{ form_row(settingsForm.statusNotificationsEnabled) }}{{ form_row(settingsForm.registrationAdminNotificationEnabled) }}</div></div>
+        <button class="btn btn-primary" type="submit">Enregistrer la configuration</button>
+    </section>
+    {{ form_end(settingsForm) }}
+
+    <section id="diagnostic">
+        <h2>4. Diagnostic et historique des envois</h2>
+        <div class="mail-actions">
+            <form method="post" action="{{ path('admin_mail_test_email') }}"><input type="hidden" name="_token" value="{{ csrf_token('mail_test_email') }}"><label for="test-recipient">Destinataire du test</label><input id="test-recipient" class="form-control" type="email" name="recipient" required><button class="btn btn-secondary mt-2" type="submit">Envoyer un email de test</button></form>
+            <form method="get" action="{{ path('admin_dashboard') }}"><input type="hidden" name="routeName" value="admin_mail_settings"><label for="event-filter">Événement</label><input id="event-filter" class="form-control" name="event" value="{{ eventFilter }}"><label for="status-filter">Statut</label><select id="status-filter" class="form-select" name="status"><option value="">Tous</option>{% for status in statusChoices %}<option value="{{ status }}" {{ statusFilter == status ? 'selected' : '' }}>{{ statusLabels[status] }}</option>{% endfor %}</select><button class="btn btn-outline-secondary mt-2" type="submit">Filtrer</button></form>
+        </div>
+        <table class="mail-history mt-3"><thead><tr><th>Date</th><th>Événement / référence</th><th>Destinataire</th><th>Statut</th><th>Tentatives</th><th>Erreur expurgée</th><th></th></tr></thead><tbody>
+        {% for notification in notifications %}<tr><td>{{ notification.createdAt|date('d/m/Y H:i:s') }}</td><td>{{ notification.eventType }}<br><strong>{{ notification.businessReference|default('—') }}</strong></td><td>{{ notification.recipientEmail }}</td><td>{{ statusLabels[notification.status]|default(notification.status) }}</td><td>{{ notification.attempts }}</td><td class="mail-error">{{ notification.lastError|default('—') }}</td><td>{% if notification.status in ['failed','uncertain'] %}<form method="post" action="{{ path('admin_mail_notification_retry', {id: notification.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('mail_notification_retry_' ~ notification.id) }}"><button class="btn btn-sm btn-warning" type="submit">Relancer</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="7">Aucune notification.</td></tr>{% endfor %}
+        </tbody></table>
+    </section>
+</div>
+{% endblock %}

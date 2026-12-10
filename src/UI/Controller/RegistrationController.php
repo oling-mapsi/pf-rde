@@ -7,39 +7,27 @@ namespace App\UI\Controller;
 use App\Application\Access\Service\SireneSiretVerifier;
 use App\Application\Common\Service\FormSubmissionGuardService;
 use App\Application\Common\Service\SubmissionConfirmationStore;
+use App\Application\Notification\MailNotificationService;
 use App\Domain\Access\Entity\Role;
 use App\Domain\Access\Entity\User;
+use App\Domain\Notification\Entity\MailNotification;
 use App\Infrastructure\Repository\RoleRepository;
 use App\Infrastructure\Repository\UserRepository;
 use App\UI\Form\ExternalUserRegistrationType;
 use App\UI\Form\Model\ExternalUserRegistrationData;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class RegistrationController extends AbstractController
 {
     private const PRIVACY_NOTICE_VERSION = 'external-registration-v2';
-
-    public function __construct(
-        private readonly MailerInterface $mailer,
-        private readonly LoggerInterface $logger,
-        #[Autowire('%env(string:APP_REGISTRATION_FROM_EMAIL)%')]
-        private readonly string $registrationFromEmail,
-    ) {
-    }
 
     #[Route('/inscription', name: 'app_register_external', methods: ['GET', 'POST'])]
     public function registerExternal(
@@ -51,6 +39,7 @@ final class RegistrationController extends AbstractController
         SireneSiretVerifier $sireneSiretVerifier,
         FormSubmissionGuardService $submissionGuard,
         SubmissionConfirmationStore $confirmationStore,
+        MailNotificationService $notificationService,
     ): Response {
         if ($this->getUser() !== null) {
             return $this->redirectToRoute('app_private_home');
@@ -68,7 +57,7 @@ final class RegistrationController extends AbstractController
                     $confirmationStore->put(
                         $request,
                         $scope,
-                        $this->registrationConfirmation($existingClaim->resultReference === 'email_sent')
+                        $this->registrationConfirmation($existingClaim->resultReference === 'email_accepted')
                     );
 
                     return $this->redirectToRoute('app_register_external');
@@ -113,7 +102,7 @@ final class RegistrationController extends AbstractController
                     $confirmationStore->put(
                         $request,
                         $scope,
-                        $this->registrationConfirmation($claim->resultReference === 'email_sent')
+                        $this->registrationConfirmation($claim->resultReference === 'email_accepted')
                     );
 
                     return $this->redirectToRoute('app_register_external');
@@ -128,7 +117,6 @@ final class RegistrationController extends AbstractController
                     }
 
                     $displayName = trim(sprintf('%s %s', $data->firstName, $data->lastName));
-                    $verificationToken = bin2hex(random_bytes(32));
                     $user = (new User())
                         ->setEmail($data->email)
                         ->setUserType($isProfessional ? User::TYPE_EXTERNAL : User::TYPE_EXTERNAL_USAGER)
@@ -144,27 +132,19 @@ final class RegistrationController extends AbstractController
                         ->setDisplayName($displayName !== '' ? $displayName : strtolower(trim($data->email)))
                         ->setAuthProvider(User::AUTH_PROVIDER_LOCAL)
                         ->setIsActive(false)
-                        ->setEmailVerificationTokenHash(hash('sha256', $verificationToken))
+                        ->setEmailVerificationTokenHash(null)
                         ->setEmailVerifiedAt(null)
                         ->addRole($roleExternal);
                     $user->setPassword($passwordHasher->hashPassword($user, $data->password));
                     $entityManager->persist($user);
+                    $notifications = $notificationService->queueRegistration($user);
+                    $activationNotification = $notifications[0];
                     $entityManager->flush();
-
-                    $emailSent = true;
-                    try {
-                        $this->sendConfirmationEmail($user, $verificationToken);
-                    } catch (\Throwable $exception) {
-                        $emailSent = false;
-                        $this->logger->error('External registration confirmation email failed', [
-                            'email' => $user->getEmail(),
-                            'message' => $exception->getMessage(),
-                        ]);
-                    }
-
-                    $confirmation = $this->registrationConfirmation($emailSent);
+                    $notificationService->dispatch($notifications);
+                    $emailAccepted = $activationNotification->getStatus() === MailNotification::STATUS_ACCEPTED;
+                    $confirmation = $this->registrationConfirmation($emailAccepted);
                     $confirmationStore->put($request, $scope, $confirmation);
-                    $submissionGuard->complete($scope, $token, $emailSent ? 'email_sent' : 'email_failed');
+                    $submissionGuard->complete($scope, $token, $emailAccepted ? 'email_accepted' : 'email_failed');
                 } catch (\Throwable $exception) {
                     $submissionGuard->release($scope, $token);
                     throw $exception;
@@ -228,22 +208,6 @@ final class RegistrationController extends AbstractController
         return $this->redirectToRoute('app_login');
     }
 
-    private function sendConfirmationEmail(User $user, string $rawToken): void
-    {
-        $confirmationUrl = $this->generateUrl('app_register_external_confirm', [
-            'token' => $rawToken,
-        ], UrlGeneratorInterface::ABSOLUTE_URL);
-        $this->mailer->send(
-            (new TemplatedEmail())
-                ->from(new Address($this->registrationFromEmail, 'Routes de Guadeloupe'))
-                ->to(new Address($user->getEmail(), $user->getDisplayName()))
-                ->subject('Confirmez votre compte externe')
-                ->htmlTemplate('emails/external_registration_confirmation.html.twig')
-                ->textTemplate('emails/external_registration_confirmation.txt.twig')
-                ->context(['user' => $user, 'confirmationUrl' => $confirmationUrl])
-        );
-    }
-
     private function renderRegistration(FormView $form, ?array $confirmation): Response
     {
         return $this->render('security/register_external.html.twig', [
@@ -253,19 +217,19 @@ final class RegistrationController extends AbstractController
     }
 
     /** @return array<string, string|null> */
-    private function registrationConfirmation(bool $emailSent): array
+    private function registrationConfirmation(bool $emailAccepted): array
     {
         return [
             'title' => 'Votre compte a été créé',
-            'message' => $emailSent
-                ? 'Votre compte reste inactif tant que vous n’avez pas utilisé le lien d’activation envoyé par courriel.'
-                : 'Votre compte reste inactif et le courriel d’activation n’a pas pu être envoyé.',
+            'message' => $emailAccepted
+                ? 'Votre compte reste inactif tant que vous n’avez pas utilisé le lien d’activation accepté par le service d’envoi.'
+                : 'Votre compte reste inactif et le message d’activation n’a pas été accepté par le service d’envoi.',
             'reference' => null,
-            'nextStep' => $emailSent
-                ? 'Consultez votre messagerie pour activer le compte avant de vous connecter.'
+            'nextStep' => $emailAccepted
+                ? 'Consultez votre messagerie pour activer le compte avant de vous connecter. La remise finale dépend du serveur destinataire.'
                 : 'Contactez le support afin de demander l’activation du compte.',
-            'returnUrl' => $emailSent ? $this->generateUrl('app_login') : $this->generateUrl('app_contact'),
-            'returnLabel' => $emailSent ? 'Aller à la connexion' : 'Contacter le support',
+            'returnUrl' => $emailAccepted ? $this->generateUrl('app_login') : $this->generateUrl('app_contact'),
+            'returnLabel' => $emailAccepted ? 'Aller à la connexion' : 'Contacter le support',
             'newUrl' => null,
             'newLabel' => null,
         ];

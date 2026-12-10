@@ -1,0 +1,1 @@
+{% extends 'emails/_layout.html.twig' %}{% block content %}<h1>Nouvelle inscription</h1><div class="meta"><strong>Compte :</strong> {{ user.displayName }}<br><strong>Email :</strong> {{ user.email }}<br><strong>État :</strong> en attente d’activation</div><p><a class="button" href="{{ adminUrl }}">Ouvrir l’administration</a></p>{% endblock %}

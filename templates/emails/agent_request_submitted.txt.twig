@@ -1,11 +1,11 @@
+Routes de Guadeloupe — Portail SIG
+
 Bonjour {{ request.requester.displayName }},
-
 Votre demande interne SIG a bien été enregistrée.
+Référence : {{ request.requestNumber }}
+Objet : {{ request.title }}
+Nature : {{ request.requestKindLabel }}
+Statut : {{ request.statusLabel }}
 
-- Numéro : {{ request.requestNumber }}
-- Objet : {{ request.title }}
-- Nature : {{ request.requestKindLabel }}
-- Urgence : {{ request.urgencyLabel }}
-- Statut initial : {{ request.statusLabel }}
-
-Cette notification correspond à une première version locale du suivi e-mail.
+Suivi : {{ privateUrl }}
+Contact : {{ contactEmail }}

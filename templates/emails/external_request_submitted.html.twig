@@ -1,14 +1,1 @@
-<h1>Demande enregistrée</h1>
-
-<p>Bonjour {{ request.requesterDisplayName }},</p>
-
-<p>Votre demande de carte ou de données a bien été enregistrée.</p>
-
-<ul>
-    <li>Numéro : <strong>{{ request.requestNumber }}</strong></li>
-    <li>Objet : <strong>{{ request.subject }}</strong></li>
-    <li>Type : <strong>{{ request.requestKindLabel }}</strong></li>
-    <li>Statut initial : <strong>{{ request.statusLabel }}</strong></li>
-</ul>
-
-<p>Cette notification correspond à une première version locale du suivi e-mail.</p>
+{% extends 'emails/_layout.html.twig' %}{% block content %}<h1>Demande enregistrée</h1><p>Bonjour {{ request.requesterDisplayName }},</p><p>Votre demande de carte ou de données a bien été enregistrée.</p><div class="meta"><strong>Référence :</strong> {{ request.requestNumber }}<br><strong>Objet :</strong> {{ request.subject }}<br><strong>Type :</strong> {{ request.requestKindLabel }}<br><strong>Statut :</strong> {{ request.statusLabel }}</div><p>Conservez cette référence pour vos échanges avec le service SIG.</p>{% if request.requester %}<p><a class="button" href="{{ privateUrl }}">Suivre ma demande</a></p>{% endif %}{% endblock %}
