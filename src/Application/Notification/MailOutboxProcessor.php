@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Notification;
 
+use App\Application\Security\SecurityConfigurationService;
 use App\Domain\Access\Entity\ExternalResourceRequest;
 use App\Domain\Access\Entity\User;
 use App\Domain\Agent\Entity\AgentRequest;
@@ -26,6 +27,7 @@ final class MailOutboxProcessor
         private readonly Connection $connection,
         private readonly MailerInterface $mailer,
         private readonly MailConfigurationService $configuration,
+        private readonly SecurityConfigurationService $securityConfiguration,
         private readonly MailErrorSanitizer $sanitizer,
         private readonly RouterInterface $router,
         private readonly LoggerInterface $logger,
@@ -154,6 +156,7 @@ final class MailOutboxProcessor
             MailNotificationService::AGENT_ASSIGNMENT => $this->agentAssignmentTemplates($notification, $context),
             MailNotificationService::REGISTRATION_ACTIVATION => $this->registrationTemplates($notification, $context, false),
             MailNotificationService::REGISTRATION_ADMIN => $this->registrationTemplates($notification, $context, true),
+            MailNotificationService::PASSWORD_RESET => $this->passwordResetTemplates($notification, $context),
             MailNotificationService::TEST => ['emails/test_email.html.twig', 'emails/test_email.txt.twig'],
             default => throw new \RuntimeException('Type de notification non pris en charge.'),
         };
@@ -224,10 +227,32 @@ final class MailOutboxProcessor
             return ['emails/registration_admin_notification.html.twig', 'emails/registration_admin_notification.txt.twig'];
         }
         $token = bin2hex(random_bytes(32));
-        $user->setEmailVerificationTokenHash(hash('sha256', $token));
+        $ttlHours = $this->securityConfiguration->activationTtlHours();
+        $user
+            ->setEmailVerificationTokenHash(hash('sha256', $token))
+            ->setEmailVerificationTokenExpiresAt(new \DateTimeImmutable(sprintf('+%d hours', $ttlHours)));
         $this->entityManager->flush();
         $context['confirmationUrl'] = $this->router->generate('app_register_external_confirm', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
+        $context['activationTtlHours'] = $ttlHours;
         return ['emails/external_registration_confirmation.html.twig', 'emails/external_registration_confirmation.txt.twig'];
+    }
+
+    /** @param array<string, mixed> $context @return array{string, string} */
+    private function passwordResetTemplates(MailNotification $notification, array &$context): array
+    {
+        /** @var User $user */
+        $user = $this->find(User::class, $notification);
+        $token = bin2hex(random_bytes(32));
+        $ttlMinutes = $this->securityConfiguration->passwordResetTtlMinutes();
+        $user
+            ->setPasswordResetTokenHash(hash('sha256', $token))
+            ->setPasswordResetTokenExpiresAt(new \DateTimeImmutable(sprintf('+%d minutes', $ttlMinutes)));
+        $this->entityManager->flush();
+        $context['user'] = $user;
+        $context['resetUrl'] = $this->router->generate('app_password_reset', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
+        $context['passwordResetTtlMinutes'] = $ttlMinutes;
+
+        return ['emails/password_reset.html.twig', 'emails/password_reset.txt.twig'];
     }
 
     private function find(string $className, MailNotification $notification): object

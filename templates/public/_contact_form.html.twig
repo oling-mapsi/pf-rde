@@ -23,6 +23,7 @@
             <section class="request-form-section request-form-section--consent">
                 <div class="request-form-grid"><div class="request-form-grid__full">{{ form_row(form.privacyConsent) }}</div></div>
             </section>
+            {{ form_row(form.captcha) }}
         </div>
         <button type="submit" class="btn btn-primary">Envoyer le message</button>
     {{ form_end(form) }}

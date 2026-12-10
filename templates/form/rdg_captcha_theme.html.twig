@@ -1,0 +1,18 @@
+{% block local_captcha_widget %}
+    <div
+        class="local-captcha"
+        data-controller="local-captcha"
+        data-local-captcha-enabled-value="{{ captcha_enabled ? 'true' : 'false' }}"
+        data-local-captcha-salt-value="{{ captcha_salt }}"
+        data-local-captcha-difficulty-value="{{ captcha_difficulty }}"
+        data-local-captcha-expires-at-value="{{ captcha_expires_at }}"
+    >
+        {{ form_errors(form) }}
+        {{ block('hidden_widget') }}
+        <span class="local-captcha__icon" aria-hidden="true">✓</span>
+        <span class="local-captcha__status" data-local-captcha-target="status" role="status" aria-live="polite">
+            {{ captcha_enabled ? 'Vérification anti-robot locale en cours…' : 'Vérification anti-robot désactivée par la configuration effective.' }}
+        </span>
+        <noscript><p class="form-error-message">JavaScript est requis pour la vérification anti-robot locale.</p></noscript>
+    </div>
+{% endblock %}

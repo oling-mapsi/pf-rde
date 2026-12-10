@@ -9,6 +9,8 @@ import RequestSubmissionController from './controllers/request_submission_contro
 import AgentRequestSubmissionController from './controllers/agent_request_submission_controller.js';
 import ExternalRegistrationController from './controllers/external_registration_controller.js';
 import PublicFormController from './controllers/public_form_controller.js';
+import LocalCaptchaController from './controllers/local_captcha_controller.js';
+import SubmissionProtectionController from './controllers/submission_protection_controller.js';
 
 const app = startStimulusApp();
 
@@ -22,3 +24,5 @@ app.register('request-submission', RequestSubmissionController);
 app.register('agent-request-submission', AgentRequestSubmissionController);
 app.register('external-registration', ExternalRegistrationController);
 app.register('public-form', PublicFormController);
+app.register('local-captcha', LocalCaptchaController);
+app.register('submission-protection', SubmissionProtectionController);

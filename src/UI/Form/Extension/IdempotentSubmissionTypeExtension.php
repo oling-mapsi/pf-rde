@@ -6,10 +6,12 @@ namespace App\UI\Form\Extension;
 
 use App\Application\Common\Service\FormSubmissionGuardService;
 use App\UI\Form\AgentRequestRichSubmissionType;
+use App\UI\Form\ActivationResendType;
 use App\UI\Form\ChangePasswordType;
 use App\UI\Form\ContactMessageType;
 use App\UI\Form\ExternalResourceRequestSubmissionType;
 use App\UI\Form\ExternalUserRegistrationType;
+use App\UI\Form\PasswordResetRequestType;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -28,6 +30,8 @@ final class IdempotentSubmissionTypeExtension extends AbstractTypeExtension
             AgentRequestRichSubmissionType::class,
             ExternalUserRegistrationType::class,
             ChangePasswordType::class,
+            ActivationResendType::class,
+            PasswordResetRequestType::class,
         ];
     }
 

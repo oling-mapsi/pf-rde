@@ -134,6 +134,7 @@
                                 </div>
                             </section>
                         </div>
+                        {{ form_row(form.captcha) }}
                         <button type="submit" class="btn btn-primary">Soumettre la demande</button>
                     {{ form_end(form) }}
                 </section>
@@ -222,6 +223,7 @@
                                 </div>
                             </section>
                         </div>
+                        {{ form_row(form.captcha) }}
                         <div class="request-form-shell__actions">
                             <button type="submit" class="btn btn-primary">{{ requestMode|default('public') == 'professional' ? 'Soumettre la demande' : 'Envoyer ma demande' }}</button>
                         </div>

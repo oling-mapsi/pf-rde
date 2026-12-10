@@ -1,0 +1,49 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Sécurité des formulaires{% endblock %}
+
+{% block main %}
+    <div class="row g-4">
+        <div class="col-12 col-xl-7">
+            <div class="content-panel p-4">
+                {{ form_start(settingsForm) }}
+                    <h2 class="h5">Protections communes</h2>
+                    {{ form_row(settingsForm.captchaEnabled) }}
+                    {{ form_row(settingsForm.rateLimitEnabled) }}
+                    {{ form_row(settingsForm.captchaTtlSeconds) }}
+                    {{ form_row(settingsForm.rateLimitWindowMinutes) }}
+                    <h2 class="h5 mt-4">Seuils par fenêtre</h2>
+                    {{ form_row(settingsForm.contactLimit) }}
+                    {{ form_row(settingsForm.publicRequestLimit) }}
+                    {{ form_row(settingsForm.authenticatedRequestLimit) }}
+                    {{ form_row(settingsForm.registrationLimit) }}
+                    {{ form_row(settingsForm.accountActionLimit) }}
+                    {{ form_row(settingsForm.loginLimit) }}
+                    <h2 class="h5 mt-4">Liens de compte</h2>
+                    {{ form_row(settingsForm.activationTtlHours) }}
+                    {{ form_row(settingsForm.passwordResetTtlMinutes) }}
+                    <button class="btn btn-primary" type="submit">Enregistrer</button>
+                {{ form_end(settingsForm) }}
+            </div>
+        </div>
+        <div class="col-12 col-xl-5">
+            <div class="content-panel p-4 mb-4">
+                <h2 class="h5">Configuration effective</h2>
+                <dl>
+                    <dt>CAPTCHA</dt><dd>{{ effective.captchaEnabled ? 'Actif' : 'Inactif' }} — {{ effective.captchaOrigin }}</dd>
+                    <dt>Limitation</dt><dd>{{ effective.rateLimitEnabled ? 'Active' : 'Inactive' }} — {{ effective.rateLimitOrigin }}</dd>
+                    <dt>Difficulté locale</dt><dd>{{ effective.captchaDifficulty }} bits</dd>
+                </dl>
+                <p>Les protections imposées par l’environnement restent actives même si la case administrative est désactivée.</p>
+            </div>
+            <div class="content-panel p-4 mb-4">
+                <h2 class="h5">Formulaires protégés</h2>
+                <ul>{% for label in effective.protectedForms %}<li>{{ label }}</li>{% endfor %}</ul>
+            </div>
+            <div class="content-panel p-4">
+                <h2 class="h5">Confidentialité</h2>
+                <p>Aucun service CAPTCHA tiers. Les identifiants de session, adresses et compteurs sont conservés sous empreinte technique. La durée de conservation des journaux de sécurité reste à valider avec le DPO.</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

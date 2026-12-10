@@ -82,10 +82,15 @@ final class AgentRequestSubmissionService
         if ($file instanceof UploadedFile) {
             $uploadDirectory = sprintf('%s/var/uploads/agent_requests/%s', $this->projectDir, date('Y/m'));
             (new Filesystem())->mkdir($uploadDirectory);
-            $originalName = $file->getClientOriginalName();
+            $originalName = basename(str_replace('\\', '/', $file->getClientOriginalName()));
+            $originalName = preg_replace('/[\x00-\x1F\x7F]+/u', '', $originalName) ?: 'piece-jointe';
+            $originalName = mb_substr($originalName, 0, 255);
             $mimeType = $file->getMimeType() ?? 'application/octet-stream';
             $sizeBytes = $file->getSize() ?? 0;
-            $extension = $file->guessExtension() ?: 'bin';
+            $extension = strtolower($file->getClientOriginalExtension());
+            if (!in_array($extension, ['pdf', 'jpg', 'jpeg', 'png', 'csv', 'xlsx', 'geojson', 'zip'], true)) {
+                throw new \RuntimeException('Extension de pièce jointe non autorisée.');
+            }
             $filename = sprintf('%s.%s', Uuid::v7()->toRfc4122(), $extension);
             $file->move($uploadDirectory, $filename);
 

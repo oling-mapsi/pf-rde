@@ -104,6 +104,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $emailVerificationTokenHash = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $emailVerificationTokenExpiresAt = null;
+
+    #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
+    private ?string $passwordResetTokenHash = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $passwordResetTokenExpiresAt = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $emailVerifiedAt = null;
 
     #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
@@ -310,6 +319,43 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getEmailVerifiedAt(): ?\DateTimeImmutable
     {
         return $this->emailVerifiedAt;
+    }
+
+    public function getEmailVerificationTokenExpiresAt(): ?\DateTimeImmutable
+    {
+        return $this->emailVerificationTokenExpiresAt;
+    }
+
+    public function setEmailVerificationTokenExpiresAt(?\DateTimeImmutable $value): static
+    {
+        $this->emailVerificationTokenExpiresAt = $value;
+
+        return $this;
+    }
+
+    public function getPasswordResetTokenHash(): ?string
+    {
+        return $this->passwordResetTokenHash;
+    }
+
+    public function setPasswordResetTokenHash(?string $value): static
+    {
+        $value = $value !== null ? trim($value) : null;
+        $this->passwordResetTokenHash = $value !== '' ? $value : null;
+
+        return $this;
+    }
+
+    public function getPasswordResetTokenExpiresAt(): ?\DateTimeImmutable
+    {
+        return $this->passwordResetTokenExpiresAt;
+    }
+
+    public function setPasswordResetTokenExpiresAt(?\DateTimeImmutable $value): static
+    {
+        $this->passwordResetTokenExpiresAt = $value;
+
+        return $this;
     }
 
     public function setEmailVerifiedAt(?\DateTimeImmutable $emailVerifiedAt): static

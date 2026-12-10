@@ -30,6 +30,9 @@ parameters:
     env(MAILER_DSN): 'smtp://127.0.0.1:1025?timeout=5'
     env(APP_MAILER_ALLOWED_HOSTS): '["127.0.0.1","localhost","mailer"]'
     env(APP_MAILER_FORCE_DISABLED): 'false'
+    env(APP_SECURITY_CAPTCHA_FORCE_ENABLED): 'true'
+    env(APP_SECURITY_RATE_LIMIT_FORCE_ENABLED): 'true'
+    env(APP_SECURITY_CAPTCHA_DIFFICULTY): '16'
     app.security.password_min_length: '%env(int:APP_SECURITY_PASSWORD_MIN_LENGTH)%'
     app.cookie_consent.enabled: '%env(bool:APP_COOKIE_CONSENT_ENABLED)%'
     app.file_upload.max_size_mb: '%env(int:APP_UPLOAD_MAX_SIZE_MB)%'
@@ -56,6 +59,9 @@ parameters:
     app.sirene.timeout_seconds: '%env(float:APP_SIRENE_TIMEOUT_SECONDS)%'
     app.mailer.allowed_hosts: '%env(json:APP_MAILER_ALLOWED_HOSTS)%'
     app.mailer.force_disabled: '%env(bool:APP_MAILER_FORCE_DISABLED)%'
+    app.security.captcha_force_enabled: '%env(bool:APP_SECURITY_CAPTCHA_FORCE_ENABLED)%'
+    app.security.rate_limit_force_enabled: '%env(bool:APP_SECURITY_RATE_LIMIT_FORCE_ENABLED)%'
+    app.security.captcha_difficulty: '%env(int:APP_SECURITY_CAPTCHA_DIFFICULTY)%'
 
 services:
     # default configuration for services in *this* file

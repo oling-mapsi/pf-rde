@@ -25,6 +25,7 @@ final class MailNotificationService
     public const AGENT_ASSIGNMENT = 'agent_request_assignment';
     public const REGISTRATION_ACTIVATION = 'registration_activation';
     public const REGISTRATION_ADMIN = 'registration_admin_notification';
+    public const PASSWORD_RESET = 'password_reset';
     public const TEST = 'test_email';
 
     public function __construct(
@@ -140,17 +141,7 @@ final class MailNotificationService
     public function queueRegistration(User $user): array
     {
         $settings = $this->configuration->settings();
-        $notifications = [
-            $this->queue(
-                self::REGISTRATION_ACTIVATION,
-                'user',
-                (string) $user->getUuid(),
-                (string) $user->getUuid(),
-                $user->getEmail(),
-                $user->getDisplayName(),
-                'Activez votre compte externe',
-            ),
-        ];
+        $notifications = [$this->queueActivation($user, 'initial')];
         if ($settings->isRegistrationAdminNotificationEnabled()) {
             foreach ($this->configuration->recipients('admin', $settings) as $recipient) {
                 $notifications[] = $this->queue(
@@ -166,6 +157,34 @@ final class MailNotificationService
         }
 
         return $notifications;
+    }
+
+    public function queueActivation(User $user, string $variant): MailNotification
+    {
+        return $this->queue(
+            self::REGISTRATION_ACTIVATION,
+            'user',
+            (string) $user->getUuid(),
+            (string) $user->getUuid(),
+            $user->getEmail(),
+            $user->getDisplayName(),
+            'Activez votre compte externe',
+            $variant,
+        );
+    }
+
+    public function queuePasswordReset(User $user, string $variant): MailNotification
+    {
+        return $this->queue(
+            self::PASSWORD_RESET,
+            'user',
+            (string) $user->getUuid(),
+            (string) $user->getUuid(),
+            $user->getEmail(),
+            $user->getDisplayName(),
+            'Réinitialisez votre mot de passe',
+            $variant,
+        );
     }
 
     /** @return list<MailNotification> */

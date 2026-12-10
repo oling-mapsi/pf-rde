@@ -61,22 +61,27 @@ final class AgentRequestRichSubmissionType extends AbstractType
             ])
             ->add('lastName', TextType::class, [
                 'label' => 'Nom',
+                'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 120)],
             ])
             ->add('firstName', TextType::class, [
                 'label' => 'Prénom',
+                'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 120)],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Courriel professionnel',
+                'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Email()],
             ])
             ->add('emailConfirmation', EmailType::class, [
                 'label' => 'Confirmation du courriel',
+                'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Email()],
             ])
             ->add('phoneNumber', TextType::class, [
                 'label' => 'Numéro de téléphone',
+                'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 32)],
             ])
             ->add('orderReference', TextType::class, [
@@ -108,6 +113,7 @@ final class AgentRequestRichSubmissionType extends AbstractType
             ])
             ->add('subject', TextType::class, [
                 'label' => 'Objet / intitulé',
+                'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 180)],
             ])
             ->add('requestKinds', ChoiceType::class, [
@@ -143,10 +149,12 @@ final class AgentRequestRichSubmissionType extends AbstractType
             ])
             ->add('geographicArea', TextType::class, [
                 'label' => 'Emprise géographique',
+                'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 255)],
             ])
             ->add('description', TextareaType::class, [
                 'label' => 'Description de la demande',
+                'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Length(min: 10, max: 5000)],
                 'attr' => ['rows' => 7],
             ])
@@ -234,8 +242,24 @@ final class AgentRequestRichSubmissionType extends AbstractType
                 'required' => false,
                 'label' => 'Pièce jointe',
                 'constraints' => [
-                    new Assert\File(maxSize: '20M'),
+                    new Assert\File(
+                        maxSize: '20M',
+                        extensions: [
+                            'pdf' => ['application/pdf'],
+                            'jpg' => ['image/jpeg'],
+                            'jpeg' => ['image/jpeg'],
+                            'png' => ['image/png'],
+                            'csv' => ['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel'],
+                            'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+                            'geojson' => ['application/geo+json', 'application/json', 'text/plain'],
+                            'zip' => ['application/zip', 'application/x-zip-compressed'],
+                        ],
+                        maxSizeMessage: 'La pièce jointe ne doit pas dépasser 20 Mo.',
+                        mimeTypesMessage: 'Le contenu du fichier ne correspond pas à un format autorisé.',
+                        extensionsMessage: 'Format non autorisé. Utilisez PDF, JPEG, PNG, CSV, XLSX, GeoJSON ou ZIP.',
+                    ),
                 ],
+                'help' => 'Formats autorisés : PDF, JPEG, PNG, CSV, XLSX, GeoJSON et ZIP. Taille maximale : 20 Mo.',
             ])
             ->add('attachmentDescription', TextType::class, [
                 'label' => 'Intitulé / description de la pièce jointe',

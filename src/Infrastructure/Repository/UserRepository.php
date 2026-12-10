@@ -37,4 +37,13 @@ class UserRepository extends ServiceEntityRepository
             ->getQuery()
             ->getOneOrNullResult();
     }
+
+    public function findOneByPasswordResetTokenHash(string $tokenHash): ?User
+    {
+        return $this->createQueryBuilder('u')
+            ->andWhere('u.passwordResetTokenHash = :tokenHash')
+            ->setParameter('tokenHash', trim($tokenHash))
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 }

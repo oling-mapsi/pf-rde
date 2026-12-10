@@ -133,6 +133,7 @@ final class RegistrationController extends AbstractController
                         ->setAuthProvider(User::AUTH_PROVIDER_LOCAL)
                         ->setIsActive(false)
                         ->setEmailVerificationTokenHash(null)
+                        ->setEmailVerificationTokenExpiresAt(null)
                         ->setEmailVerifiedAt(null)
                         ->addRole($roleExternal);
                     $user->setPassword($passwordHasher->hashPassword($user, $data->password));
@@ -195,13 +196,25 @@ final class RegistrationController extends AbstractController
 
             return $this->redirectToRoute('app_login');
         }
+        $expiresAt = $user->getEmailVerificationTokenExpiresAt();
+        if ($expiresAt === null || $expiresAt <= new \DateTimeImmutable()) {
+            $user->setEmailVerificationTokenHash(null)->setEmailVerificationTokenExpiresAt(null);
+            $entityManager->flush();
+            $this->addFlash('error', 'Le lien de confirmation a expiré. Demandez un nouveau lien.');
+
+            return $this->redirectToRoute('app_activation_resend');
+        }
         if ($user->isEmailVerified()) {
             $this->addFlash('info', 'Votre email est déjà confirmé. Vous pouvez vous connecter.');
 
             return $this->redirectToRoute('app_login');
         }
 
-        $user->setEmailVerifiedAt(new \DateTimeImmutable())->setEmailVerificationTokenHash(null)->setIsActive(true);
+        $user
+            ->setEmailVerifiedAt(new \DateTimeImmutable())
+            ->setEmailVerificationTokenHash(null)
+            ->setEmailVerificationTokenExpiresAt(null)
+            ->setIsActive(true);
         $entityManager->flush();
         $this->addFlash('success', 'Votre compte est maintenant activé. Vous pouvez vous connecter.');
 

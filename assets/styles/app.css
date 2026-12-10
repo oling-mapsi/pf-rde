@@ -11366,3 +11366,5 @@ tbody tr:hover {
 @media (max-width: 640px) {
     .submission-confirmation__actions { align-items: stretch; flex-direction: column; }
 }
+/* CAPTCHA local autonome : état textuel lisible au clavier et par lecteur d’écran. */
+.local-captcha{display:flex;align-items:center;gap:.65rem;margin:1rem 0;padding:.85rem 1rem;border:1px solid #b8c8c0;border-radius:.5rem;background:#f5f8f6;color:#29453b}.local-captcha__icon{display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:#dfe8e3;color:#4e6259;font-weight:700}.local-captcha.is-ready{border-color:#18753c}.local-captcha.is-ready .local-captcha__icon{background:#18753c;color:#fff}.local-captcha__status{flex:1}@media(max-width:600px){.local-captcha{align-items:flex-start;padding:.75rem}}

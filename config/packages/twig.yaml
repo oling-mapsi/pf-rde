@@ -1,5 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
+    form_themes:
+        - 'form/rdg_captcha_theme.html.twig'
     globals:
         app_cookie_consent_enabled: '%app.cookie_consent.enabled%'
         app_matomo_enabled: '%app.matomo.enabled%'

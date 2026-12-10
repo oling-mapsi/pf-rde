@@ -67,6 +67,7 @@ final class DashboardController extends AbstractDashboardController
             yield MenuItem::linkTo(ContactMessageCrudController::class, 'Messages contact', 'fa fa-envelope');
             yield MenuItem::section('Paramètres');
             yield MenuItem::linkToRoute('Messagerie et notifications', 'fa fa-paper-plane', 'admin_mail_settings');
+            yield MenuItem::linkToRoute('Sécurité des formulaires', 'fa fa-shield-halved', 'admin_security_settings');
         }
 
         yield MenuItem::section('Demandes');
