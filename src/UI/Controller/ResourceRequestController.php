@@ -5,27 +5,23 @@ declare(strict_types=1);
 namespace App\UI\Controller;
 
 use App\Application\Access\Service\GodModeService;
+use App\Application\Common\Service\FormSubmissionGuardService;
+use App\Application\Common\Service\SubmissionConfirmationStore;
 use App\Application\Notification\RequestNotificationService;
+use App\Application\Request\Service\AgentRequestSubmissionService;
 use App\Domain\Access\Entity\ExternalResourceRequest;
 use App\Domain\Access\Entity\User;
-use App\Domain\Agent\Entity\AgentRequest;
-use App\Domain\Agent\Entity\AgentRequestAttachment;
-use App\Domain\Agent\Entity\AgentRequestType;
 use App\Infrastructure\Logging\AuditLogger;
-use App\Infrastructure\Repository\AgentRequestTypeRepository;
 use App\UI\Form\AgentRequestRichSubmissionType;
-use App\UI\Form\Model\AgentRequestSubmissionData;
 use App\UI\Form\ExternalResourceRequestSubmissionType;
 use App\UI\Form\Model\ResourceRequestSubmissionData;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Uid\Uuid;
 
 final class ResourceRequestController extends AbstractController
 {
@@ -40,8 +36,10 @@ final class ResourceRequestController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         AuditLogger $auditLogger,
-        RequestNotificationService $requestNotificationService,
-        AgentRequestTypeRepository $agentRequestTypeRepository,
+        RequestNotificationService $notificationService,
+        AgentRequestSubmissionService $agentSubmissionService,
+        FormSubmissionGuardService $submissionGuard,
+        SubmissionConfirmationStore $confirmationStore,
     ): Response {
         /** @var User|null $user */
         $user = $this->getUser() instanceof User ? $this->getUser() : null;
@@ -49,64 +47,49 @@ final class ResourceRequestController extends AbstractController
             if ($this->godModeService->hasEffectiveRole($user, 'ROLE_AGENT')) {
                 return $this->handleAgentRequest(
                     $request,
-                    $entityManager,
-                    $agentRequestTypeRepository,
-                    $auditLogger,
-                    $requestNotificationService,
                     $user,
+                    $agentSubmissionService,
+                    $submissionGuard,
+                    $confirmationStore,
                 );
             }
 
-            return $this->handleProfessionalRequest(
-                $request,
-                $entityManager,
-                $auditLogger,
-                $requestNotificationService,
-                $user,
-                true,
+            return $this->handleExternalRequest(
+                request: $request,
+                data: $this->createPrefilledProfessionalData($user),
+                requester: $user,
+                entityManager: $entityManager,
+                auditLogger: $auditLogger,
+                notificationService: $notificationService,
+                submissionGuard: $submissionGuard,
+                confirmationStore: $confirmationStore,
+                scope: 'resource_request_professional',
+                context: 'professional',
+                showRequesterType: false,
+                actionRoute: 'app_resource_request_public',
+                template: 'public/resource_request.html.twig',
+                requestMode: 'professional',
+                returnRoute: 'extranet_dashboard',
             );
         }
 
-        $data = new ResourceRequestSubmissionData();
-        $form = $this->createForm(ExternalResourceRequestSubmissionType::class, $data, [
-            'submission_context' => 'public',
-            'show_requester_type' => true,
-            'action' => $this->generateUrl('app_resource_request_public'),
-        ]);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $resourceRequest = $this->buildResourceRequestFromData($data, null);
-            $entityManager->persist($resourceRequest);
-
-            $auditLogger->log(
-                action: 'external_resource_request.public_created',
-                resourceType: 'external_resource_request',
-                resourceIdentifier: $resourceRequest->getRequestNumber(),
-                ipAddress: $request->getClientIp(),
-                userAgent: $request->headers->get('User-Agent'),
-                context: [
-                    'requester_type' => $resourceRequest->getRequesterType(),
-                    'request_kind' => $resourceRequest->getRequestKind(),
-                ]
-            );
-
-            $entityManager->flush();
-            $requestNotificationService->sendExternalRequestSubmitted($resourceRequest);
-
-            $this->addFlash('success', sprintf(
-                'Votre demande a été enregistrée sous le numéro %s.',
-                $resourceRequest->getRequestNumber() ?? 'en cours'
-            ));
-
-            return $this->redirectToRoute('app_resource_request_public');
-        }
-
-        return $this->render('public/resource_request.html.twig', [
-            'form' => $form,
-            'isPublicRequest' => true,
-            'requestMode' => 'public',
-        ]);
+        return $this->handleExternalRequest(
+            request: $request,
+            data: new ResourceRequestSubmissionData(),
+            requester: null,
+            entityManager: $entityManager,
+            auditLogger: $auditLogger,
+            notificationService: $notificationService,
+            submissionGuard: $submissionGuard,
+            confirmationStore: $confirmationStore,
+            scope: 'resource_request_public',
+            context: 'public',
+            showRequesterType: true,
+            actionRoute: 'app_resource_request_public',
+            template: 'public/resource_request.html.twig',
+            requestMode: 'public',
+            returnRoute: 'app_home',
+        );
     }
 
     #[Route('/extranet/demandes/nouvelle', name: 'extranet_request_new', methods: ['GET', 'POST'])]
@@ -115,23 +98,169 @@ final class ResourceRequestController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         AuditLogger $auditLogger,
-        RequestNotificationService $requestNotificationService,
+        RequestNotificationService $notificationService,
+        FormSubmissionGuardService $submissionGuard,
+        SubmissionConfirmationStore $confirmationStore,
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
-
         if ($this->godModeService->hasEffectiveRole($user, 'ROLE_AGENT')) {
             return $this->redirectToRoute('agent_request_new');
         }
 
-        return $this->handleProfessionalRequest(
-            $request,
-            $entityManager,
-            $auditLogger,
-            $requestNotificationService,
-            $user,
-            false,
+        return $this->handleExternalRequest(
+            request: $request,
+            data: $this->createPrefilledProfessionalData($user),
+            requester: $user,
+            entityManager: $entityManager,
+            auditLogger: $auditLogger,
+            notificationService: $notificationService,
+            submissionGuard: $submissionGuard,
+            confirmationStore: $confirmationStore,
+            scope: 'resource_request_professional',
+            context: 'professional',
+            showRequesterType: false,
+            actionRoute: 'extranet_request_new',
+            template: 'extranet/request_new.html.twig',
+            requestMode: 'professional',
+            returnRoute: 'extranet_dashboard',
         );
+    }
+
+    private function handleExternalRequest(
+        Request $request,
+        ResourceRequestSubmissionData $data,
+        ?User $requester,
+        EntityManagerInterface $entityManager,
+        AuditLogger $auditLogger,
+        RequestNotificationService $notificationService,
+        FormSubmissionGuardService $submissionGuard,
+        SubmissionConfirmationStore $confirmationStore,
+        string $scope,
+        string $context,
+        bool $showRequesterType,
+        string $actionRoute,
+        string $template,
+        string $requestMode,
+        string $returnRoute,
+    ): Response {
+        $form = $this->createForm(ExternalResourceRequestSubmissionType::class, $data, [
+            'submission_context' => $context,
+            'show_requester_type' => $showRequesterType,
+            'action' => $this->generateUrl($actionRoute),
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $token = $submissionGuard->token($form);
+            $claim = $submissionGuard->claim($scope, $token);
+            if (!$claim->acquired && !$claim->completed) {
+                $this->addFlash('info', 'Votre demande est déjà en cours d’enregistrement.');
+
+                return $this->redirectToRoute($actionRoute);
+            }
+
+            $reference = $claim->resultReference;
+            if ($claim->acquired) {
+                try {
+                    $resourceRequest = $this->buildResourceRequestFromData($data, $requester);
+                    $entityManager->persist($resourceRequest);
+                    $auditLogger->log(
+                        action: $requester instanceof User
+                            ? 'external_resource_request.professional_created'
+                            : 'external_resource_request.public_created',
+                        resourceType: 'external_resource_request',
+                        resourceIdentifier: $resourceRequest->getRequestNumber(),
+                        actor: $requester,
+                        ipAddress: $request->getClientIp(),
+                        userAgent: $request->headers->get('User-Agent'),
+                        context: [
+                            'requester_type' => $resourceRequest->getRequesterType(),
+                            'request_kind' => $resourceRequest->getRequestKind(),
+                        ]
+                    );
+                    $entityManager->flush();
+                    $notificationService->sendExternalRequestSubmitted($resourceRequest);
+                    $reference = $resourceRequest->getRequestNumber();
+                    $confirmation = $this->requestConfirmation($reference, $actionRoute, $returnRoute);
+                    $confirmationStore->put($request, $scope, $confirmation);
+                    $submissionGuard->complete($scope, $token, $reference);
+                } catch (\Throwable $exception) {
+                    $submissionGuard->release($scope, $token);
+                    throw $exception;
+                }
+            } else {
+                $confirmationStore->put(
+                    $request,
+                    $scope,
+                    $this->requestConfirmation($reference, $actionRoute, $returnRoute)
+                );
+            }
+
+            return $this->redirectToRoute($actionRoute);
+        }
+
+        return $this->render($template, [
+            'form' => $form,
+            'isPublicRequest' => $requestMode === 'public',
+            'requestMode' => $requestMode,
+            'confirmation' => $confirmationStore->get($request, $scope),
+        ]);
+    }
+
+    private function handleAgentRequest(
+        Request $request,
+        User $user,
+        AgentRequestSubmissionService $submissionService,
+        FormSubmissionGuardService $submissionGuard,
+        SubmissionConfirmationStore $confirmationStore,
+    ): Response {
+        $scope = 'agent_request';
+        $data = $submissionService->createPrefilledData($user);
+        $form = $this->createForm(AgentRequestRichSubmissionType::class, $data, [
+            'action' => $this->generateUrl('app_resource_request_public'),
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $token = $submissionGuard->token($form);
+            $claim = $submissionGuard->claim($scope, $token);
+            if (!$claim->acquired && !$claim->completed) {
+                $this->addFlash('info', 'Votre demande est déjà en cours d’enregistrement.');
+
+                return $this->redirectToRoute('app_resource_request_public');
+            }
+
+            $reference = $claim->resultReference;
+            if ($claim->acquired) {
+                try {
+                    /** @var UploadedFile|null $file */
+                    $file = $form->get('attachment')->getData();
+                    $reference = $submissionService->submit($data, $file, $user, $request)->getRequestNumber();
+                    $confirmation = $this->requestConfirmation($reference, 'app_resource_request_public', 'extranet_dashboard');
+                    $confirmationStore->put($request, $scope, $confirmation);
+                    $submissionGuard->complete($scope, $token, $reference);
+                } catch (\Throwable $exception) {
+                    $submissionGuard->release($scope, $token);
+                    throw $exception;
+                }
+            } else {
+                $confirmationStore->put(
+                    $request,
+                    $scope,
+                    $this->requestConfirmation($reference, 'app_resource_request_public', 'extranet_dashboard')
+                );
+            }
+
+            return $this->redirectToRoute('app_resource_request_public');
+        }
+
+        return $this->render('public/resource_request.html.twig', [
+            'form' => $form,
+            'isPublicRequest' => false,
+            'requestMode' => 'agent',
+            'confirmation' => $confirmationStore->get($request, $scope),
+        ]);
     }
 
     private function createPrefilledProfessionalData(User $user): ResourceRequestSubmissionData
@@ -141,7 +270,6 @@ final class ResourceRequestController extends AbstractController
         $data->lastName = $user->getLastName() ?? '';
         $data->firstName = $user->getFirstName() ?? '';
         $data->email = $user->getEmail();
-        $data->phoneNumber = null;
         $data->organizationName = $user->getOrganizationName();
         $data->companySiret = $user->getCompanySiret();
         $data->privacyConsent = true;
@@ -149,200 +277,9 @@ final class ResourceRequestController extends AbstractController
         return $data;
     }
 
-    private function handleProfessionalRequest(
-        Request $request,
-        EntityManagerInterface $entityManager,
-        AuditLogger $auditLogger,
-        RequestNotificationService $requestNotificationService,
-        User $user,
-        bool $renderOnPublicPage,
-    ): Response {
-        $data = $this->createPrefilledProfessionalData($user);
-        $form = $this->createForm(ExternalResourceRequestSubmissionType::class, $data, [
-            'submission_context' => 'professional',
-            'show_requester_type' => false,
-            'action' => $this->generateUrl($renderOnPublicPage ? 'app_resource_request_public' : 'extranet_request_new'),
-        ]);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $resourceRequest = $this->buildResourceRequestFromData($data, $user);
-            $entityManager->persist($resourceRequest);
-
-            $auditLogger->log(
-                action: 'external_resource_request.professional_created',
-                resourceType: 'external_resource_request',
-                resourceIdentifier: $resourceRequest->getRequestNumber(),
-                actor: $user,
-                ipAddress: $request->getClientIp(),
-                userAgent: $request->headers->get('User-Agent'),
-                context: [
-                    'request_kind' => $resourceRequest->getRequestKind(),
-                ]
-            );
-
-            $entityManager->flush();
-            $requestNotificationService->sendExternalRequestSubmitted($resourceRequest);
-            $this->addFlash('success', sprintf(
-                'Votre demande a été transmise sous le numéro %s.',
-                $resourceRequest->getRequestNumber() ?? 'en cours'
-            ));
-
-            return $this->redirectToRoute('extranet_dashboard');
-        }
-
-        if ($renderOnPublicPage) {
-            return $this->render('public/resource_request.html.twig', [
-                'form' => $form,
-                'isPublicRequest' => false,
-                'requestMode' => 'professional',
-            ]);
-        }
-
-        return $this->render('extranet/request_new.html.twig', [
-            'form' => $form,
-        ]);
-    }
-
-    private function handleAgentRequest(
-        Request $request,
-        EntityManagerInterface $entityManager,
-        AgentRequestTypeRepository $agentRequestTypeRepository,
-        AuditLogger $auditLogger,
-        RequestNotificationService $requestNotificationService,
-        User $user,
-    ): Response {
-        $projectDir = (string) $this->getParameter('kernel.project_dir');
-        $data = $this->createPrefilledAgentData($user);
-        $agentRequest = (new AgentRequest())
-            ->setRequester($user)
-            ->setRequestNumber(sprintf('RDG-%s-%s', date('Ymd'), strtoupper(substr(bin2hex(random_bytes(4)), 0, 8))));
-
-        $form = $this->createForm(AgentRequestRichSubmissionType::class, $data, [
-            'action' => $this->generateUrl('app_resource_request_public'),
-        ]);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $requestType = $this->resolveAgentRequestType($data->requestKinds, $agentRequestTypeRepository);
-            $agentRequest
-                ->setRequestType($requestType)
-                ->setTitle($data->subject)
-                ->setDescription($data->description)
-                ->setPayload([
-                    'structureType' => $data->structureType,
-                    'directionService' => $data->directionService,
-                    'center' => $data->center,
-                    'lastName' => $data->lastName,
-                    'firstName' => $data->firstName,
-                    'email' => $data->email,
-                    'phoneNumber' => $data->phoneNumber,
-                    'orderReference' => $data->orderReference,
-                    'urgencyLevel' => $data->urgencyLevel,
-                    'urgencyJustification' => $data->urgencyJustification,
-                    'requestKinds' => $data->requestKinds,
-                    'networkTypes' => $data->networkTypes,
-                    'routeDetails' => $data->routeDetails,
-                    'geographicArea' => $data->geographicArea,
-                    'additionalInformation' => $data->additionalInformation,
-                    'hasProvidedData' => $data->hasProvidedData,
-                    'deliveryDestination' => $data->deliveryDestination,
-                    'dataFormats' => $data->dataFormats,
-                    'projectionSystem' => $data->projectionSystem,
-                    'mapFormats' => $data->mapFormats,
-                    'mapScale' => $data->mapScale,
-                    'attachmentDescription' => $data->attachmentDescription,
-                ]);
-
-            /** @var UploadedFile|null $file */
-            $file = $form->get('attachment')->getData();
-            if ($file instanceof UploadedFile) {
-                $uploadDirectory = sprintf('%s/var/uploads/agent_requests/%s', $projectDir, date('Y/m'));
-                (new Filesystem())->mkdir($uploadDirectory);
-
-                $extension = $file->guessExtension() ?: 'bin';
-                $filename = sprintf('%s.%s', Uuid::v7()->toRfc4122(), $extension);
-                $file->move($uploadDirectory, $filename);
-
-                $attachment = (new AgentRequestAttachment())
-                    ->setOriginalName($file->getClientOriginalName())
-                    ->setStoragePath(sprintf('agent_requests/%s/%s', date('Y/m'), $filename))
-                    ->setMimeType($file->getMimeType() ?? 'application/octet-stream')
-                    ->setSizeBytes($file->getSize() ?? 0);
-
-                $agentRequest->addAttachment($attachment);
-            }
-
-            $entityManager->persist($agentRequest);
-
-            $auditLogger->log(
-                action: 'agent_request.created',
-                resourceType: 'agent_request',
-                resourceIdentifier: $agentRequest->getRequestNumber(),
-                actor: $user,
-                ipAddress: $request->getClientIp(),
-                userAgent: $request->headers->get('User-Agent'),
-                context: [
-                    'status' => $agentRequest->getStatus(),
-                    'urgency' => $data->urgencyLevel,
-                    'request_kinds' => $data->requestKinds,
-                ]
-            );
-
-            $entityManager->flush();
-            $requestNotificationService->sendAgentRequestSubmitted($agentRequest);
-            $this->addFlash('success', 'Demande enregistree.');
-
-            return $this->redirectToRoute('agent_dashboard');
-        }
-
-        return $this->render('public/resource_request.html.twig', [
-            'form' => $form,
-            'isPublicRequest' => false,
-            'requestMode' => 'agent',
-        ]);
-    }
-
-    private function createPrefilledAgentData(User $user): AgentRequestSubmissionData
-    {
-        $data = new AgentRequestSubmissionData();
-        $data->lastName = $user->getLastName() ?? '';
-        $data->firstName = $user->getFirstName() ?? '';
-        $data->email = $user->getEmail();
-        $data->emailConfirmation = $user->getEmail();
-
-        return $data;
-    }
-
-    /**
-     * @param list<string> $requestKinds
-     */
-    private function resolveAgentRequestType(array $requestKinds, AgentRequestTypeRepository $repository): AgentRequestType
-    {
-        $code = match (true) {
-            \in_array('map', $requestKinds, true) && \in_array('data', $requestKinds, true) => 'MIXED_REQUEST',
-            \in_array('map', $requestKinds, true) => 'MAP_REQUEST',
-            default => 'DATA_REQUEST',
-        };
-
-        $requestType = $repository->findOneBy(['code' => $code, 'active' => true]);
-        if ($requestType instanceof AgentRequestType) {
-            return $requestType;
-        }
-
-        $fallback = $repository->findOneBy(['code' => 'MAP_REQUEST', 'active' => true])
-            ?? $repository->findOneBy(['code' => 'DATA_REQUEST', 'active' => true]);
-
-        if (!$fallback instanceof AgentRequestType) {
-            throw new \RuntimeException('Aucun type de demande agent actif n’est configuré.');
-        }
-
-        return $fallback;
-    }
-
     private function buildResourceRequestFromData(ResourceRequestSubmissionData $data, ?User $requester): ExternalResourceRequest
     {
-        $resourceRequest = (new ExternalResourceRequest())
+        return (new ExternalResourceRequest())
             ->setRequester($requester)
             ->setRequesterType((string) $data->requesterType)
             ->setLastName($data->lastName)
@@ -358,6 +295,7 @@ final class ResourceRequestController extends AbstractController
             ->setAdditionalInformation($data->additionalInformation)
             ->setRequestKind($this->resolveRequestKind($data->requestKinds))
             ->setNetworkTypes($data->networkTypes)
+            ->setDeliveryDestination($data->deliveryDestination)
             ->setDataFormats($data->dataFormats)
             ->setProjectionSystem($data->projectionSystem)
             ->setMapFormats($data->mapFormats)
@@ -365,30 +303,36 @@ final class ResourceRequestController extends AbstractController
             ->setPrivacyConsent($data->privacyConsent)
             ->setNoticeVersion(self::NOTICE_VERSION)
             ->setStatus(ExternalResourceRequest::STATUS_SUBMITTED);
-
-        return $resourceRequest;
     }
 
-    /**
-     * @param list<string> $requestKinds
-     */
+    /** @param list<string> $requestKinds */
     private function resolveRequestKind(array $requestKinds): ?string
     {
-        $hasMap = \in_array(ExternalResourceRequest::REQUEST_KIND_MAP, $requestKinds, true);
-        $hasData = \in_array(ExternalResourceRequest::REQUEST_KIND_DATA, $requestKinds, true);
+        $hasMap = in_array(ExternalResourceRequest::REQUEST_KIND_MAP, $requestKinds, true);
+        $hasData = in_array(ExternalResourceRequest::REQUEST_KIND_DATA, $requestKinds, true);
 
-        if ($hasMap && $hasData) {
-            return ExternalResourceRequest::REQUEST_KIND_MIXED;
-        }
+        return match (true) {
+            $hasMap && $hasData => ExternalResourceRequest::REQUEST_KIND_MIXED,
+            $hasMap => ExternalResourceRequest::REQUEST_KIND_MAP,
+            $hasData => ExternalResourceRequest::REQUEST_KIND_DATA,
+            default => null,
+        };
+    }
 
-        if ($hasMap) {
-            return ExternalResourceRequest::REQUEST_KIND_MAP;
-        }
-
-        if ($hasData) {
-            return ExternalResourceRequest::REQUEST_KIND_DATA;
-        }
-
-        return null;
+    /** @return array<string, string|null> */
+    private function requestConfirmation(?string $reference, string $newRoute, string $returnRoute): array
+    {
+        return [
+            'title' => 'Votre demande a bien été enregistrée',
+            'message' => 'Le service SIG peut désormais instruire votre demande.',
+            'reference' => $reference,
+            'nextStep' => $returnRoute === 'extranet_dashboard'
+                ? 'Vous pouvez suivre son traitement depuis votre espace.'
+                : 'Conservez cette référence pour vos échanges avec le service.',
+            'returnUrl' => $this->generateUrl($returnRoute),
+            'returnLabel' => $returnRoute === 'extranet_dashboard' ? 'Retour à mon espace' : 'Retour à l’accueil',
+            'newUrl' => $this->generateUrl($newRoute, ['new' => 1]),
+            'newLabel' => 'Déposer une autre demande',
+        ];
     }
 }

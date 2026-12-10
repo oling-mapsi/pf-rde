@@ -28,6 +28,7 @@ final class ResourceRequestSubmissionData
 
     public string $message = '';
     public ?string $additionalInformation = null;
+    public string $deliveryDestination = ExternalResourceRequest::DELIVERY_DESTINATION_INTERNAL;
 
     /** @var list<string> */
     public array $dataFormats = [];

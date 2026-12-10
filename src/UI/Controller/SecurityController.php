@@ -6,6 +6,8 @@ namespace App\UI\Controller;
 
 use App\Application\Access\Service\SsoUserProvisioner;
 use App\Application\Access\Service\GodModeService;
+use App\Application\Common\Service\FormSubmissionGuardService;
+use App\Application\Common\Service\SubmissionConfirmationStore;
 use App\Application\Access\Sso\SsoAuthenticationException;
 use App\Application\Access\Sso\Office365OidcClient;
 use App\Application\Access\Sso\SsoRoleMapper;
@@ -142,6 +144,8 @@ final class SecurityController extends AbstractController
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
         EntityManagerInterface $entityManager,
+        FormSubmissionGuardService $submissionGuard,
+        SubmissionConfirmationStore $confirmationStore,
     ): Response {
         $user = $this->getUser();
         if (!$user instanceof User) {
@@ -154,6 +158,7 @@ final class SecurityController extends AbstractController
             return $this->redirectToRoute('app_private_home');
         }
 
+        $scope = 'change_password_'.(string) $user->getId();
         $data = new ChangePasswordData();
         $form = $this->createForm(ChangePasswordType::class, $data, [
             'password_min_length' => $this->passwordMinLength,
@@ -161,30 +166,75 @@ final class SecurityController extends AbstractController
         ]);
         $form->handleRequest($request);
 
+        if ($form->isSubmitted()
+            && $form->get(FormSubmissionGuardService::FIELD_NAME)->isValid()
+            && $form->get('_token')->isValid()) {
+            $submittedToken = $submissionGuard->token($form);
+            $existingClaim = $submissionGuard->find($scope, $submittedToken);
+            if ($existingClaim?->completed) {
+                $confirmationStore->put($request, $scope, $this->passwordConfirmation());
+
+                return $this->redirectToRoute('app_account_change_password');
+            }
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
-            $user->setPassword($passwordHasher->hashPassword($user, $data->newPassword));
-            $entityManager->flush();
+            $token = $submissionGuard->token($form);
+            $claim = $submissionGuard->claim($scope, $token);
+            if (!$claim->acquired && !$claim->completed) {
+                $this->addFlash('info', 'La modification est déjà en cours d’enregistrement.');
 
-            $this->auditLogger->log(
-                action: 'user.password_changed',
-                resourceType: 'user',
-                resourceIdentifier: (string) $user->getId(),
-                actor: $user,
-                ipAddress: $request->getClientIp(),
-                userAgent: $request->headers->get('User-Agent'),
-                sensitive: true,
-                flush: true,
-            );
+                return $this->redirectToRoute('app_account_change_password');
+            }
 
-            $this->addFlash('success', 'Mot de passe mis à jour.');
+            $confirmation = $this->passwordConfirmation();
+            if ($claim->acquired) {
+                try {
+                    $user->setPassword($passwordHasher->hashPassword($user, $data->newPassword));
+                    $entityManager->flush();
+                    $this->auditLogger->log(
+                        action: 'user.password_changed',
+                        resourceType: 'user',
+                        resourceIdentifier: (string) $user->getId(),
+                        actor: $user,
+                        ipAddress: $request->getClientIp(),
+                        userAgent: $request->headers->get('User-Agent'),
+                        sensitive: true,
+                        flush: true,
+                    );
+                    $confirmationStore->put($request, $scope, $confirmation);
+                    $submissionGuard->complete($scope, $token, (string) $user->getId());
+                } catch (\Throwable $exception) {
+                    $submissionGuard->release($scope, $token);
+                    throw $exception;
+                }
+            } else {
+                $confirmationStore->put($request, $scope, $confirmation);
+            }
 
-            return $this->redirectToRoute('app_private_home');
+            return $this->redirectToRoute('app_account_change_password');
         }
 
         return $this->render('security/change_password.html.twig', [
             'form' => $form,
             'passwordMinLength' => max(8, $this->passwordMinLength),
+            'confirmation' => $confirmationStore->get($request, $scope),
         ]);
+    }
+
+    /** @return array<string, string|null> */
+    private function passwordConfirmation(): array
+    {
+        return [
+            'title' => 'Votre mot de passe a bien été modifié',
+            'message' => 'Le nouveau mot de passe est désormais actif pour votre compte.',
+            'reference' => null,
+            'nextStep' => null,
+            'returnUrl' => $this->generateUrl('app_private_home'),
+            'returnLabel' => 'Retour à mon espace',
+            'newUrl' => null,
+            'newLabel' => null,
+        ];
     }
 
     #[Route('/sso/connexion', name: 'app_sso_login', methods: ['GET', 'POST'])]

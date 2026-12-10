@@ -1,0 +1,15 @@
+<section class="card submission-confirmation" role="status" tabindex="-1" data-controller="submission-confirmation">
+    <span class="submission-confirmation__icon" aria-hidden="true">✓</span>
+    <h2>{{ confirmation.title }}</h2>
+    <p>{{ confirmation.message }}</p>
+    {% if confirmation.reference|default(null) %}
+        <p class="submission-confirmation__reference"><strong>Référence :</strong> {{ confirmation.reference }}</p>
+    {% endif %}
+    {% if confirmation.nextStep|default(null) %}<p>{{ confirmation.nextStep }}</p>{% endif %}
+    <div class="submission-confirmation__actions">
+        <a class="btn btn-primary" href="{{ confirmation.returnUrl }}">{{ confirmation.returnLabel }}</a>
+        {% if confirmation.newUrl|default(null) %}
+            <a class="btn btn-secondary" href="{{ confirmation.newUrl }}">{{ confirmation.newLabel|default('Effectuer un nouvel envoi') }}</a>
+        {% endif %}
+    </div>
+</section>

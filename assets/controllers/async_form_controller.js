@@ -22,17 +22,27 @@ export default class extends Controller {
             const payload = await response.json();
 
             if (!response.ok || !payload.ok) {
+                if (payload.formHtml) {
+                    this.element.outerHTML = payload.formHtml;
+                    requestAnimationFrame(() => document.querySelector('[data-form-error-summary]')?.focus());
+                    return;
+                }
                 this.showFeedback('error', (payload.errors || ['La soumission a échoué. Vérifiez les champs.']).join(' '));
                 return;
             }
 
-            this.showFeedback('success', payload.message || 'Votre demande a bien été envoyée.');
-            form.reset();
+            if (payload.confirmationHtml) {
+                this.element.outerHTML = payload.confirmationHtml;
+                return;
+            }
+            this.showFeedback('success', payload.message || 'Votre envoi a bien été enregistré.');
         } catch (_error) {
             this.showFeedback('error', 'Le message n’a pas pu être envoyé. Vérifiez votre connexion puis réessayez.');
         } finally {
-            submitButton?.removeAttribute('aria-busy');
-            if (submitButton) submitButton.disabled = false;
+            if (submitButton?.isConnected) {
+                submitButton.removeAttribute('aria-busy');
+                submitButton.disabled = false;
+            }
         }
     }
 

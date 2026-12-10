@@ -18,43 +18,11 @@
                 <p class="page-header__lead">Pour toute demande générale, utilisez ce formulaire. Les demandes agents passent par l’espace sécurisé.</p>
             </header>
 
-            <section class="card form-panel" data-controller="async-form">
-                {{ form_start(form, { attr: {
-                    'class': 'public-form',
-                    'data-controller': 'public-form',
-                    'data-action': 'input->public-form#refresh change->public-form#refresh submit->async-form#submit'
-                } }) }}
-                    {% include 'public/_form_feedback.html.twig' with { form: form, asyncForm: true } only %}
-                    <div class="request-form-layout">
-                        <section class="request-form-section">
-                            <div class="request-form-section__head">
-                                <h2 class="request-form-section__title">Vos coordonnées</h2>
-                            </div>
-                            <div class="request-form-grid">
-                                <div>{{ form_row(form.fullName) }}</div>
-                                <div>{{ form_row(form.email) }}</div>
-                            </div>
-                        </section>
-
-                        <section class="request-form-section">
-                            <div class="request-form-section__head">
-                                <h2 class="request-form-section__title">Votre message</h2>
-                            </div>
-                            <div class="request-form-grid">
-                                <div class="request-form-grid__full">{{ form_row(form.subject) }}</div>
-                                <div class="request-form-grid__full">{{ form_row(form.message) }}</div>
-                            </div>
-                        </section>
-
-                        <section class="request-form-section request-form-section--consent">
-                            <div class="request-form-grid">
-                                <div class="request-form-grid__full">{{ form_row(form.privacyConsent) }}</div>
-                            </div>
-                        </section>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Envoyer le message</button>
-                {{ form_end(form) }}
-            </section>
+            {% if confirmation %}
+                {% include 'shared/_submission_confirmation.html.twig' with { confirmation: confirmation } only %}
+            {% else %}
+                {% include 'public/_contact_form.html.twig' with { form: form } only %}
+            {% endif %}
         </div>
     </section>
 {% endblock %}

@@ -24,6 +24,9 @@
                 <p class="page-header__lead">Saisissez votre besoin, joignez les éléments utiles puis suivez le traitement depuis votre tableau de bord.</p>
             </header>
 
+            {% if confirmation %}
+                {% include 'shared/_submission_confirmation.html.twig' with { confirmation: confirmation } only %}
+            {% else %}
             <section class="card form-panel request-form-shell" data-controller="agent-request-submission">
                 <div class="request-form-shell__legal">
                     <p><strong>Délais indicatifs :</strong> normal 1 à 2 semaines, urgent moins de 5 jours ouvrés, très urgent moins de 48h sous réserve.</p>
@@ -101,6 +104,7 @@
                     <button type="submit" class="btn btn-primary">Soumettre la demande</button>
                 {{ form_end(form) }}
             </section>
+            {% endif %}
         </div>
     </section>
 {% endblock %}

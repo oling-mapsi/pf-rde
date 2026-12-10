@@ -3,6 +3,7 @@
     class="public-form-feedback public-form-feedback--error"
     role="alert"
     tabindex="-1"
+    data-form-error-summary
     data-public-form-target="summary"
     {% if asyncForm|default(false) %}data-async-form-target="feedback"{% endif %}
     {% if not hasErrors %}hidden{% endif %}

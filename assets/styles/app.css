@@ -11352,3 +11352,17 @@ tbody tr:hover {
         flex-direction: column;
     }
 }
+.submission-confirmation {
+    max-width: 760px;
+    margin-inline: auto;
+    text-align: center;
+}
+
+.submission-confirmation:focus { outline: 3px solid var(--color-focus, #0b5cab); outline-offset: 4px; }
+.submission-confirmation__icon { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #e7f6ec; color: #18753c; font-size: 1.8rem; font-weight: 700; }
+.submission-confirmation__reference { font-size: 1.1rem; }
+.submission-confirmation__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.5rem; }
+
+@media (max-width: 640px) {
+    .submission-confirmation__actions { align-items: stretch; flex-direction: column; }
+}

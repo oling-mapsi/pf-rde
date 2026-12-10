@@ -565,7 +565,7 @@ class ExternalResourceRequest
         return sprintf(
             'RDG-EXT-%s-%s',
             $this->submittedAt->format('Ymd'),
-            strtoupper(substr(str_replace('-', '', $this->getUuid()->toRfc4122()), 0, 6)),
+            strtoupper(substr(str_replace('-', '', $this->getUuid()->toRfc4122()), -8)),
         );
     }
 

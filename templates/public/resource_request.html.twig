@@ -43,6 +43,9 @@
                 </p>
             </header>
 
+            {% if confirmation %}
+                {% include 'shared/_submission_confirmation.html.twig' with { confirmation: confirmation } only %}
+            {% else %}
             {% if requestMode|default('public') == 'public' %}
                 <section class="card request-intro-card">
                     <div>
@@ -145,8 +148,8 @@
 
                     {{ form_start(form, { attr: {
                         'class': 'public-form',
-                        'data-controller': 'public-form',
-                        'data-action': 'input->public-form#refresh change->public-form#refresh'
+                        'data-controller': 'public-form submission-protection',
+                        'data-action': 'input->public-form#refresh change->public-form#refresh submit->submission-protection#submit'
                     } }) }}
                         {% include 'public/_form_feedback.html.twig' with { form: form } only %}
                         <div class="request-form-layout">
@@ -205,6 +208,7 @@
                                     <h2 class="request-form-section__title">{{ requestMode|default('public') == 'professional' ? 'Livrable attendu' : 'Livrable souhaité' }}</h2>
                                 </div>
                                 <div class="request-form-grid">
+                                    <div class="request-form-grid__full">{{ form_row(form.deliveryDestination) }}</div>
                                     <div>{{ form_row(form.dataFormats) }}</div>
                                     <div>{{ form_row(form.projectionSystem) }}</div>
                                     <div>{{ form_row(form.mapFormats) }}</div>
@@ -223,6 +227,7 @@
                         </div>
                     {{ form_end(form) }}
                 </section>
+            {% endif %}
             {% endif %}
         </div>
     </section>

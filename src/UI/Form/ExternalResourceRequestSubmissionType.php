@@ -208,6 +208,15 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
                 ],
                 'attr' => ['rows' => 4],
             ])
+            ->add('deliveryDestination', ChoiceType::class, [
+                'label' => 'Destinataire de la production',
+                'choices' => [
+                    'Usage interne à la collectivité ou à la structure' => ExternalResourceRequest::DELIVERY_DESTINATION_INTERNAL,
+                    'Diffusion à un destinataire externe' => ExternalResourceRequest::DELIVERY_DESTINATION_EXTERNAL,
+                ],
+                'expanded' => true,
+                'constraints' => [new Assert\NotBlank(message: 'Choisissez le destinataire de la production.')],
+            ])
             ->add('dataFormats', ChoiceType::class, [
                 'label' => 'Format souhaité pour les données',
                 'choices' => [

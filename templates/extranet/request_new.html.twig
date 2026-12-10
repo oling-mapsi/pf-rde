@@ -19,6 +19,9 @@
                 <p class="page-header__lead">Les informations de votre compte sont préremplies. Vous pouvez les ajuster pour cette demande si nécessaire.</p>
             </header>
 
+            {% if confirmation %}
+                {% include 'shared/_submission_confirmation.html.twig' with { confirmation: confirmation } only %}
+            {% else %}
             <section class="card form-panel request-form-shell" data-controller="request-submission">
                 <div class="request-form-shell__legal">
                     <p><strong>Traitement :</strong> votre demande sera instruite par l’équipe habilitée de la plateforme.</p>
@@ -69,6 +72,7 @@
                                 <h2 class="request-form-section__title">Livrable attendu</h2>
                             </div>
                             <div class="request-form-grid">
+                                <div class="request-form-grid__full">{{ form_row(form.deliveryDestination) }}</div>
                                 <div>{{ form_row(form.dataFormats) }}</div>
                                 <div>{{ form_row(form.projectionSystem) }}</div>
                                 <div>{{ form_row(form.mapFormats) }}</div>
@@ -87,6 +91,7 @@
                     </div>
                 {{ form_end(form) }}
             </section>
+            {% endif %}
         </div>
     </section>
 {% endblock %}

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\UI\Controller;
 
 use App\Application\Access\Service\SireneSiretVerifier;
+use App\Application\Common\Service\FormSubmissionGuardService;
+use App\Application\Common\Service\SubmissionConfirmationStore;
 use App\Domain\Access\Entity\Role;
 use App\Domain\Access\Entity\User;
 use App\Infrastructure\Repository\RoleRepository;
@@ -15,6 +17,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +28,6 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final class RegistrationController extends AbstractController
 {
@@ -45,46 +49,50 @@ final class RegistrationController extends AbstractController
         UserPasswordHasherInterface $passwordHasher,
         EntityManagerInterface $entityManager,
         SireneSiretVerifier $sireneSiretVerifier,
+        FormSubmissionGuardService $submissionGuard,
+        SubmissionConfirmationStore $confirmationStore,
     ): Response {
         if ($this->getUser() !== null) {
             return $this->redirectToRoute('app_private_home');
         }
 
+        $scope = 'external_registration';
         $data = new ExternalUserRegistrationData();
         $form = $this->createForm(ExternalUserRegistrationType::class, $data);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             if ($userRepository->findOneBy(['email' => strtolower(trim($data->email))]) instanceof User) {
-                $this->addFlash('error', 'Un compte existe déjà avec cet email.');
+                $existingClaim = $submissionGuard->find($scope, $submissionGuard->token($form));
+                if ($existingClaim?->completed) {
+                    $confirmationStore->put(
+                        $request,
+                        $scope,
+                        $this->registrationConfirmation($existingClaim->resultReference === 'email_sent')
+                    );
+
+                    return $this->redirectToRoute('app_register_external');
+                }
+                $form->get('email')->addError(new FormError('Un compte existe déjà avec cet email.'));
             } else {
                 $isProfessional = $data->accountType === ExternalUserRegistrationData::ACCOUNT_TYPE_PROFESSIONAL;
                 $normalizedSiret = null;
-
                 if ($isProfessional) {
                     $siretValidation = $sireneSiretVerifier->validate($data->companySiret);
                     if (!$siretValidation->valid) {
-                        $form->get('companySiret')->addError(new \Symfony\Component\Form\FormError(
-                            $siretValidation->errorMessage ?? 'SIRET invalide.'
-                        ));
+                        $form->get('companySiret')->addError(new FormError($siretValidation->errorMessage ?? 'SIRET invalide.'));
 
-                        return $this->render('security/register_external.html.twig', [
-                            'form' => $form,
-                        ]);
+                        return $this->renderRegistration($form->createView(), null);
                     }
-
                     $normalizedSiret = $siretValidation->normalizedSiret;
                     $data->organizationName = $siretValidation->companyName ?? trim($data->organizationName);
                     if ($data->organizationName === '') {
-                        $form->get('organizationName')->addError(new \Symfony\Component\Form\FormError(
+                        $form->get('organizationName')->addError(new FormError(
                             'Le nom de la société n’a pas pu être récupéré. Renseignez-le manuellement.'
                         ));
 
-                        return $this->render('security/register_external.html.twig', [
-                            'form' => $form,
-                        ]);
+                        return $this->renderRegistration($form->createView(), null);
                     }
-
                     if ($siretValidation->postalAddress !== null) {
                         $data->postalAddress = $siretValidation->postalAddress;
                     }
@@ -94,77 +102,88 @@ final class RegistrationController extends AbstractController
                     $data->websiteUrl = null;
                 }
 
-                $roleExternal = $roleRepository->findOneBy(['code' => 'ROLE_EXTERNAL']);
-                if (!$roleExternal instanceof Role) {
-                    $roleExternal = (new Role('Externe enregistré', 'ROLE_EXTERNAL'))
-                        ->setDescription('Accès à l’espace privé des comptes externes');
-                    $entityManager->persist($roleExternal);
+                $token = $submissionGuard->token($form);
+                $claim = $submissionGuard->claim($scope, $token);
+                if (!$claim->acquired && !$claim->completed) {
+                    $this->addFlash('info', 'Votre inscription est déjà en cours d’enregistrement.');
+
+                    return $this->redirectToRoute('app_register_external');
                 }
+                if (!$claim->acquired) {
+                    $confirmationStore->put(
+                        $request,
+                        $scope,
+                        $this->registrationConfirmation($claim->resultReference === 'email_sent')
+                    );
 
-                $displayName = trim(sprintf('%s %s', $data->firstName, $data->lastName));
-                if ($displayName === '') {
-                    $displayName = strtolower(trim($data->email));
+                    return $this->redirectToRoute('app_register_external');
                 }
-
-                $verificationToken = bin2hex(random_bytes(32));
-
-                $user = (new User())
-                    ->setEmail($data->email)
-                    ->setUserType($isProfessional ? User::TYPE_EXTERNAL : User::TYPE_EXTERNAL_USAGER)
-                    ->setFirstName($data->firstName)
-                    ->setLastName($data->lastName)
-                    ->setOrganizationName($isProfessional ? $data->organizationName : null)
-                    ->setCompanySiret($normalizedSiret)
-                    ->setWebsiteUrl($isProfessional ? $data->websiteUrl : null)
-                    ->setPostalAddress($data->postalAddress)
-                    ->setAccountRequestReason($data->accountRequestReason)
-                    ->setPrivacyNoticeAcceptedAt(new \DateTimeImmutable())
-                    ->setPrivacyNoticeVersion(self::PRIVACY_NOTICE_VERSION)
-                    ->setDisplayName($displayName)
-                    ->setAuthProvider(User::AUTH_PROVIDER_LOCAL)
-                    ->setIsActive(false)
-                    ->setEmailVerificationTokenHash(hash('sha256', $verificationToken))
-                    ->setEmailVerifiedAt(null)
-                    ->addRole($roleExternal);
-
-                $user->setPassword($passwordHasher->hashPassword($user, $data->password));
-
-                $entityManager->persist($user);
-                $entityManager->flush();
 
                 try {
-                    $this->sendConfirmationEmail($user, $verificationToken);
-                    $this->addFlash(
-                        'success',
-                        'Compte créé. Vérifiez votre email et cliquez sur le lien de confirmation pour activer votre accès.'
-                    );
-                } catch (\Throwable $exception) {
-                    $this->logger->error('External registration confirmation email failed', [
-                        'email' => $user->getEmail(),
-                        'message' => $exception->getMessage(),
-                    ]);
+                    $roleExternal = $roleRepository->findOneBy(['code' => 'ROLE_EXTERNAL']);
+                    if (!$roleExternal instanceof Role) {
+                        $roleExternal = (new Role('Externe enregistré', 'ROLE_EXTERNAL'))
+                            ->setDescription('Accès à l’espace privé des comptes externes');
+                        $entityManager->persist($roleExternal);
+                    }
 
-                    $this->addFlash(
-                        'error',
-                        'Compte créé mais email de confirmation non envoyé. Contactez le support pour activer votre compte.'
-                    );
+                    $displayName = trim(sprintf('%s %s', $data->firstName, $data->lastName));
+                    $verificationToken = bin2hex(random_bytes(32));
+                    $user = (new User())
+                        ->setEmail($data->email)
+                        ->setUserType($isProfessional ? User::TYPE_EXTERNAL : User::TYPE_EXTERNAL_USAGER)
+                        ->setFirstName($data->firstName)
+                        ->setLastName($data->lastName)
+                        ->setOrganizationName($isProfessional ? $data->organizationName : null)
+                        ->setCompanySiret($normalizedSiret)
+                        ->setWebsiteUrl($isProfessional ? $data->websiteUrl : null)
+                        ->setPostalAddress($data->postalAddress)
+                        ->setAccountRequestReason($data->accountRequestReason)
+                        ->setPrivacyNoticeAcceptedAt(new \DateTimeImmutable())
+                        ->setPrivacyNoticeVersion(self::PRIVACY_NOTICE_VERSION)
+                        ->setDisplayName($displayName !== '' ? $displayName : strtolower(trim($data->email)))
+                        ->setAuthProvider(User::AUTH_PROVIDER_LOCAL)
+                        ->setIsActive(false)
+                        ->setEmailVerificationTokenHash(hash('sha256', $verificationToken))
+                        ->setEmailVerifiedAt(null)
+                        ->addRole($roleExternal);
+                    $user->setPassword($passwordHasher->hashPassword($user, $data->password));
+                    $entityManager->persist($user);
+                    $entityManager->flush();
+
+                    $emailSent = true;
+                    try {
+                        $this->sendConfirmationEmail($user, $verificationToken);
+                    } catch (\Throwable $exception) {
+                        $emailSent = false;
+                        $this->logger->error('External registration confirmation email failed', [
+                            'email' => $user->getEmail(),
+                            'message' => $exception->getMessage(),
+                        ]);
+                    }
+
+                    $confirmation = $this->registrationConfirmation($emailSent);
+                    $confirmationStore->put($request, $scope, $confirmation);
+                    $submissionGuard->complete($scope, $token, $emailSent ? 'email_sent' : 'email_failed');
+                } catch (\Throwable $exception) {
+                    $submissionGuard->release($scope, $token);
+                    throw $exception;
                 }
 
-                return $this->redirectToRoute('app_login');
+                return $this->redirectToRoute('app_register_external');
             }
         }
 
-        return $this->render('security/register_external.html.twig', [
-            'form' => $form,
-        ]);
+        return $this->renderRegistration(
+            $form->createView(),
+            $confirmationStore->get($request, $scope)
+        );
     }
 
     #[Route('/inscription/siret', name: 'app_register_external_siret_lookup', methods: ['GET'])]
     public function lookupSiret(Request $request, SireneSiretVerifier $sireneSiretVerifier): JsonResponse
     {
-        $siret = (string) $request->query->get('siret', '');
-        $validation = $sireneSiretVerifier->validate($siret);
-
+        $validation = $sireneSiretVerifier->validate((string) $request->query->get('siret', ''));
         if (!$validation->valid) {
             return $this->json([
                 'ok' => false,
@@ -190,27 +209,20 @@ final class RegistrationController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        $tokenHash = hash('sha256', $token);
-        $user = $userRepository->findOneByEmailVerificationTokenHash($tokenHash);
+        $user = $userRepository->findOneByEmailVerificationTokenHash(hash('sha256', $token));
         if (!$user instanceof User) {
             $this->addFlash('error', 'Le lien de confirmation est invalide ou a expiré.');
 
             return $this->redirectToRoute('app_login');
         }
-
         if ($user->isEmailVerified()) {
             $this->addFlash('info', 'Votre email est déjà confirmé. Vous pouvez vous connecter.');
 
             return $this->redirectToRoute('app_login');
         }
 
-        $user
-            ->setEmailVerifiedAt(new \DateTimeImmutable())
-            ->setEmailVerificationTokenHash(null)
-            ->setIsActive(true);
-
+        $user->setEmailVerifiedAt(new \DateTimeImmutable())->setEmailVerificationTokenHash(null)->setIsActive(true);
         $entityManager->flush();
-
         $this->addFlash('success', 'Votre compte est maintenant activé. Vous pouvez vous connecter.');
 
         return $this->redirectToRoute('app_login');
@@ -221,18 +233,41 @@ final class RegistrationController extends AbstractController
         $confirmationUrl = $this->generateUrl('app_register_external_confirm', [
             'token' => $rawToken,
         ], UrlGeneratorInterface::ABSOLUTE_URL);
+        $this->mailer->send(
+            (new TemplatedEmail())
+                ->from(new Address($this->registrationFromEmail, 'Routes de Guadeloupe'))
+                ->to(new Address($user->getEmail(), $user->getDisplayName()))
+                ->subject('Confirmez votre compte externe')
+                ->htmlTemplate('emails/external_registration_confirmation.html.twig')
+                ->textTemplate('emails/external_registration_confirmation.txt.twig')
+                ->context(['user' => $user, 'confirmationUrl' => $confirmationUrl])
+        );
+    }
 
-        $email = (new TemplatedEmail())
-            ->from(new Address($this->registrationFromEmail, 'Routes de Guadeloupe'))
-            ->to(new Address($user->getEmail(), $user->getDisplayName()))
-            ->subject('Confirmez votre compte externe')
-            ->htmlTemplate('emails/external_registration_confirmation.html.twig')
-            ->textTemplate('emails/external_registration_confirmation.txt.twig')
-            ->context([
-                'user' => $user,
-                'confirmationUrl' => $confirmationUrl,
-            ]);
+    private function renderRegistration(FormView $form, ?array $confirmation): Response
+    {
+        return $this->render('security/register_external.html.twig', [
+            'form' => $form,
+            'confirmation' => $confirmation,
+        ]);
+    }
 
-        $this->mailer->send($email);
+    /** @return array<string, string|null> */
+    private function registrationConfirmation(bool $emailSent): array
+    {
+        return [
+            'title' => 'Votre compte a été créé',
+            'message' => $emailSent
+                ? 'Votre compte reste inactif tant que vous n’avez pas utilisé le lien d’activation envoyé par courriel.'
+                : 'Votre compte reste inactif et le courriel d’activation n’a pas pu être envoyé.',
+            'reference' => null,
+            'nextStep' => $emailSent
+                ? 'Consultez votre messagerie pour activer le compte avant de vous connecter.'
+                : 'Contactez le support afin de demander l’activation du compte.',
+            'returnUrl' => $emailSent ? $this->generateUrl('app_login') : $this->generateUrl('app_contact'),
+            'returnLabel' => $emailSent ? 'Aller à la connexion' : 'Contacter le support',
+            'newUrl' => null,
+            'newLabel' => null,
+        ];
     }
 }
