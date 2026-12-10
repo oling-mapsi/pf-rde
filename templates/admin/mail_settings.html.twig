@@ -4,49 +4,163 @@
 
 {% block main %}
 <style>
-.mail-admin{display:grid;gap:1.5rem}.mail-admin section{border-top:3px solid var(--color-primary);padding-top:1rem}.mail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.mail-kv{display:grid;grid-template-columns:minmax(180px,1fr) 2fr;gap:.45rem 1rem;margin:0}.mail-kv dt{font-weight:700}.mail-kv dd{margin:0}.mail-origin{color:var(--text-muted);font-size:.85rem}.mail-actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end}.mail-history{width:100%;font-size:.9rem}.mail-history th,.mail-history td{padding:.55rem;border-bottom:1px solid var(--border-color);vertical-align:top}.mail-error{max-width:28rem;word-break:break-word;color:var(--color-danger)}@media(max-width:760px){.mail-grid{grid-template-columns:1fr}.mail-kv{grid-template-columns:1fr}.mail-history{display:block;overflow-x:auto}}
+.mail-admin{--mail-border:var(--bs-border-color,#dce3ec);--mail-muted:var(--text-muted,#667085);--mail-surface:#fff;--mail-soft:#f7f9fc;--mail-primary:var(--color-primary,#5368e8);display:grid;gap:1.25rem;max-width:1180px;padding-bottom:2rem;color:var(--text-color,#24324a)}
+.mail-admin *{box-sizing:border-box}.mail-admin h2,.mail-admin h3,.mail-admin p{margin-top:0}.mail-admin__intro{display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem;padding:1.1rem 1.25rem;border:1px solid var(--mail-border);border-radius:.85rem;background:linear-gradient(135deg,#fff 0%,#f6f8ff 100%)}.mail-admin__intro p{max-width:48rem;margin-bottom:0;color:var(--mail-muted);line-height:1.55}.mail-admin__summary{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}.mail-pill{display:inline-flex;align-items:center;gap:.4rem;min-height:1.85rem;padding:.3rem .65rem;border:1px solid var(--mail-border);border-radius:999px;background:#fff;color:#344054;font-size:.78rem;font-weight:700;white-space:nowrap}.mail-pill::before{content:'';width:.48rem;height:.48rem;border-radius:50%;background:#98a2b3}.mail-pill--success::before{background:#17a673}.mail-pill--warning::before{background:#f59e0b}.mail-pill--danger::before{background:#dc3545}.mail-anchor-nav{display:flex;flex-wrap:wrap;gap:.5rem}.mail-anchor-nav a{padding:.45rem .7rem;border:1px solid var(--mail-border);border-radius:.55rem;background:#fff;color:#475467;font-size:.82rem;font-weight:650;text-decoration:none}.mail-anchor-nav a:hover,.mail-anchor-nav a:focus-visible{border-color:var(--mail-primary);color:var(--mail-primary)}
+.mail-card{overflow:hidden;border:1px solid var(--mail-border);border-radius:.9rem;background:var(--mail-surface);box-shadow:0 6px 20px rgba(31,42,68,.055)}.mail-card__header{display:flex;align-items:flex-start;gap:.85rem;padding:1rem 1.15rem;border-bottom:1px solid var(--mail-border);background:var(--mail-soft)}.mail-card__number{display:grid;place-items:center;flex:0 0 2rem;width:2rem;height:2rem;border-radius:.58rem;background:var(--mail-primary);color:#fff;font-size:.9rem;font-weight:800}.mail-card__header h2{margin:0;color:var(--text-color,#24324a);font-size:1.18rem;line-height:1.3}.mail-card__header p{margin:.25rem 0 0;color:var(--mail-muted);font-size:.87rem;line-height:1.45}.mail-card__body{padding:1.15rem}.mail-notice{display:flex;align-items:flex-start;gap:.65rem;margin-bottom:1rem;padding:.75rem .85rem;border:1px solid #f3d19e;border-radius:.65rem;background:#fff8e8;color:#7a4d00;font-size:.86rem}.mail-notice::before{content:'!';display:grid;place-items:center;flex:0 0 1.35rem;width:1.35rem;height:1.35rem;border-radius:50%;background:#f59e0b;color:#fff;font-weight:800}
+.mail-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:0}.mail-kv__item{min-width:0;padding:.75rem .8rem;border:1px solid var(--mail-border);border-radius:.65rem;background:#fff}.mail-kv dt{margin-bottom:.22rem;color:var(--mail-muted);font-size:.74rem;font-weight:750;letter-spacing:.035em;text-transform:uppercase}.mail-kv dd{margin:0;color:#1f2937;font-size:.9rem;font-weight:650;line-height:1.4;overflow-wrap:anywhere}.mail-origin{display:block;margin-top:.18rem;color:var(--mail-muted);font-size:.74rem;font-weight:500}.mail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin-top:1rem}.mail-actions form{margin:0}.mail-last-test{color:var(--mail-muted);font-size:.82rem}
+.mail-settings-form{display:grid;gap:1.25rem}.mail-subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.mail-subcard{min-width:0;padding:1rem;border:1px solid var(--mail-border);border-radius:.72rem;background:#fff}.mail-subcard h3{margin-bottom:.85rem;color:#344054;font-size:.95rem}.mail-field{margin-bottom:.85rem}.mail-field:last-child{margin-bottom:0}.mail-field>div{display:grid;gap:.32rem}.mail-field label{display:block;margin:0;color:#344054;font-size:.82rem;font-weight:700}.mail-field input:not([type=checkbox]),.mail-field textarea,.mail-tool input,.mail-tool select{display:block;width:100%;min-height:2.55rem;padding:.55rem .7rem;border:1px solid #cfd7e3;border-radius:.5rem;background:#fff;color:#1f2937;font:inherit;line-height:1.35;transition:border-color .15s,box-shadow .15s}.mail-field textarea{min-height:4.7rem;resize:vertical}.mail-field input:focus,.mail-field textarea:focus,.mail-tool input:focus,.mail-tool select:focus{border-color:var(--mail-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--mail-primary) 16%,transparent);outline:0}.mail-field .help-text,.mail-field .form-text{margin:0;color:var(--mail-muted);font-size:.75rem;line-height:1.35}.mail-field .invalid-feedback,.mail-field .form-error-message{color:#b42318;font-size:.76rem}.mail-toggle{padding:.72rem .8rem;border:1px solid var(--mail-border);border-radius:.6rem;background:var(--mail-soft)}.mail-toggle>div{display:flex;align-items:flex-start;gap:.65rem}.mail-toggle input[type=checkbox]{order:-1;flex:0 0 auto;width:1.05rem;height:1.05rem;margin:.13rem 0 0;accent-color:var(--mail-primary)}.mail-toggle label{margin:0;color:#344054;font-size:.83rem;font-weight:650;line-height:1.35}.mail-toggle--primary{margin-bottom:.9rem;border-color:color-mix(in srgb,var(--mail-primary) 30%,var(--mail-border));background:color-mix(in srgb,var(--mail-primary) 6%,#fff)}.mail-toggle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.mail-save-row{display:flex;justify-content:flex-end;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--mail-border)}
+.mail-tools{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1rem}.mail-tool{padding:1rem;border:1px solid var(--mail-border);border-radius:.72rem;background:var(--mail-soft)}.mail-tool h3{margin-bottom:.2rem;color:#344054;font-size:.94rem}.mail-tool>p{margin-bottom:.8rem;color:var(--mail-muted);font-size:.78rem;line-height:1.4}.mail-tool label{display:block;margin:0 0 .3rem;color:#344054;font-size:.78rem;font-weight:700}.mail-tool__filter-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(10rem,.65fr) auto;gap:.65rem;align-items:end}.mail-tool__actions{display:flex;align-items:end}.mail-history-head{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin:1.25rem 0 .65rem}.mail-history-head h3{margin:0;color:#344054;font-size:.98rem}.mail-history-head p{margin:0;color:var(--mail-muted);font-size:.78rem}.mail-table-wrap{overflow:auto;border:1px solid var(--mail-border);border-radius:.65rem}.mail-history{width:100%;min-width:850px;margin:0;border-collapse:collapse;font-size:.8rem}.mail-history th{padding:.68rem .72rem;background:var(--mail-soft);color:#475467;font-size:.7rem;font-weight:750;letter-spacing:.025em;text-align:left;text-transform:uppercase;white-space:nowrap}.mail-history td{padding:.72rem;border-top:1px solid var(--mail-border);vertical-align:top;color:#344054;line-height:1.4}.mail-history tbody tr:hover{background:#fafbff}.mail-history__reference{display:block;margin-top:.15rem;color:#1f2937;font-weight:700}.mail-history__recipient{overflow-wrap:anywhere}.mail-status{display:inline-flex;padding:.22rem .5rem;border-radius:999px;background:#eef2f6;color:#475467;font-size:.7rem;font-weight:750;white-space:nowrap}.mail-status--accepted{background:#e8f7ef;color:#067647}.mail-status--pending,.mail-status--processing{background:#fff4df;color:#8a4b08}.mail-status--failed,.mail-status--uncertain{background:#feeceb;color:#b42318}.mail-error{max-width:20rem;color:#b42318;overflow-wrap:anywhere}.mail-empty{padding:1.4rem!important;color:var(--mail-muted)!important;text-align:center}.mail-clear-filter{font-size:.76rem;font-weight:650}
+@media(max-width:1100px){.mail-admin__intro{display:grid}.mail-admin__summary{justify-content:flex-start}.mail-kv{grid-template-columns:repeat(2,minmax(0,1fr))}.mail-tools{grid-template-columns:1fr}.mail-tool__filter-grid{grid-template-columns:1fr 1fr auto}}
+@media(max-width:760px){.mail-admin{gap:1rem}.mail-admin__intro,.mail-card__body{padding:.9rem}.mail-card__header{padding:.9rem}.mail-subgrid,.mail-toggle-grid,.mail-kv{grid-template-columns:1fr}.mail-tool__filter-grid{grid-template-columns:1fr}.mail-tool__actions{align-items:stretch}.mail-tool__actions .btn{width:100%}.mail-save-row{justify-content:stretch}.mail-save-row .btn{width:100%}.mail-history-head{display:block}.mail-history-head p{margin-top:.25rem}}
 </style>
+
 <div class="mail-admin">
-    <section id="transport">
-        <h2>1. Configuration du transport</h2>
-        <p>Le transport et ses secrets sont imposés par l’environnement. Ils ne sont jamais enregistrés ni affichés par le portail.</p>
-        <dl class="mail-kv">
-            <dt>État effectif</dt><dd>{{ effective.enabled ? 'Activée' : 'Désactivée' }} <span class="mail-origin">{{ effective.enabledOrigin }}</span></dd>
-            <dt>Transport</dt><dd>{{ effective.transportType|upper }} <span class="mail-origin">{{ effective.transportOrigin }}</span></dd>
-            <dt>Serveur / port</dt><dd>{{ effective.host|default('Non applicable') }}{% if effective.port %}:{{ effective.port }}{% endif %} — {{ effective.hostAllowed ? 'destination autorisée' : 'destination refusée' }}</dd>
-            <dt>Chiffrement</dt><dd>{{ effective.encryption }}</dd>
-            <dt>Authentification</dt><dd>{{ effective.authentication ? 'Oui' : 'Non' }}{% if effective.username %} — {{ effective.username }}{% endif %}; secret {{ effective.secretConfigured ? 'configuré' : 'absent' }}</dd>
-            <dt>Timeout</dt><dd>{{ effective.timeout }} s</dd>
-            <dt>Domaine des liens</dt><dd>{{ effective.defaultUri }} <span class="mail-origin">DEFAULT_URI</span></dd>
-        </dl>
-        <div class="mail-actions mt-3">
-            <form method="post" action="{{ path('admin_mail_test_connection') }}"><input type="hidden" name="_token" value="{{ csrf_token('mail_test_connection') }}"><button class="btn btn-secondary" type="submit">Tester la connexion SMTP</button></form>
-            {% if settingsForm.vars.data.lastConnectionTestAt %}<span>Dernier test : {{ settingsForm.vars.data.lastConnectionTestAt|date('d/m/Y H:i:s') }} — {{ settingsForm.vars.data.lastConnectionTestStatus }}{% if settingsForm.vars.data.lastConnectionTestError %} · {{ settingsForm.vars.data.lastConnectionTestError }}{% endif %}</span>{% endif %}
+    <div class="mail-admin__intro">
+        <div>
+            <p>Configurez les adresses et les notifications du portail. Le transport SMTP et ses secrets restent exclusivement gérés par l’environnement serveur.</p>
+        </div>
+        <div class="mail-admin__summary" aria-label="État de la messagerie">
+            <span class="mail-pill {{ effective.enabled ? 'mail-pill--success' : 'mail-pill--warning' }}">{{ effective.enabled ? 'Messagerie activée' : 'Messagerie désactivée' }}</span>
+            <span class="mail-pill {{ effective.transportType == 'null' ? 'mail-pill--warning' : 'mail-pill--success' }}">Transport {{ effective.transportType|upper }}</span>
+            <span class="mail-pill {{ effective.hostAllowed ? 'mail-pill--success' : 'mail-pill--danger' }}">{{ effective.hostAllowed ? 'Destination autorisée' : 'Destination refusée' }}</span>
+        </div>
+    </div>
+
+    <nav class="mail-anchor-nav" aria-label="Sections de la page">
+        <a href="#transport">Transport</a>
+        <a href="#addresses">Adresses</a>
+        <a href="#events">Notifications</a>
+        <a href="#diagnostic">Diagnostic et historique</a>
+    </nav>
+
+    <section id="transport" class="mail-card">
+        <header class="mail-card__header">
+            <span class="mail-card__number">1</span>
+            <div><h2>Configuration du transport</h2><p>Lecture seule : ces valeurs proviennent de l’environnement de production.</p></div>
+        </header>
+        <div class="mail-card__body">
+            {% if effective.transportType == 'null' %}
+                <div class="mail-notice">Le transport NULL est actif : les messages sont générés mais ne sont pas remis à un serveur de messagerie.</div>
+            {% endif %}
+            <dl class="mail-kv">
+                <div class="mail-kv__item"><dt>État effectif</dt><dd>{{ effective.enabled ? 'Activée' : 'Désactivée' }}<span class="mail-origin">{{ effective.enabledOrigin }}</span></dd></div>
+                <div class="mail-kv__item"><dt>Transport</dt><dd>{{ effective.transportType|upper }}<span class="mail-origin">{{ effective.transportOrigin }}</span></dd></div>
+                <div class="mail-kv__item"><dt>Serveur / port</dt><dd>{{ effective.host|default('Non applicable') }}{% if effective.port %}:{{ effective.port }}{% endif %}<span class="mail-origin">{{ effective.hostAllowed ? 'Destination autorisée' : 'Destination refusée' }}</span></dd></div>
+                <div class="mail-kv__item"><dt>Chiffrement</dt><dd>{{ effective.encryption }}</dd></div>
+                <div class="mail-kv__item"><dt>Authentification</dt><dd>{{ effective.authentication ? 'Oui' : 'Non' }}{% if effective.username %} — {{ effective.username }}{% endif %}<span class="mail-origin">Secret {{ effective.secretConfigured ? 'configuré' : 'absent' }}</span></dd></div>
+                <div class="mail-kv__item"><dt>Timeout</dt><dd>{{ effective.timeout }} s</dd></div>
+                <div class="mail-kv__item"><dt>Domaine des liens</dt><dd>{{ effective.defaultUri }}<span class="mail-origin">DEFAULT_URI</span></dd></div>
+            </dl>
+            <div class="mail-actions">
+                <form method="post" action="{{ path('admin_mail_test_connection') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('mail_test_connection') }}">
+                    <button class="btn btn-secondary" type="submit">Tester la connexion SMTP</button>
+                </form>
+                {% if settingsForm.vars.data.lastConnectionTestAt %}
+                    <span class="mail-last-test">Dernier test : {{ settingsForm.vars.data.lastConnectionTestAt|date('d/m/Y H:i:s') }} — {{ settingsForm.vars.data.lastConnectionTestStatus }}{% if settingsForm.vars.data.lastConnectionTestError %} · {{ settingsForm.vars.data.lastConnectionTestError }}{% endif %}</span>
+                {% endif %}
+            </div>
         </div>
     </section>
 
-    {{ form_start(settingsForm) }}
-    <section id="addresses">
-        <h2>2. Expéditeur et destinataires</h2>
-        <div class="mail-grid"><div>{{ form_row(settingsForm.enabled) }}{{ form_row(settingsForm.fromEmail, {help: 'Vide : valeur APP_REGISTRATION_FROM_EMAIL.'}) }}{{ form_row(settingsForm.fromName) }}{{ form_row(settingsForm.replyToEmail) }}</div><div>{{ form_row(settingsForm.sigRecipients, {help: 'Adresse commune utilisée par défaut. Plusieurs adresses : virgule ou retour à la ligne.'}) }}{{ form_row(settingsForm.publicRequestRecipients) }}{{ form_row(settingsForm.agentRequestRecipients) }}{{ form_row(settingsForm.partnerRequestRecipients) }}{{ form_row(settingsForm.contactRecipients) }}{{ form_row(settingsForm.adminRecipients) }}</div></div>
+    {{ form_start(settingsForm, {attr: {class: 'mail-settings-form'}}) }}
+    <section id="addresses" class="mail-card">
+        <header class="mail-card__header">
+            <span class="mail-card__number">2</span>
+            <div><h2>Expéditeur et destinataires</h2><p>Définissez l’identité d’envoi et les boîtes destinataires par type de message.</p></div>
+        </header>
+        <div class="mail-card__body">
+            <div class="mail-toggle mail-toggle--primary">{{ form_row(settingsForm.enabled) }}</div>
+            <div class="mail-subgrid">
+                <div class="mail-subcard">
+                    <h3>Identité d’expédition</h3>
+                    <div class="mail-field">{{ form_row(settingsForm.fromEmail, {help: 'Vide : valeur APP_REGISTRATION_FROM_EMAIL.'}) }}</div>
+                    <div class="mail-field">{{ form_row(settingsForm.fromName) }}</div>
+                    <div class="mail-field">{{ form_row(settingsForm.replyToEmail) }}</div>
+                </div>
+                <div class="mail-subcard">
+                    <h3>Boîtes destinataires</h3>
+                    <div class="mail-field">{{ form_row(settingsForm.sigRecipients, {help: 'Adresse commune utilisée par défaut. Plusieurs adresses : virgule ou retour à la ligne.'}) }}</div>
+                    <div class="mail-field">{{ form_row(settingsForm.publicRequestRecipients) }}</div>
+                    <div class="mail-field">{{ form_row(settingsForm.agentRequestRecipients) }}</div>
+                    <div class="mail-field">{{ form_row(settingsForm.partnerRequestRecipients) }}</div>
+                    <div class="mail-field">{{ form_row(settingsForm.contactRecipients) }}</div>
+                    <div class="mail-field">{{ form_row(settingsForm.adminRecipients) }}</div>
+                </div>
+            </div>
+        </div>
     </section>
-    <section id="events">
-        <h2>3. Notifications métier</h2>
-        <p>L’activation de compte reste toujours générée car le parcours en dépend.</p>
-        <div class="mail-grid"><div>{{ form_row(settingsForm.contactAcknowledgementEnabled) }}{{ form_row(settingsForm.requestAcknowledgementsEnabled) }}{{ form_row(settingsForm.serviceNotificationsEnabled) }}</div><div>{{ form_row(settingsForm.statusNotificationsEnabled) }}{{ form_row(settingsForm.registrationAdminNotificationEnabled) }}</div></div>
-        <button class="btn btn-primary" type="submit">Enregistrer la configuration</button>
+
+    <section id="events" class="mail-card">
+        <header class="mail-card__header">
+            <span class="mail-card__number">3</span>
+            <div><h2>Notifications métier</h2><p>L’activation de compte reste toujours générée car le parcours en dépend.</p></div>
+        </header>
+        <div class="mail-card__body">
+            <div class="mail-toggle-grid">
+                <div class="mail-toggle">{{ form_row(settingsForm.contactAcknowledgementEnabled) }}</div>
+                <div class="mail-toggle">{{ form_row(settingsForm.requestAcknowledgementsEnabled) }}</div>
+                <div class="mail-toggle">{{ form_row(settingsForm.serviceNotificationsEnabled) }}</div>
+                <div class="mail-toggle">{{ form_row(settingsForm.statusNotificationsEnabled) }}</div>
+                <div class="mail-toggle">{{ form_row(settingsForm.registrationAdminNotificationEnabled) }}</div>
+            </div>
+            <div class="mail-save-row"><button class="btn btn-primary" type="submit">Enregistrer la configuration</button></div>
+        </div>
     </section>
     {{ form_end(settingsForm) }}
 
-    <section id="diagnostic">
-        <h2>4. Diagnostic et historique des envois</h2>
-        <div class="mail-actions">
-            <form method="post" action="{{ path('admin_mail_test_email') }}"><input type="hidden" name="_token" value="{{ csrf_token('mail_test_email') }}"><label for="test-recipient">Destinataire du test</label><input id="test-recipient" class="form-control" type="email" name="recipient" required><button class="btn btn-secondary mt-2" type="submit">Envoyer un email de test</button></form>
-            <form method="get" action="{{ path('admin_dashboard') }}"><input type="hidden" name="routeName" value="admin_mail_settings"><label for="event-filter">Événement</label><input id="event-filter" class="form-control" name="event" value="{{ eventFilter }}"><label for="status-filter">Statut</label><select id="status-filter" class="form-select" name="status"><option value="">Tous</option>{% for status in statusChoices %}<option value="{{ status }}" {{ statusFilter == status ? 'selected' : '' }}>{{ statusLabels[status] }}</option>{% endfor %}</select><button class="btn btn-outline-secondary mt-2" type="submit">Filtrer</button></form>
+    <section id="diagnostic" class="mail-card">
+        <header class="mail-card__header">
+            <span class="mail-card__number">4</span>
+            <div><h2>Diagnostic et historique</h2><p>Testez la chaîne technique et consultez les dernières notifications sans exposer les secrets.</p></div>
+        </header>
+        <div class="mail-card__body">
+            <div class="mail-tools">
+                <form class="mail-tool" method="post" action="{{ path('admin_mail_test_email') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('mail_test_email') }}">
+                    <h3>Email de test</h3>
+                    <p>Génère une notification réelle vers l’adresse indiquée.</p>
+                    <label for="test-recipient">Destinataire du test</label>
+                    <input id="test-recipient" type="email" name="recipient" required>
+                    <button class="btn btn-secondary mt-2" type="submit">Envoyer un email de test</button>
+                </form>
+                <form class="mail-tool" method="get" action="{{ path('admin_dashboard') }}">
+                    <input type="hidden" name="routeName" value="admin_mail_settings">
+                    <h3>Filtrer l’historique</h3>
+                    <p>Recherchez par événement ou par état de traitement.</p>
+                    <div class="mail-tool__filter-grid">
+                        <div><label for="event-filter">Événement</label><input id="event-filter" name="event" value="{{ eventFilter }}"></div>
+                        <div><label for="status-filter">Statut</label><select id="status-filter" name="status"><option value="">Tous</option>{% for status in statusChoices %}<option value="{{ status }}" {{ statusFilter == status ? 'selected' : '' }}>{{ statusLabels[status] }}</option>{% endfor %}</select></div>
+                        <div class="mail-tool__actions"><button class="btn btn-outline-secondary" type="submit">Filtrer</button></div>
+                    </div>
+                    {% if eventFilter or statusFilter %}<a class="mail-clear-filter" href="{{ path('admin_dashboard', {routeName: 'admin_mail_settings'}) }}">Effacer les filtres</a>{% endif %}
+                </form>
+            </div>
+
+            <div class="mail-history-head">
+                <div><h3>Dernières notifications</h3><p>{{ notifications|length }} résultat{{ notifications|length > 1 ? 's' : '' }} affiché{{ notifications|length > 1 ? 's' : '' }}</p></div>
+            </div>
+            <div class="mail-table-wrap">
+                <table class="mail-history">
+                    <thead><tr><th>Date</th><th>Événement / référence</th><th>Destinataire</th><th>Statut</th><th>Tentatives</th><th>Erreur expurgée</th><th>Action</th></tr></thead>
+                    <tbody>
+                    {% for notification in notifications %}
+                        <tr>
+                            <td><time datetime="{{ notification.createdAt|date('c') }}">{{ notification.createdAt|date('d/m/Y H:i:s') }}</time></td>
+                            <td>{{ notification.eventType }}<span class="mail-history__reference">{{ notification.businessReference|default('—') }}</span></td>
+                            <td class="mail-history__recipient">{{ notification.recipientEmail }}</td>
+                            <td><span class="mail-status mail-status--{{ notification.status }}">{{ statusLabels[notification.status]|default(notification.status) }}</span></td>
+                            <td>{{ notification.attempts }}</td>
+                            <td class="mail-error">{{ notification.lastError|default('—') }}</td>
+                            <td>{% if notification.status in ['failed','uncertain'] %}<form method="post" action="{{ path('admin_mail_notification_retry', {id: notification.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('mail_notification_retry_' ~ notification.id) }}"><button class="btn btn-sm btn-warning" type="submit">Relancer</button></form>{% else %}—{% endif %}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td class="mail-empty" colspan="7">Aucune notification ne correspond aux filtres.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
-        <table class="mail-history mt-3"><thead><tr><th>Date</th><th>Événement / référence</th><th>Destinataire</th><th>Statut</th><th>Tentatives</th><th>Erreur expurgée</th><th></th></tr></thead><tbody>
-        {% for notification in notifications %}<tr><td>{{ notification.createdAt|date('d/m/Y H:i:s') }}</td><td>{{ notification.eventType }}<br><strong>{{ notification.businessReference|default('—') }}</strong></td><td>{{ notification.recipientEmail }}</td><td>{{ statusLabels[notification.status]|default(notification.status) }}</td><td>{{ notification.attempts }}</td><td class="mail-error">{{ notification.lastError|default('—') }}</td><td>{% if notification.status in ['failed','uncertain'] %}<form method="post" action="{{ path('admin_mail_notification_retry', {id: notification.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('mail_notification_retry_' ~ notification.id) }}"><button class="btn btn-sm btn-warning" type="submit">Relancer</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="7">Aucune notification.</td></tr>{% endfor %}
-        </tbody></table>
     </section>
 </div>
 {% endblock %}
