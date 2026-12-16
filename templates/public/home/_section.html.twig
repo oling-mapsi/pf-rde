@@ -24,10 +24,16 @@
     {% if isVisualHighlightSection %}style="background:var(--component-visual-highlight-shell-bg) !important;"{% endif %}
 >
     <div class="container home-section-container" {% if isVisualHighlightSection %}style="background:var(--component-visual-highlight-container-bg) !important;"{% endif %}>
+        {% set newsArchiveInHeading = section.type == 'latest_news' and section.backgroundStyle != 'kpi' and not (section.layout in ['feature', 'banner'] and (section.body or section.imagePath)) %}
         {% if section.type == 'latest_news' and section.backgroundStyle != 'kpi' %}
             <header class="home-news-heading">
-                <h2 class="h2" id="{{ sectionId }}-title">{{ section.title }}</h2>
-                {% if section.intro %}<p>{{ section.intro }}</p>{% endif %}
+                <div>
+                    <h2 class="h2" id="{{ sectionId }}-title">{{ section.title }}</h2>
+                    {% if section.intro %}<p>{{ section.intro }}</p>{% endif %}
+                </div>
+                {% if newsArchiveInHeading and section.ctaLabel and section.ctaUrl %}
+                    <a class="home-news-archive" href="{{ section.ctaUrl }}">{{ section.ctaLabel }} <span aria-hidden="true">→</span></a>
+                {% endif %}
             </header>
         {% elseif section.backgroundStyle != 'kpi' %}
             <div
@@ -132,9 +138,7 @@
                     <div class="home-news-shelf">
                         {% if featuredItem %}
                             <article class="home-news-lead">
-                                <a class="home-news-lead__media" href="{{ path('app_content_news_show', { slug: featuredItem.slug }) }}" aria-label="Lire l'actualité {{ featuredItem.title }}">
-                                    <img class="home-news-lead__image" src="{{ featuredImage }}" alt="">
-                                </a>
+                                <img class="home-news-lead__image" src="{{ featuredImage }}" alt="">
                                 <div class="home-news-lead__body">
                                     <p class="home-news-lead__meta">
                                         <strong class="home-news-lead__tag">À la une</strong>
@@ -145,7 +149,6 @@
                                         <a href="{{ path('app_content_news_show', { slug: featuredItem.slug }) }}">{{ featuredItem.title }}</a>
                                     </h3>
                                     <p class="home-news-lead__excerpt">{{ featuredItem.summary ?: (featuredItem.body|length > 260 ? featuredItem.body|slice(0, 260) ~ '...' : featuredItem.body) }}</p>
-                                    <p class="home-news-lead__link"><a href="{{ path('app_content_news_show', { slug: featuredItem.slug }) }}"><span>Lire l'actualité</span></a></p>
                                 </div>
                             </article>
                         {% endif %}
@@ -211,7 +214,7 @@
                         {% endfor %}
                     </div>
                 {% endif %}
-                {% if section.ctaLabel and section.ctaUrl %}
+                {% if not newsArchiveInHeading and section.ctaLabel and section.ctaUrl %}
                     <p class="home-section-cta home-section-cta--center">
                         <a class="btn btn-secondary" href="{{ section.ctaUrl }}">{{ section.ctaLabel }}</a>
                     </p>
