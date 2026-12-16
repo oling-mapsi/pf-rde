@@ -12,21 +12,24 @@
     or ('solliciter' in normalizedSectionTitle and 'routes de guadeloupe' in normalizedSectionTitle)
     or ('demande de cartes et de données' in normalizedSectionName) %}
 {% set isAboutSection = 'qui sommes-nous' in normalizedSectionTitle or 'qui sommes nous' in normalizedSectionTitle %}
+{% set hasFeature = section.layout in ['feature', 'banner'] and (section.body or section.imagePath) %}
+{% set isInstitutionalFeature = hasFeature and (isAboutSection or section.type == 'sponsor') %}
+{% set isServiceDirectory = section.type == 'request_gateway' and not hasFeature %}
 {% set sectionClass = section.backgroundStyle == 'kpi'
     ? 'home-kpis'
     : 'home-dynamic-section home-dynamic-section--' ~ section.backgroundStyle ~ ' home-dynamic-section--' ~ section.type ~ ' home-dynamic-section--layout-' ~ section.layout ~ (isVisualHighlightSection ? ' home-dynamic-section--visual-highlights' : '') ~ (isSigSection ? ' home-dynamic-section--sig' : '') ~ (isAboutSection ? ' home-dynamic-section--about' : '') %}
 
 <section
-    class="{{ sectionClass }}"
+    class="{{ sectionClass }}{{ isServiceDirectory or isInstitutionalFeature ? ' home-editorial-section' : '' }}"
     aria-labelledby="{{ sectionId }}-title"
     data-home-section-type="{{ section.type }}"
     data-home-section-layout="{{ section.layout }}"
     {% if isVisualHighlightSection %}style="background:var(--component-visual-highlight-shell-bg) !important;"{% endif %}
 >
     <div class="container home-section-container" {% if isVisualHighlightSection %}style="background:var(--component-visual-highlight-container-bg) !important;"{% endif %}>
-        {% set newsArchiveInHeading = section.type == 'latest_news' and section.backgroundStyle != 'kpi' and not (section.layout in ['feature', 'banner'] and (section.body or section.imagePath)) %}
-        {% if section.type == 'latest_news' and section.backgroundStyle != 'kpi' %}
-            <header class="home-news-heading">
+        {% set newsArchiveInHeading = section.type == 'latest_news' and section.backgroundStyle != 'kpi' and not hasFeature %}
+        {% if (section.type == 'latest_news' or isServiceDirectory or isInstitutionalFeature) and section.backgroundStyle != 'kpi' %}
+            <header class="home-editorial-heading">
                 <div>
                     <h2 class="h2" id="{{ sectionId }}-title">{{ section.title }}</h2>
                     {% if section.intro %}<p>{{ section.intro }}</p>{% endif %}
@@ -55,33 +58,33 @@
             <h2 id="{{ sectionId }}-title" class="visually-hidden">{{ section.title }}</h2>
         {% endif %}
 
-        {% if section.layout in ['feature', 'banner'] and (section.body or section.imagePath) %}
-            <div class="home-feature home-feature--{{ section.layout }}">
+        {% if hasFeature %}
+            <div class="{{ isInstitutionalFeature ? 'home-institution' : 'home-feature home-feature--' ~ section.layout }}">
                 {% if section.imagePath %}
                     {% set featureImage = section.imagePath starts with 'http' or section.imagePath starts with '/' ? section.imagePath : asset(section.imagePath) %}
-                    <img class="home-feature__image" src="{{ featureImage }}" alt="">
+                    <img class="{{ isInstitutionalFeature ? 'home-institution__logo' : 'home-feature__image' }}" src="{{ featureImage }}" alt="">
                 {% endif %}
-                <div class="home-feature__content rich-content">
+                <div class="{{ isInstitutionalFeature ? 'home-institution__copy' : 'home-feature__content' }} rich-content">
                     {% if section.body %}
                         {{ section.body|raw }}
                     {% endif %}
                     {% if section.ctaLabel and section.ctaUrl %}
-                        <p class="home-section-cta"><a class="btn btn-primary" href="{{ section.ctaUrl }}">{{ section.ctaLabel }}</a></p>
+                        <p class="{{ isInstitutionalFeature ? 'home-institution__action' : 'home-section-cta' }}"><a class="{{ isInstitutionalFeature ? 'home-editorial-link' : 'btn btn-primary' }}" href="{{ section.ctaUrl }}">{{ section.ctaLabel }}</a></p>
                     {% endif %}
                 </div>
             </div>
         {% elseif section.type == 'request_gateway' %}
-            <div class="home-request-grid">
+            <div class="home-service-list">
                 {% for item in section.items %}
                     {% set accent = item.accent|default(cycle(['orange', 'blue', 'green'], loop.index0)) %}
-                    <article class="home-request-card home-request-card--{{ accent }}">
-                        <span class="home-request-card__icon" aria-hidden="true">
+                    <article class="home-service home-service--{{ accent }}">
+                        <span class="home-service__symbol" aria-hidden="true">
                             {% include 'public/home/_quick_icon.html.twig' with { icon: item.icon|default('map') } only %}
                         </span>
-                        <div class="home-request-card__content">
+                        <div class="home-service__content">
                             <h3>{{ item.title }}</h3>
                             <p>{{ item.text }}</p>
-                            <a class="home-request-card__link" href="{{ item.url }}"><span>{{ item.label }}</span></a>
+                            <a class="home-editorial-link" href="{{ item.url }}"><span>{{ item.label }}</span></a>
                         </div>
                     </article>
                 {% endfor %}
