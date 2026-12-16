@@ -34,6 +34,9 @@
                     <h2 class="h2" id="{{ sectionId }}-title">{{ section.title }}</h2>
                     {% if section.intro %}<p>{{ section.intro }}</p>{% endif %}
                 </div>
+                {% if isServiceDirectory %}
+                    <img class="home-service-map" src="{{ asset('images/hero-guadeloupe-map-v6.png') }}" alt="" loading="lazy" decoding="async">
+                {% endif %}
                 {% if newsArchiveInHeading and section.ctaLabel and section.ctaUrl %}
                     <a class="home-news-archive" href="{{ section.ctaUrl }}">{{ section.ctaLabel }} <span aria-hidden="true">→</span></a>
                 {% endif %}

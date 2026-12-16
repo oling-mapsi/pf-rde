@@ -10513,24 +10513,77 @@ tbody tr:hover {
     gap: clamp(1.25rem, 3vw, 3rem);
 }
 
+.rdg-home section.home-editorial-section.home-dynamic-section--request_gateway {
+    border: 0;
+    background: #f2f7fa !important;
+}
+
+.rdg-home .home-dynamic-section--request_gateway.home-editorial-section > .home-section-container {
+    border: 0;
+    padding-block: 0;
+}
+
+.rdg-home .home-dynamic-section--request_gateway .home-editorial-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
+    align-items: center;
+    margin-bottom: clamp(2rem, 4vw, 3.75rem);
+}
+
+.rdg-home .home-service-map {
+    display: block;
+    width: 100%;
+    height: clamp(10rem, 16vw, 15rem);
+    object-fit: cover;
+    object-position: right 65%;
+    clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+}
+
 .rdg-home .home-service {
     --service-accent: var(--rdg-blue);
+    position: relative;
     display: grid;
-    grid-template-rows: auto 1fr;
-    align-content: start;
-    gap: 1rem;
-    border-top: 3px solid var(--service-accent);
-    padding-block: 1.15rem .25rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(.85rem, 1.6vw, 1.5rem);
 }
 
 .rdg-home .home-service--orange { --service-accent: var(--rdg-orange-road); }
 .rdg-home .home-service--green { --service-accent: var(--rdg-green); }
+
+.rdg-home .home-service__symbol {
+    display: grid;
+    place-items: center;
+    width: clamp(2.75rem, 4vw, 3.75rem);
+    aspect-ratio: 1;
+    align-self: start;
+    background: color-mix(in srgb, var(--service-accent) 13%, white);
+    clip-path: polygon(0 0, 100% 0, 100% 76%, 76% 100%, 0 100%);
+}
 
 .rdg-home .home-service__symbol svg {
     display: block;
     width: 2rem;
     height: 2rem;
     color: var(--service-accent);
+}
+
+.rdg-home .home-service .home-editorial-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .55rem;
+    text-decoration: none;
+}
+
+.rdg-home .home-service .home-editorial-link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.rdg-home .home-service:hover .home-editorial-link,
+.rdg-home .home-service:focus-within .home-editorial-link {
+    color: var(--color-link-hover);
 }
 
 .rdg-home .home-service__content {
@@ -10647,7 +10700,14 @@ tbody tr:hover {
 
 @media (max-width: 47.99em) {
     .rdg-home .home-service-list { grid-template-columns: minmax(0, 1fr); }
-    .rdg-home .home-service { grid-template: auto / 2rem minmax(0, 1fr); }
+    .rdg-home .home-dynamic-section--request_gateway .home-editorial-heading {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .rdg-home .home-service-map {
+        height: 7rem;
+        object-position: right 71%;
+        clip-path: polygon(5% 0, 100% 0, 100% 100%, 0 100%);
+    }
     .rdg-home .home-dynamic-section--about.home-editorial-section > .home-section-container {
         grid-template-columns: minmax(0, 1fr);
     }
