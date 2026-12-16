@@ -4,7 +4,7 @@
 {% block title %}Inscription espace privé{% endblock %}
 
 {% block body %}
-    <section class="page-shell">
+    <section class="page-shell service-form-page">
         <div class="container container--content">
             <nav class="breadcrumb" aria-label="Fil d'Ariane">
                 <ol>
@@ -16,10 +16,11 @@
             {% if confirmation %}
                 {% include 'shared/_submission_confirmation.html.twig' with { confirmation: confirmation } only %}
             {% else %}
-            <section class="card form-panel auth-panel">
-                <h1>Créer un compte externe</h1>
-                <p class="text-muted">Choisissez d’abord votre profil. Les informations de société ne sont demandées qu’aux professionnels.</p>
-
+            <header class="page-header">
+                <h1 class="page-header__title">Créer un compte externe</h1>
+                <p class="page-header__lead">Choisissez d’abord votre profil. Les informations de société ne sont demandées qu’aux professionnels.</p>
+            </header>
+            <section class="card form-panel">
                 {{ form_start(form, {
                     attr: {
                         'class': 'public-form',
@@ -30,20 +31,34 @@
                 }) }}
                     {% include 'public/_form_feedback.html.twig' with { form: form } only %}
                     {{ form_row(form.accountType) }}
-                    <section class="registration-professional-fields" data-external-registration-target="professionalField" hidden>
-                        <h2>Informations de la structure</h2>
-                        {{ form_row(form.companySiret) }}
-                        <p class="registration-siret-status" data-external-registration-target="siretStatus" aria-live="polite"></p>
-                        {{ form_row(form.organizationName) }}
-                        {{ form_row(form.websiteUrl) }}
+                    <section class="request-form-section registration-professional-fields" data-external-registration-target="professionalField" hidden>
+                        <h2 class="request-form-section__title">Informations de la structure</h2>
+                        <div class="request-form-grid">
+                            <div>
+                                {{ form_row(form.companySiret) }}
+                                <p class="registration-siret-status" data-external-registration-target="siretStatus" aria-live="polite"></p>
+                            </div>
+                            {{ form_row(form.organizationName) }}
+                            {{ form_row(form.websiteUrl) }}
+                        </div>
                     </section>
-                    {{ form_row(form.firstName) }}
-                    {{ form_row(form.lastName) }}
-                    {{ form_row(form.email) }}
-                    {{ form_row(form.postalAddress) }}
-                    {{ form_row(form.accountRequestReason) }}
-                    {{ form_row(form.password.first) }}
-                    {{ form_row(form.password.second) }}
+                    <section class="request-form-section">
+                        <h2 class="request-form-section__title">Vos coordonnées</h2>
+                        <div class="request-form-grid">
+                            {{ form_row(form.firstName, {attr: {autocomplete: 'given-name'}}) }}
+                            {{ form_row(form.lastName, {attr: {autocomplete: 'family-name'}}) }}
+                            {{ form_row(form.email, {row_attr: {class: 'request-form-grid__full'}, attr: {autocomplete: 'email'}}) }}
+                            {{ form_row(form.postalAddress, {row_attr: {class: 'request-form-grid__full'}, attr: {autocomplete: 'street-address', rows: 3}}) }}
+                            {{ form_row(form.accountRequestReason, {row_attr: {class: 'request-form-grid__full'}}) }}
+                        </div>
+                    </section>
+                    <section class="request-form-section">
+                        <h2 class="request-form-section__title">Votre mot de passe</h2>
+                        <div class="request-form-grid">
+                            {{ form_row(form.password.first, {attr: {autocomplete: 'new-password'}, help: '12 caractères minimum.'}) }}
+                            {{ form_row(form.password.second, {attr: {autocomplete: 'new-password'}}) }}
+                        </div>
+                    </section>
                     <section class="request-form-section request-form-section--consent registration-privacy-notice">
                         <div class="request-form-grid">
                             <div class="request-form-grid__full">{{ form_row(form.privacyNoticeAccepted) }}</div>

@@ -4,7 +4,7 @@
 {% block title %}Demande de carte ou de données{% endblock %}
 
 {% block body %}
-    <section class="page-shell {{ requestMode|default('public') != 'public' ? 'page-shell--agent' : '' }}">
+    <section class="page-shell service-form-page {{ requestMode|default('public') != 'public' ? 'page-shell--agent' : '' }}">
         <div class="container container--content">
             <nav class="breadcrumb" aria-label="Fil d'Ariane">
                 <ol>
@@ -174,10 +174,10 @@
                                         <div>{{ form_row(form.emailConfirmation) }}</div>
                                     {% endif %}
 
-                                    <div>{{ form_row(form.phoneNumber) }}</div>
+                                    <div class="request-form-grid__full">{{ form_row(form.phoneNumber) }}</div>
                                     <div>{{ form_row(form.postalCode) }}</div>
 
-                                    <div class="{{ requestMode|default('public') == 'professional' ? '' : 'request-form-grid__full' }}">{{ form_row(form.city) }}</div>
+                                    <div>{{ form_row(form.city) }}</div>
                                 </div>
                             </section>
 

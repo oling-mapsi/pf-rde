@@ -11388,3 +11388,147 @@ tbody tr:hover {
 }
 /* CAPTCHA local autonome : état textuel lisible au clavier et par lecteur d’écran. */
 .local-captcha{display:flex;align-items:center;gap:.65rem;margin:1rem 0;padding:.85rem 1rem;border:1px solid #b8c8c0;border-radius:.5rem;background:#f5f8f6;color:#29453b}.local-captcha__icon{display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:#dfe8e3;color:#4e6259;font-weight:700}.local-captcha.is-ready{border-color:#18753c}.local-captcha.is-ready .local-captcha__icon{background:#18753c;color:#fff}.local-captcha__status{flex:1}@media(max-width:600px){.local-captcha{align-items:flex-start;padding:.75rem}}
+
+/* Contact, demande de carte et inscription */
+.service-form-page .container--content {
+    max-width: 62rem;
+}
+.service-form-page .form-panel {
+    padding: clamp(1rem, 3vw, 2.25rem);
+}
+.service-form-page .request-form-section {
+    min-width: 0;
+    padding: 1.4rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--color-border-default);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.service-form-page .request-form-section__head,
+.service-form-page .request-form-section > h2 {
+    margin: 0 0 1rem;
+}
+.service-form-page .request-form-grid {
+    gap: 1.15rem 1.5rem;
+}
+.service-form-page .form-row {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.service-form-page .request-form-grid > div:has(> [hidden]) {
+    display: none;
+}
+.service-form-page .form-row label {
+    line-height: 1.4;
+}
+.service-form-page .form-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.service-form-page .form-choice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    border: 1px solid var(--color-border-default);
+    border-radius: .55rem;
+    background: var(--color-bg-default);
+}
+.service-form-page .form-choice:has(:checked) {
+    border-color: var(--color-brand-primary);
+    background: rgba(var(--rdg-orange-road-rgb), .08);
+}
+.service-form-page .form-choice:focus-within {
+    outline: 2px solid var(--color-text-heading);
+    outline-offset: 2px;
+}
+.service-form-page .form-choice input {
+    position: absolute;
+    left: .75rem;
+    margin: 0;
+    cursor: pointer;
+}
+.service-form-page .form-row .form-choice input + label {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 2.75rem;
+    padding: .5rem .85rem .5rem 2.1rem;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    text-align: start;
+    cursor: pointer;
+}
+.service-form-page .registration-account-type .form-choice input {
+    width: 1rem;
+    height: 1rem;
+    opacity: 1;
+}
+.service-form-page .form-choice input[role="switch"] {
+    appearance: none;
+    width: 2rem;
+    height: 1.16rem;
+    border: 1px solid transparent;
+    border-radius: 1rem;
+    background: #64737b;
+}
+.service-form-page .form-choice input[role="switch"]::before {
+    content: '';
+    display: block;
+    margin: .1rem;
+    width: .82rem;
+    height: .82rem;
+    border-radius: 50%;
+    background: white;
+}
+.service-form-page .form-choice input[role="switch"]:checked {
+    background: var(--color-text-heading);
+}
+.service-form-page .form-choice input[role="switch"]:checked::before {
+    transform: translateX(.84rem);
+}
+.service-form-page .form-row .form-choice input[role="switch"] + label {
+    padding-left: 3.25rem;
+}
+.service-form-page .request-form-grid .form-row--consent {
+    grid-template-areas: 'checkbox label' '. details' '. error';
+}
+.service-form-page .form-privacy-details {
+    grid-area: details;
+    font-size: .9rem;
+}
+.service-form-page .form-privacy-details summary {
+    padding-block: .35rem;
+    cursor: pointer;
+    color: var(--color-text-heading);
+}
+.service-form-page .form-row--consent :is(.form-errors, [data-client-error]) {
+    grid-area: error;
+}
+.service-form-page .registration-siret-status:empty {
+    display: none;
+}
+.service-form-page .registration-siret-status[data-state="error"] {
+    color: var(--color-danger);
+}
+.service-form-page .request-intro-card {
+    flex-wrap: wrap;
+}
+.service-form-page .request-intro-card > :first-child {
+    flex: 1 1 22rem;
+}
+.service-form-page .request-form-shell__actions {
+    justify-content: flex-end;
+}
+@media (max-width: 760px) {
+    .service-form-page .request-form-grid { grid-template-columns: minmax(0, 1fr); }
+    .service-form-page .request-form-shell__actions .btn { width: 100%; }
+}
+@media (forced-colors: active) {
+    .service-form-page .form-choice input[role="switch"] { appearance: auto; }
+    .service-form-page .form-choice input[role="switch"]::before { display: none; }
+}

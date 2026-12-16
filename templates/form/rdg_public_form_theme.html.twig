@@ -1,4 +1,4 @@
-{% use 'form_div_layout.html.twig' %}
+{% use 'form_div_layout.html.twig' with form_row_render as base_row, form_help as base_help %}
 {% use 'form/rdg_captcha_theme.html.twig' %}
 
 {% block form_errors %}
@@ -8,5 +8,34 @@
                 <li class="form-error-message" id="{{ form.vars.id }}_error{{ loop.index }}">{{ error.message }}</li>
             {% endfor %}
         </ul>
+    {% endif %}
+{% endblock %}
+
+{% block form_row_render %}
+    {% set row_attr = row_attr|merge({class: ('form-row ' ~ row_attr.class|default(''))|trim}) %}
+    {{ block('base_row') }}
+{% endblock %}
+
+{% block choice_widget_expanded %}
+    {% set isSwitch = name == 'requestKinds' and multiple %}
+    {% set attr = attr|merge({class: (attr.class|default('') ~ ' form-choices')|trim, role: multiple ? 'group' : 'radiogroup', 'aria-label': label}) %}
+    <div {{ block('widget_container_attributes') }}>
+        {% for child in form %}
+            <div class="form-choice">
+                {{ form_widget(child, isSwitch ? {attr: {role: 'switch'}} : {}) }}
+                {{ form_label(child, null, {translation_domain: choice_translation_domain}) }}
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+{% block form_help %}
+    {% if help and 'form-row--consent' in row_attr.class|default('') %}
+        <details class="form-privacy-details">
+            <summary>Utilisation de vos données personnelles</summary>
+            {{ block('base_help') }}
+        </details>
+    {% else %}
+        {{ block('base_help') }}
     {% endif %}
 {% endblock %}
