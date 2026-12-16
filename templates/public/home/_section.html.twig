@@ -24,7 +24,12 @@
     {% if isVisualHighlightSection %}style="background:var(--component-visual-highlight-shell-bg) !important;"{% endif %}
 >
     <div class="container home-section-container" {% if isVisualHighlightSection %}style="background:var(--component-visual-highlight-container-bg) !important;"{% endif %}>
-        {% if section.backgroundStyle != 'kpi' %}
+        {% if section.type == 'latest_news' and section.backgroundStyle != 'kpi' %}
+            <header class="home-news-heading">
+                <h2 class="h2" id="{{ sectionId }}-title">{{ section.title }}</h2>
+                {% if section.intro %}<p>{{ section.intro }}</p>{% endif %}
+            </header>
+        {% elseif section.backgroundStyle != 'kpi' %}
             <div
                 class="home-section-heading {{ section.layout == 'banner' ? 'home-section-heading--wide' : '' }}"
                 style="display:block !important; width:100% !important; max-width:none !important; margin:0 0 2rem !important; text-align:center !important;"
@@ -129,11 +134,11 @@
                             <article class="home-news-lead">
                                 <a class="home-news-lead__media" href="{{ path('app_content_news_show', { slug: featuredItem.slug }) }}" aria-label="Lire l'actualité {{ featuredItem.title }}">
                                     <img class="home-news-lead__image" src="{{ featuredImage }}" alt="">
-                                    <span class="home-news-lead__tag">À la une</span>
                                 </a>
                                 <div class="home-news-lead__body">
                                     <p class="home-news-lead__meta">
-                                        <span class="badge badge--neutral">{{ featuredItem.publishedAt ? featuredItem.publishedAt|date('d/m/Y') : 'Brouillon' }}</span>
+                                        <strong class="home-news-lead__tag">À la une</strong>
+                                        {% if featuredItem.publishedAt %}<time datetime="{{ featuredItem.publishedAt|date('Y-m-d') }}">{{ featuredItem.publishedAt|date('d/m/Y') }}</time>{% else %}<span>Brouillon</span>{% endif %}
                                         <span>Information officielle</span>
                                     </p>
                                     <h3 class="home-news-lead__title">
@@ -159,7 +164,6 @@
                                                 <a href="{{ path('app_content_news_show', { slug: item.slug }) }}">{{ item.title }}</a>
                                             </h3>
                                             <p class="home-news-mini-card__excerpt">{{ item.summary ?: (item.body|length > 120 ? item.body|slice(0, 120) ~ '...' : item.body) }}</p>
-                                            <p class="home-news-mini-card__link"><a href="{{ path('app_content_news_show', { slug: item.slug }) }}"><span>Lire</span></a></p>
                                         </div>
                                     </article>
                                 {% endfor %}
