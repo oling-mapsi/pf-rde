@@ -6,6 +6,7 @@
             style="{% for name, value in homepageHero.styles %}{{ name }}: {{ value }}; {% endfor %}"
         {% endif %}
     >
+        {% if showLoader|default(false) %}{% include 'public/home/_hero_loader.html.twig' only %}{% endif %}
         <div class="home-feder-badge" aria-label="Opération cofinancée par l'Union européenne via le FEDER">
             <img src="{{ asset('images/logo-feder-gp-clean-v2.png') }}" alt="L'Europe s'engage en Guadeloupe - cofinancé par l'Union européenne">
         </div>

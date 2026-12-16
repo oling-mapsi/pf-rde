@@ -5,7 +5,7 @@
 {% block body_class %}home-page rdg-home{% endblock %}
 
 {% block body %}
-    {% include 'public/home/_hero.html.twig' with { homepageHero: homepageHero, homeHeroThemes: homeHeroThemes } only %}
+    {% include 'public/home/_hero.html.twig' with { homepageHero: homepageHero, homeHeroThemes: homeHeroThemes, showLoader: true } only %}
 
     {% for section in homepageSections %}
         {% include 'public/home/_section.html.twig' with { section: section } only %}
