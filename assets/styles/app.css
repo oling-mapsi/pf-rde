@@ -472,22 +472,20 @@ body.rdg-home .site-header.is-at-top .main-nav__separator {
     width: 2.25rem;
 }
 
-.main-nav__icon-link svg {
+.main-nav__login-icon svg {
     width: 1.35rem;
     height: 1.35rem;
 }
 
-.main-nav__icon-image {
+.main-nav__catalog-icon {
     display: block;
-    width: 1em !important;
-    height: 1em !important;
-    flex: 0 0 1em !important;
-    object-fit: contain;
-    filter: brightness(0) drop-shadow(0 0 0.02rem #000);
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
 }
 
-body.rdg-home .site-header.is-at-top .main-nav__icon-image {
-    filter: brightness(0) invert(1) drop-shadow(0 0 0.18rem rgba(var(--rdg-ink-rgb), 0.28));
+body.rdg-home .site-header.is-at-top .main-nav__catalog-icon {
+    filter: drop-shadow(0 0 0.18rem rgba(var(--rdg-ink-rgb), 0.28));
 }
 
 .main-nav__login-icon {
@@ -6756,9 +6754,21 @@ tbody tr:hover {
         padding-inline: 0.55rem;
     }
 
-    .main-nav__icon-link svg {
+    .main-nav__login-icon svg {
         width: 1.15rem;
         height: 1.15rem;
+    }
+
+    .main-nav__icon-link--catalog {
+        min-width: 1em;
+    }
+
+    .main-nav__catalog-icon {
+        position: absolute;
+        inset: 0 0 0.25rem;
+        width: calc(100% - 0.125rem);
+        height: calc(100% - 0.25rem);
+        margin: auto;
     }
 
     .main-nav__account-link,
@@ -6975,7 +6985,11 @@ tbody tr:hover {
         gap: 0.65rem;
     }
 
-    .main-nav__icon-link svg {
+    .main-nav__icon-link--catalog {
+        padding-block: 0.125rem;
+    }
+
+    .main-nav__login-icon svg {
         width: 1.2rem;
         height: 1.2rem;
         flex-shrink: 0;
