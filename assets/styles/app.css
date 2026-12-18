@@ -5167,11 +5167,23 @@ tbody tr:hover {
 }
 
 .request-intro-card {
-    display: flex;
+    flex-flow: row wrap;
     justify-content: space-between;
     align-items: center;
-    gap: var(--spacing-3);
+    gap: var(--spacing-2);
     margin-bottom: var(--spacing-3);
+}
+
+.request-intro-card > :first-child {
+    flex: 1 1 22rem;
+}
+
+.request-intro-card h2 {
+    margin-bottom: var(--spacing-1);
+}
+
+.request-intro-card p {
+    margin-bottom: 0;
 }
 
 .request-intro-card__actions,
@@ -11741,18 +11753,14 @@ tbody tr:hover {
 .service-form-page .registration-siret-status[data-state="error"] {
     color: var(--color-danger);
 }
-.service-form-page .request-intro-card {
-    flex-wrap: wrap;
-}
-.service-form-page .request-intro-card > :first-child {
-    flex: 1 1 22rem;
-}
 .service-form-page .request-form-shell__actions {
     justify-content: flex-end;
 }
 @media (max-width: 760px) {
     .service-form-page .request-form-grid { grid-template-columns: minmax(0, 1fr); }
     .service-form-page .request-form-shell__actions .btn { width: 100%; }
+    .request-intro-card__actions { gap: var(--spacing-1); }
+    .request-intro-card__actions .btn { padding-inline: var(--spacing-1); }
 }
 @media (forced-colors: active) {
     .service-form-page .form-choice input[role="switch"] { appearance: auto; }
