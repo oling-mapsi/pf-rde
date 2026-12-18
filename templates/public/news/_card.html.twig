@@ -1,0 +1,24 @@
+{% set image = image ?: (featured ? 'images/rdg-route-aerienne.webp' : null) %}
+{% set excerpt = (article.summary ?: article.body)|striptags|trim %}
+{% set excerptLimit = featured ? 245 : 150 %}
+
+<article class="editorial-news-card{{ featured ? ' editorial-news-card--featured' : '' }}">
+    {% if image %}
+        <img class="editorial-news-card__image"
+             src="{{ image starts with '/' or image starts with 'http://' or image starts with 'https://' ? image : asset(image) }}"
+             alt="" {% if not featured %}loading="lazy"{% endif %} decoding="async">
+    {% endif %}
+    <div class="editorial-news-card__body">
+        <p class="editorial-news-card__meta">
+            {% if featured %}<strong>À la une</strong>{% endif %}
+            {% if article.publishedAt %}
+                <time datetime="{{ article.publishedAt|date('Y-m-d') }}">{{ article.publishedAt|date('d/m/Y') }}</time>
+            {% endif %}
+        </p>
+        <{{ heading }} class="editorial-news-card__title">
+            <a href="{{ path('app_content_news_show', { slug: article.slug }) }}">{{ article.title }}</a>
+        </{{ heading }}>
+        {% if excerpt %}<p class="editorial-news-card__excerpt">{{ excerpt|length > excerptLimit ? excerpt|slice(0, excerptLimit)|trim ~ '…' : excerpt }}</p>{% endif %}
+        <span class="editorial-news-card__action" aria-hidden="true">Lire l’actualité <span class="editorial-arrow">→</span></span>
+    </div>
+</article>
