@@ -1,4 +1,5 @@
 @import './theme.css';
+@import './form-buttons.css';
 
 * {
     box-sizing: border-box;
@@ -2873,12 +2874,6 @@ a:focus-visible {
 
 .page-shell--catalog .filters--catalog .filters__actions {
     gap: 0.55rem;
-}
-
-.page-shell--catalog .filters--catalog .btn {
-    min-height: 2.26rem;
-    padding: 0.45rem 0.76rem;
-    font-size: 0.86rem;
 }
 
 .page-shell--catalog .filters--catalog .filters__active {

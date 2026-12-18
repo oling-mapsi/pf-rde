@@ -1,0 +1,10 @@
+{% set siteDesignStyles = app_site_design_styles() %}
+{% if siteDesignStyles is not empty %}
+    <style>
+        :root {
+        {% for name, value in siteDesignStyles %}
+            {{ name }}: {{ value }};
+        {% endfor %}
+        }
+    </style>
+{% endif %}

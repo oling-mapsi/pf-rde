@@ -1,0 +1,63 @@
+:root {
+    --component-button-primary-bg: var(--color-brand-primary, #0e5aa7);
+    --component-button-primary-border: var(--component-button-primary-bg);
+    --component-button-primary-text: var(--color-text-inverse, #fff);
+    --component-button-primary-bg-hover: color-mix(in srgb, var(--component-button-primary-bg) 86%, #101010);
+    --component-button-primary-border-hover: var(--component-button-primary-bg-hover);
+    --component-button-primary-text-hover: var(--component-button-primary-text);
+
+    --component-button-outline-bg: var(--color-bg-default, #fff);
+    --component-button-outline-border: var(--color-brand-primary, #0e5aa7);
+    --component-button-outline-text: var(--component-button-outline-border);
+    --component-button-outline-bg-hover: color-mix(in srgb, var(--component-button-outline-bg) 92%, var(--component-button-outline-text));
+    --component-button-outline-border-hover: var(--component-button-outline-border);
+    --component-button-outline-text-hover: var(--component-button-outline-text);
+}
+
+:is(form .btn, .btn[form], .btn.form-action).btn-primary {
+    --form-button-bg: var(--component-button-primary-bg);
+    --form-button-border: var(--component-button-primary-border);
+    --form-button-text: var(--component-button-primary-text);
+    --form-button-bg-hover: var(--component-button-primary-bg-hover);
+    --form-button-border-hover: var(--component-button-primary-border-hover);
+    --form-button-text-hover: var(--component-button-primary-text-hover);
+    --form-button-finish: linear-gradient(180deg, transparent, rgb(0 0 0 / 13%));
+    --form-button-shadow: 0 2px 5px rgb(16 16 16 / 17%);
+}
+
+:is(form .btn, .btn[form], .btn.form-action):is(.btn-secondary, .btn-outline, .btn-outline-secondary) {
+    --form-button-bg: var(--component-button-outline-bg);
+    --form-button-border: color-mix(in srgb, var(--component-button-outline-border) 84%, #101010);
+    --form-button-text: color-mix(in srgb, var(--component-button-outline-text) 65%, #101010);
+    --form-button-bg-hover: color-mix(in srgb, var(--component-button-outline-bg) 92%, var(--component-button-outline-bg-hover));
+    --form-button-border-hover: var(--component-button-outline-border-hover);
+    --form-button-text-hover: color-mix(in srgb, var(--component-button-outline-text-hover) 65%, #101010);
+}
+
+:is(form .btn, .btn[form], .btn.form-action):is(.btn-primary, .btn-secondary, .btn-outline, .btn-outline-secondary) {
+    min-height: 2.75rem;
+    padding-inline: 1.05rem;
+    border-color: var(--form-button-border);
+    border-radius: .65rem;
+    color: var(--form-button-text);
+    background-color: var(--form-button-bg);
+    background-image: var(--form-button-finish, none);
+    box-shadow: var(--form-button-shadow, none);
+    font-weight: 700;
+}
+
+:is(form .btn, .btn[form], .btn.form-action):is(.btn-primary, .btn-secondary, .btn-outline, .btn-outline-secondary):hover:not(:disabled, [aria-disabled='true']) {
+    border-color: var(--form-button-border-hover, var(--form-button-border));
+    color: var(--form-button-text-hover, var(--form-button-text));
+    background-color: var(--form-button-bg-hover, var(--form-button-bg));
+    background-image: var(--form-button-finish, none);
+}
+
+:is(form .btn, .btn[form], .btn.form-action):is(.btn-primary, .btn-secondary, .btn-outline, .btn-outline-secondary):active:not(:disabled, [aria-disabled='true']) {
+    box-shadow: none;
+}
+
+:is(form .btn, .btn[form], .btn.form-action):is(.btn-primary, .btn-secondary, .btn-outline, .btn-outline-secondary):focus-visible:not(:disabled, [aria-disabled='true']) {
+    outline: 2px solid var(--color-brand-primary, #0e5aa7);
+    outline-offset: 3px;
+}

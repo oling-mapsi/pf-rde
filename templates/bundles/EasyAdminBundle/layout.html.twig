@@ -1,0 +1,7 @@
+{% extends '@!EasyAdmin/layout.html.twig' %}
+
+{% block configured_head_contents %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/form-buttons.css') }}">
+    {% include 'shared/_site_design_styles.html.twig' only %}
+{% endblock %}

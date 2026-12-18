@@ -9,16 +9,7 @@
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
-        {% set siteDesignStyles = app_site_design_styles() %}
-        {% if siteDesignStyles is not empty %}
-            <style>
-                :root {
-                {% for name, value in siteDesignStyles %}
-                    {{ name }}: {{ value }};
-                {% endfor %}
-                }
-            </style>
-        {% endif %}
+        {% include 'shared/_site_design_styles.html.twig' only %}
     </head>
     {% set currentRoute = app.request.attributes.get('_route')|default('') %}
     {% set isCatalogRoute = currentRoute == 'app_data_catalog' or currentRoute starts with 'app_static_map_' or currentRoute starts with 'app_interactive_map_' %}
