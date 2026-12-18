@@ -95,6 +95,9 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
                 'label' => 'Téléphone',
                 'required' => false,
                 'empty_data' => '',
+                'attr' => [
+                    'data-optional-for-professional' => '',
+                ],
                 'constraints' => [
                     new Assert\Length(max: 32, maxMessage: 'Le numéro ne doit pas dépasser {{ limit }} caractères.'),
                 ],
@@ -305,7 +308,7 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
             }
 
             if ($isProfessional) {
-                foreach (['phoneNumber', 'organizationName', 'companySiret'] as $fieldName) {
+                foreach (['organizationName', 'companySiret'] as $fieldName) {
                     $value = trim((string) $data->{$fieldName});
                     if ($value === '') {
                         $form->get($fieldName)->addError(new FormError('Ce champ est obligatoire pour un professionnel.'));

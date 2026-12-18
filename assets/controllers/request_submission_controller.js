@@ -59,7 +59,7 @@ export default class extends Controller {
     toggleFields(container, enabled, required = false) {
         container.querySelectorAll('input, select, textarea').forEach((field) => {
             field.disabled = !enabled;
-            field.required = enabled && required;
+            field.required = enabled && required && !field.hasAttribute('data-optional-for-professional');
             if (!enabled) field.setCustomValidity('');
         });
     }

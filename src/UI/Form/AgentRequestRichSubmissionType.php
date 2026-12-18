@@ -81,8 +81,9 @@ final class AgentRequestRichSubmissionType extends AbstractType
             ])
             ->add('phoneNumber', TextType::class, [
                 'label' => 'Numéro de téléphone',
+                'required' => false,
                 'empty_data' => '',
-                'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 32)],
+                'constraints' => [new Assert\Length(max: 32)],
             ])
             ->add('orderReference', TextType::class, [
                 'label' => "Numéro d'ordre de service / affaire",
