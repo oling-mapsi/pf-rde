@@ -96,6 +96,7 @@ final class CartographyController extends AbstractController
 
         $primaryAccess = $this->resolveSourcePrimaryAccess(
             $source,
+            $allowedScopes,
         );
 
         return $this->render('public/catalog/source_show.html.twig', [
@@ -178,9 +179,13 @@ final class CartographyController extends AbstractController
         ];
     }
 
-    /** @return array{url: ?string, label: string, reason: ?string} */
+    /**
+     * @param list<string> $allowedScopes
+     * @return array{url: ?string, label: string, reason: ?string, download?: true}
+     */
     private function resolveSourcePrimaryAccess(
         DataSource $source,
+        array $allowedScopes,
     ): array {
         $sourceType = $source->getSourceType();
         $sourceUrl = $this->normalizePublicResourceLink($source->getSourceUrl());
@@ -213,21 +218,28 @@ final class CartographyController extends AbstractController
             $publicEndpointUrl = $endpointUrl;
         }
 
-        // Un seul principe UX: fiche source d'abord, puis action principale selon le type.
-        if ($sourceType === DataSource::TYPE_DATA_FILE || $sourceType === DataSource::TYPE_STATIC_MAP) {
-            if ($filePath !== null) {
-                if (str_starts_with($filePath, '/') && !$this->isPublishedLocalPathAvailable($filePath)) {
-                    return [
-                        'url' => null,
-                        'label' => 'Fichier indisponible',
-                        'reason' => 'Le fichier lié à cette source n’est pas disponible sur le portail.',
-                    ];
-                }
+        if ($sourceType === DataSource::TYPE_CARTOGRAPHY_LINK && $publicSourceUrl === null) {
+            $map = $source->getLinkedInteractiveMap();
+            if ($map !== null && $map->getStatus() === 'published' && \in_array($map->getVisibilityScope(), $allowedScopes, true)) {
+                $mapUrl = $this->generateUrl('app_interactive_map_show', ['slug' => $map->getSlug()]);
 
                 return [
-                    'url' => $filePath,
-                    'label' => 'Télécharger le fichier',
+                    'url' => $sourceUrl !== null && str_starts_with($sourceUrl, $mapUrl.'?') ? $sourceUrl : $mapUrl,
+                    'label' => 'Ouvrir la carte interactive',
                     'reason' => null,
+                ];
+            }
+        }
+
+        if ($sourceType === DataSource::TYPE_DATA_FILE || $sourceType === DataSource::TYPE_STATIC_MAP) {
+            if ($filePath !== null && $this->isPublicWebUrl($filePath)
+                && (!str_starts_with($filePath, '/') || $this->isPublishedLocalPathAvailable($filePath))
+            ) {
+                return [
+                    'url' => $filePath,
+                    'label' => str_starts_with($filePath, '/') ? 'Télécharger le fichier' : 'Ouvrir le fichier sur le site source',
+                    'reason' => null,
+                    'download' => true,
                 ];
             }
             if ($publicSourceUrl !== null) {
@@ -245,19 +257,32 @@ final class CartographyController extends AbstractController
                 ];
             }
 
+            $map = $source->getLinkedStaticMap();
+            if ($sourceType === DataSource::TYPE_STATIC_MAP && $map !== null && $map->getStatus() === 'published' && \in_array($map->getVisibilityScope(), $allowedScopes, true)) {
+                return [
+                    'url' => $this->generateUrl('app_static_map_show', ['slug' => $map->getSlug()]),
+                    'label' => 'Consulter la carte',
+                    'reason' => null,
+                ];
+            }
+
             return [
                 'url' => null,
-                'label' => 'Accès indisponible',
-                'reason' => 'Aucun fichier ou lien public n’est disponible pour cette fiche.',
+                'label' => 'Téléchargement indisponible',
+                'reason' => $filePath === null
+                    ? 'Aucun fichier n’est proposé au téléchargement pour cette ressource.'
+                    : 'Le fichier associé à cette ressource est actuellement indisponible.',
             ];
         }
 
         if ($publicSourceUrl !== null) {
             return [
                 'url' => $publicSourceUrl,
-                'label' => $sourceType === DataSource::TYPE_WMS || $sourceType === DataSource::TYPE_WFS
-                    ? 'Ouvrir le service'
-                    : 'Accéder à la source',
+                'label' => match ($sourceType) {
+                    DataSource::TYPE_WMS, DataSource::TYPE_WFS => 'Accéder au service',
+                    DataSource::TYPE_CARTOGRAPHY_LINK => 'Ouvrir la carte interactive',
+                    default => 'Ouvrir la ressource',
+                },
                 'reason' => null,
             ];
         }
