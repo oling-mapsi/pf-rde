@@ -3,11 +3,10 @@
 {% set breadcrumbHomeLabel = app.user ? 'Extranet' : 'Accueil' %}
 
 {% block title %}{{ article.title }}{% endblock %}
-{% block body_class %}public-page editorial-news-page{% endblock %}
 
 {% block body %}
     <section class="page-shell">
-        <div class="container">
+        <div class="container container--content">
             <nav class="breadcrumb" aria-label="Fil d'Ariane">
                 <ol>
                     <li><a href="{{ breadcrumbHomePath }}">{{ breadcrumbHomeLabel }}</a></li>
@@ -16,22 +15,14 @@
                 </ol>
             </nav>
 
-            <article class="editorial-news-article">
-                <header class="editorial-news-heading">
-                    {% if article.publishedAt %}
-                        <time datetime="{{ article.publishedAt|date('c') }}">{{ article.publishedAt|date('d/m/Y') }}</time>
-                    {% endif %}
-                    <h1 class="editorial-news-heading__title">{{ article.title }}</h1>
-                    {% if article.summary %}<p class="editorial-news-heading__lead">{{ article.summary }}</p>{% endif %}
-                </header>
-                {% if article.coverImagePath %}
-                    {% set cover = article.coverImagePath %}
-                    <img class="editorial-news-article__cover"
-                         src="{{ cover starts with '/' or cover starts with 'http://' or cover starts with 'https://' ? cover : asset(cover) }}"
-                         alt="" decoding="async">
-                {% endif %}
-                <div class="editorial-news-article__body rich-content">{{ article.body|nl2br }}</div>
-                <a class="home-news-archive" href="{{ path('app_content_news_index') }}"><span aria-hidden="true">←</span> Toutes les actualités</a>
+            <article class="card rich-content">
+                <p class="card__meta">
+                    <span class="badge badge--neutral">{{ article.publishedAt ? article.publishedAt|date('d/m/Y H:i') : 'Brouillon' }}</span>
+                    <span>Communication officielle</span>
+                </p>
+                <h1>{{ article.title }}</h1>
+                {% if article.summary %}<p><strong>{{ article.summary }}</strong></p>{% endif %}
+                <div>{{ article.body|nl2br }}</div>
             </article>
         </div>
     </section>

@@ -34,6 +34,9 @@
                     <h2 class="h2" id="{{ sectionId }}-title">{{ section.title }}</h2>
                     {% if section.intro %}<p>{{ section.intro }}</p>{% endif %}
                 </div>
+                {% if isServiceDirectory %}
+                    <img class="home-service-map" src="{{ asset('images/hero-guadeloupe-map-v6.png') }}" alt="" loading="lazy" decoding="async">
+                {% endif %}
                 {% if newsArchiveInHeading and section.ctaLabel and section.ctaUrl %}
                     <a class="home-news-archive" href="{{ section.ctaUrl }}">{{ section.ctaLabel }} <span aria-hidden="true">→</span></a>
                 {% endif %}
@@ -84,7 +87,7 @@
                         <div class="home-service__content">
                             <h3>{{ item.title }}</h3>
                             <p>{{ item.text }}</p>
-                            <a class="home-service__action" href="{{ item.url }}"><span>{{ item.label }}</span><span class="editorial-arrow" aria-hidden="true">→</span></a>
+                            <a class="home-editorial-link" href="{{ item.url }}"><span>{{ item.label }}</span></a>
                         </div>
                     </article>
                 {% endfor %}
@@ -135,15 +138,46 @@
                 <div class="notice notice-info">Aucun contenu publié pour cette section.</div>
             {% else %}
                 {% if section.type == 'latest_news' %}
-                    <div class="editorial-news-grid">
-                        {% for item in section.items %}
-                            {% include 'public/news/_card.html.twig' with {
-                                article: item,
-                                image: item.coverImagePath,
-                                featured: loop.first,
-                                heading: 'h3'
-                            } only %}
-                        {% endfor %}
+                    {% set featuredItem = section.items|first %}
+                    {% set secondaryItems = section.items|slice(1) %}
+                    {% set featuredImage = featuredItem and featuredItem.coverImagePath ? (featuredItem.coverImagePath starts with '/' ? featuredItem.coverImagePath : asset(featuredItem.coverImagePath)) : asset('images/rdg-route-aerienne.webp') %}
+                    <div class="home-news-shelf">
+                        {% if featuredItem %}
+                            <article class="home-news-lead">
+                                <img class="home-news-lead__image" src="{{ featuredImage }}" alt="">
+                                <div class="home-news-lead__body">
+                                    <p class="home-news-lead__meta">
+                                        <strong class="home-news-lead__tag">À la une</strong>
+                                        {% if featuredItem.publishedAt %}<time datetime="{{ featuredItem.publishedAt|date('Y-m-d') }}">{{ featuredItem.publishedAt|date('d/m/Y') }}</time>{% else %}<span>Brouillon</span>{% endif %}
+                                        <span>Information officielle</span>
+                                    </p>
+                                    <h3 class="home-news-lead__title">
+                                        <a href="{{ path('app_content_news_show', { slug: featuredItem.slug }) }}">{{ featuredItem.title }}</a>
+                                    </h3>
+                                    <p class="home-news-lead__excerpt">{{ featuredItem.summary ?: (featuredItem.body|length > 260 ? featuredItem.body|slice(0, 260) ~ '...' : featuredItem.body) }}</p>
+                                </div>
+                            </article>
+                        {% endif %}
+
+                        {% if secondaryItems is not empty %}
+                            <div class="home-news-rail">
+                                {% for item in secondaryItems %}
+                                    {% set cardImage = item.coverImagePath ? (item.coverImagePath starts with '/' ? item.coverImagePath : asset(item.coverImagePath)) : asset(loop.index is odd ? 'images/rdg-travaux-route.jpg' : 'images/rdg-siege.jpg') %}
+                                    <article class="home-news-mini-card">
+                                        <a class="home-news-mini-card__media" href="{{ path('app_content_news_show', { slug: item.slug }) }}" aria-label="Lire l'actualité {{ item.title }}">
+                                            <img class="home-news-mini-card__image" src="{{ cardImage }}" alt="">
+                                        </a>
+                                        <div class="home-news-mini-card__body">
+                                            <p class="home-news-mini-card__meta">{{ item.publishedAt ? item.publishedAt|date('d/m/Y') : 'Brouillon' }}</p>
+                                            <h3 class="home-news-mini-card__title">
+                                                <a href="{{ path('app_content_news_show', { slug: item.slug }) }}">{{ item.title }}</a>
+                                            </h3>
+                                            <p class="home-news-mini-card__excerpt">{{ item.summary ?: (item.body|length > 120 ? item.body|slice(0, 120) ~ '...' : item.body) }}</p>
+                                        </div>
+                                    </article>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     </div>
                 {% else %}
                     <div class="grid grid-3 home-section-grid">
