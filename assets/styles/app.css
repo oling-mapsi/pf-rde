@@ -4066,8 +4066,7 @@ tbody tr:hover {
     font-weight: 600;
 }
 
-.catalog-resource__description,
-.catalog-resource__note {
+.catalog-resource__description {
     color: var(--color-text-muted);
 }
 
@@ -4086,11 +4085,68 @@ tbody tr:hover {
 }
 
 .catalog-resource__meta li {
-    padding: 0.2rem 0.55rem;
+    padding: 0.32rem 0.7rem;
+    border: 1px solid rgba(var(--rdg-blue-rgb), 0.24);
+    border-radius: 2rem;
+    background: rgba(var(--rdg-blue-rgb), 0.07);
+    color: var(--color-link);
+    font-size: 0.88rem;
+    font-weight: 650;
+}
+
+.catalog-resource__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.7rem 0.85rem;
+    border-inline-start: 4px solid var(--rdg-orange-road);
     border-radius: var(--radius-sm);
-    background: var(--color-bg-surface-alt);
-    color: var(--color-text-muted);
-    font-size: 0.8rem;
+    background: rgba(var(--rdg-orange-road-rgb), 0.12);
+    color: var(--color-text-default);
+}
+
+.catalog-resource__note svg {
+    flex-shrink: 0;
+    margin-top: 0.12rem;
+}
+
+.catalog-resource__note p {
+    margin: 0.12rem 0 0;
+}
+
+.catalog-resource__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0 clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem);
+}
+
+.catalog-resource__fact {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid rgba(var(--rdg-blue-rgb), 0.18);
+    border-radius: var(--radius-sm);
+    background: rgba(var(--rdg-blue-rgb), 0.06);
+    overflow-wrap: anywhere;
+}
+
+.catalog-resource__fact--license {
+    border-color: rgba(var(--rdg-orange-road-rgb), 0.46);
+    border-inline-start: 3px solid var(--rdg-orange-road);
+    background: rgba(var(--rdg-orange-road-rgb), 0.16);
+}
+
+.catalog-resource__fact dt {
+    margin: 0 0 0.22rem;
+    color: var(--rdg-blue);
+    font-size: 0.84rem;
+}
+
+.catalog-resource__fact dd {
+    margin: 0;
+    color: var(--color-text-default);
+    font-size: 1rem;
+    font-weight: 700;
 }
 
 .catalog-resource__actions .btn {

@@ -17,6 +17,7 @@ use App\Infrastructure\Repository\InteractiveMapRepository;
 use App\Infrastructure\Repository\StaticMapRepository;
 use App\Infrastructure\Repository\UserFavoriteRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,6 +28,8 @@ final class CartographyController extends AbstractController
     public function __construct(
         private readonly VisibilityScopeResolver $visibilityScopeResolver,
         private readonly UserFavoriteRepository $favoriteRepository,
+        #[Autowire('%env(DEFAULT_URI)%')]
+        private readonly string $portalUri,
     ) {}
 
     #[Route('/donnees-cartes', name: 'app_data_catalog', methods: ['GET'])]
@@ -82,6 +85,7 @@ final class CartographyController extends AbstractController
     #[Route('/donnees-cartes/source/{slug}', name: 'app_data_source_show', methods: ['GET'])]
     public function dataSourceShow(
         string $slug,
+        Request $request,
         DataSourceRepository $repository,
     ): Response
     {
@@ -97,6 +101,7 @@ final class CartographyController extends AbstractController
         $primaryAccess = $this->resolveSourcePrimaryAccess(
             $source,
             $allowedScopes,
+            $request->getHost(),
         );
 
         return $this->render('public/catalog/source_show.html.twig', [
@@ -181,16 +186,18 @@ final class CartographyController extends AbstractController
 
     /**
      * @param list<string> $allowedScopes
-     * @return array{url: ?string, label: string, reason: ?string, download?: true}
+     * @return array{url: string, label: string, download?: true}|null
      */
     private function resolveSourcePrimaryAccess(
         DataSource $source,
         array $allowedScopes,
-    ): array {
+        string $requestHost,
+    ): ?array {
         $sourceType = $source->getSourceType();
-        $sourceUrl = $this->normalizePublicResourceLink($source->getSourceUrl());
-        $filePath = $this->normalizePublicResourceLink($source->getFilePath(), preferFilesRoute: true, coerceToUploads: true);
-        $endpointUrl = $this->normalizePublicResourceLink($source->getServiceEndpoint()?->getBaseUrl());
+        $localHosts = [$requestHost, strtolower((string) parse_url($this->portalUri, PHP_URL_HOST))];
+        $sourceUrl = $this->normalizeResourceLink($source->getSourceUrl(), $localHosts);
+        $filePath = $this->normalizeResourceLink($source->getFilePath(), $localHosts, isFile: true);
+        $endpointUrl = $this->normalizeResourceLink($source->getServiceEndpoint()?->getBaseUrl(), $localHosts);
 
         if ($sourceType === DataSource::TYPE_CARTOGRAPHY_LINK && $sourceUrl !== null) {
             $legacyPrefix = '/uploads/data-sources/cartes-interactives/';
@@ -202,21 +209,8 @@ final class CartographyController extends AbstractController
             }
         }
 
-        $publicSourceUrl = null;
-        if (
-            $sourceUrl !== null
-            && str_starts_with($sourceUrl, '/donnees-cartes/source/') === false
-            && str_starts_with($sourceUrl, '/cartes-interactives/') === false
-            && str_starts_with($sourceUrl, '/cartotheque/') === false
-            && $this->isPublicWebUrl($sourceUrl)
-        ) {
-            $publicSourceUrl = $sourceUrl;
-        }
-
-        $publicEndpointUrl = null;
-        if ($endpointUrl !== null && $this->isPublicWebUrl($endpointUrl)) {
-            $publicEndpointUrl = $endpointUrl;
-        }
+        $publicSourceUrl = $this->isResourceLinkAvailable($sourceUrl) ? $sourceUrl : null;
+        $publicEndpointUrl = $this->isResourceLinkAvailable($endpointUrl) ? $endpointUrl : null;
 
         if ($sourceType === DataSource::TYPE_CARTOGRAPHY_LINK && $publicSourceUrl === null) {
             $map = $source->getLinkedInteractiveMap();
@@ -226,34 +220,32 @@ final class CartographyController extends AbstractController
                 return [
                     'url' => $sourceUrl !== null && str_starts_with($sourceUrl, $mapUrl.'?') ? $sourceUrl : $mapUrl,
                     'label' => 'Ouvrir la carte interactive',
-                    'reason' => null,
                 ];
             }
         }
 
         if ($sourceType === DataSource::TYPE_DATA_FILE || $sourceType === DataSource::TYPE_STATIC_MAP) {
-            if ($filePath !== null && $this->isPublicWebUrl($filePath)
-                && (!str_starts_with($filePath, '/') || $this->isPublishedLocalPathAvailable($filePath))
-            ) {
+            if ($filePath !== null && $this->isResourceLinkAvailable($filePath)) {
                 return [
                     'url' => $filePath,
                     'label' => str_starts_with($filePath, '/') ? 'Télécharger le fichier' : 'Ouvrir le fichier sur le site source',
-                    'reason' => null,
                     'download' => true,
                 ];
             }
             if ($publicSourceUrl !== null) {
+                if (str_starts_with($publicSourceUrl, '/')) {
+                    return ['url' => $publicSourceUrl, 'label' => 'Télécharger le fichier', 'download' => true];
+                }
+
                 return [
                     'url' => $publicSourceUrl,
                     'label' => 'Ouvrir la ressource',
-                    'reason' => null,
                 ];
             }
             if ($publicEndpointUrl !== null) {
                 return [
                     'url' => $publicEndpointUrl,
                     'label' => 'Accéder au service',
-                    'reason' => null,
                 ];
             }
 
@@ -262,17 +254,10 @@ final class CartographyController extends AbstractController
                 return [
                     'url' => $this->generateUrl('app_static_map_show', ['slug' => $map->getSlug()]),
                     'label' => 'Consulter la carte',
-                    'reason' => null,
                 ];
             }
 
-            return [
-                'url' => null,
-                'label' => 'Téléchargement indisponible',
-                'reason' => $filePath === null
-                    ? 'Aucun fichier n’est proposé au téléchargement pour cette ressource.'
-                    : 'Le fichier associé à cette ressource est actuellement indisponible.',
-            ];
+            return null;
         }
 
         if ($publicSourceUrl !== null) {
@@ -283,7 +268,6 @@ final class CartographyController extends AbstractController
                     DataSource::TYPE_CARTOGRAPHY_LINK => 'Ouvrir la carte interactive',
                     default => 'Ouvrir la ressource',
                 },
-                'reason' => null,
             ];
         }
 
@@ -291,76 +275,61 @@ final class CartographyController extends AbstractController
             return [
                 'url' => $publicEndpointUrl,
                 'label' => 'Accéder au service',
-                'reason' => null,
             ];
         }
 
-        if ($endpointUrl !== null && !$this->isPublicWebUrl($endpointUrl)) {
-            return [
-                'url' => null,
-                'label' => 'Service interne',
-                'reason' => 'Le service lié à cette source est interne et n’est pas accessible publiquement.',
-            ];
-        }
-
-        return [
-            'url' => null,
-            'label' => 'Accès indisponible',
-            'reason' => 'Aucun lien de ressource n’est disponible pour cette fiche.',
-        ];
+        return null;
     }
 
-    private function normalizePublicResourceLink(?string $value, bool $preferFilesRoute = false, bool $coerceToUploads = false): ?string
+    /** @param list<string> $localHosts */
+    private function normalizeResourceLink(?string $value, array $localHosts, bool $isFile = false): ?string
     {
         $candidate = trim((string) $value);
         if ($candidate === '') {
             return null;
         }
 
-        if (str_starts_with($candidate, 'http://') || str_starts_with($candidate, 'https://')) {
-            return $candidate;
+        $parts = parse_url($candidate);
+        if ($parts === false || isset($parts['user'])) {
+            return null;
         }
 
-        if (!str_starts_with($candidate, '/')) {
-            $candidate = '/'.$candidate;
+        if (isset($parts['scheme']) || isset($parts['host'])) {
+            $scheme = strtolower($parts['scheme'] ?? '');
+            $host = strtolower($parts['host'] ?? '');
+            if (!\in_array($scheme, ['http', 'https'], true) || $host === '') {
+                return null;
+            }
+            if (\in_array($host, $localHosts, true)) {
+                $path = $parts['path'] ?? '/';
+
+                return $path.(isset($parts['query']) ? '?'.$parts['query'] : '').(isset($parts['fragment']) ? '#'.$parts['fragment'] : '');
+            }
+
+            return $host !== 'localhost' && !str_ends_with($host, '.local') && filter_var($candidate, FILTER_VALIDATE_URL) !== false
+                ? $scheme.substr($candidate, strlen($scheme))
+                : null;
         }
 
-        if ($preferFilesRoute === true && str_starts_with($candidate, '/files/')) {
-            return $candidate;
+        $path = '/'.ltrim($candidate, '/');
+        if ($isFile && !str_starts_with($path, '/uploads/') && !str_starts_with($path, '/data/') && !str_starts_with($path, '/files/')) {
+            return '/uploads/data-sources'.$path;
         }
 
-        if (str_starts_with($candidate, '/uploads/') || str_starts_with($candidate, '/data/') || str_starts_with($candidate, '/files/')) {
-            return $candidate;
-        }
-
-        if ($coerceToUploads) {
-            return '/uploads/data-sources/'.ltrim($candidate, '/');
-        }
-
-        return $candidate;
+        return $path;
     }
 
-    private function isPublicWebUrl(string $url): bool
+    private function isResourceLinkAvailable(?string $url): bool
     {
-        if (str_starts_with($url, '/')) {
-            return true;
-        }
-
-        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        if ($host === '') {
-            return false;
-        }
-
-        if ($host === 'localhost' || str_ends_with($host, '.local')) {
-            return false;
-        }
-
-        return true;
+        return $url !== null && (!str_starts_with($url, '/') || $this->isPublishedLocalPathAvailable($url));
     }
 
-    private function isPublishedLocalPathAvailable(string $path): bool
+    private function isPublishedLocalPathAvailable(string $url): bool
     {
-        if (!str_starts_with($path, '/')) {
+        $path = rawurldecode((string) parse_url($url, PHP_URL_PATH));
+        if ($path === '' || str_starts_with($path, '//') || str_contains($path, '\\') || str_contains($path, "\0")
+            || \in_array('..', explode('/', $path), true) || preg_match('/\.php(?:\/|$)/i', $path)
+        ) {
             return false;
         }
 
@@ -374,6 +343,9 @@ final class CartographyController extends AbstractController
 
         if (str_starts_with($path, '/files/')) {
             $relativeFile = ltrim(substr($path, strlen('/files/')), '/');
+            if (str_contains($relativeFile, '..')) {
+                return false;
+            }
             $candidates[] = $publicDir.'/uploads/'.$relativeFile;
             $candidates[] = $publicDir.'/uploads/data-sources/'.basename($relativeFile);
         }

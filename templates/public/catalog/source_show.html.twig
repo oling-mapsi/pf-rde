@@ -8,8 +8,29 @@
         {% set thumbnailSrc = '/uploads/data-sources/' ~ thumbnailSrc %}
     {% endif %}
     {% set isService = source.sourceType in ['wms', 'wfs'] %}
-    {% set isExternal = primaryAccess.url starts with 'http://' or primaryAccess.url starts with 'https://' %}
+    {% set resourceUrl = primaryAccess.url ?? '' %}
+    {% set isExternal = resourceUrl starts with 'http://' or resourceUrl starts with 'https://' %}
     {% set isDownload = (primaryAccess.download ?? false) and not isExternal %}
+    {% set formatKey = source.format|trim|lower %}
+    {% set format = {
+        csv: 'CSV',
+        xlsx: 'Excel',
+        geojson: 'GeoJSON',
+        gpkg: 'GeoPackage',
+        shp: 'Shapefile',
+        json: 'JSON',
+        pdf: 'PDF',
+        image: 'Image',
+        web: 'Consultation web',
+        websig: 'Carte en ligne'
+    }[formatKey] ?? (formatKey in ['wms', 'wfs', 'other'] ? '' : source.format) %}
+    {% set licenseKey = source.license|trim|lower %}
+    {% set license = {'open data': 'Données ouvertes', 'open license': 'Licence ouverte'}[licenseKey] ?? source.license %}
+    {% set access = {
+        public: 'Tout public',
+        external: 'Utilisateurs autorisés',
+        internal: 'Agents de Routes de Guadeloupe'
+    }[source.visibilityScope] ?? '' %}
     {% set resourceType = {
         cartography_link: 'Carte interactive',
         data_file: 'Jeu de données',
@@ -43,26 +64,34 @@
                             <p class="catalog-resource__description">{{ source.description|trim|nl2br }}</p>
                         {% endif %}
 
-                        {% if source.theme or source.categories|length or source.format or source.license or source.publishedAt %}
+                        {% if source.theme or source.categories|length or source.keywords %}
                             <ul class="catalog-resource__meta" aria-label="Caractéristiques de la ressource">
-                                {% set categories = [] %}
-                                {% for category in source.categories %}
-                                    <li>{{ category.name }}</li>
-                                    {% set categories = categories|merge([category.name]) %}
+                                {% set tags = source.categories|map(category => category.name) %}
+                                {% for tag in [source.theme]|merge(source.keywords ?? []) %}
+                                    {% if tag|trim and tag not in tags %}
+                                        {% set tags = tags|merge([tag]) %}
+                                    {% endif %}
                                 {% endfor %}
-                                {% if source.theme and source.theme not in categories %}<li>{{ source.theme }}</li>{% endif %}
-                                {% if source.format and source.format|lower not in ['wms', 'wfs', 'websig', 'web'] %}<li>{{ source.format }}</li>{% endif %}
-                                {% if source.license %}<li>{{ source.license }}</li>{% endif %}
-                                {% if source.publishedAt %}<li>Publié le {{ source.publishedAt|date('d/m/Y') }}</li>{% endif %}
+                                {% for tag in tags %}
+                                    <li>{{ tag }}</li>
+                                {% endfor %}
                             </ul>
                         {% endif %}
 
-                        {% if primaryAccess.reason %}
-                            <p class="catalog-resource__note">{{ primaryAccess.reason }}</p>
+                        {% if not resourceUrl %}
+                            <div class="catalog-resource__note">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>
+                                </svg>
+                                <div>
+                                    <strong>Accès indisponible</strong>
+                                    <p>Le paramétrage de cette fiche est incomplet.</p>
+                                </div>
+                            </div>
                         {% endif %}
                         <div class="catalog-resource__actions">
-                            {% if primaryAccess.url %}
-                                <a class="btn btn-primary" href="{{ primaryAccess.url }}"{% if isExternal %} target="_blank" rel="noopener noreferrer"{% elseif isDownload %} download{% endif %}>
+                            {% if resourceUrl %}
+                                <a class="btn btn-primary" href="{{ resourceUrl }}"{% if isExternal %} target="_blank" rel="noopener noreferrer"{% elseif isDownload %} download{% endif %}>
                                     {{ primaryAccess.label }}
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         {% if isDownload %}
@@ -94,6 +123,39 @@
                     {% endif %}
                 </div>
 
+                <dl class="catalog-resource__facts" aria-label="Informations sur la ressource">
+                    {% if license %}
+                        <div class="catalog-resource__fact catalog-resource__fact--license">
+                            <dt>Licence</dt>
+                            <dd>{{ license }}</dd>
+                        </div>
+                    {% endif %}
+                    {% if format %}
+                        <div class="catalog-resource__fact">
+                            <dt>Format</dt>
+                            <dd>{{ format }}</dd>
+                        </div>
+                    {% endif %}
+                    {% if access %}
+                        <div class="catalog-resource__fact">
+                            <dt>Accès</dt>
+                            <dd>{{ access }}</dd>
+                        </div>
+                    {% endif %}
+                    {% if source.publishedAt %}
+                        <div class="catalog-resource__fact">
+                            <dt>Publication</dt>
+                            <dd><time datetime="{{ source.publishedAt|date('Y-m-d') }}">{{ source.publishedAt|date('d/m/Y') }}</time></dd>
+                        </div>
+                    {% endif %}
+                    {% if not source.publishedAt or source.updatedAt|date('Y-m-d') > source.publishedAt|date('Y-m-d') %}
+                        <div class="catalog-resource__fact">
+                            <dt>Fiche mise à jour</dt>
+                            <dd><time datetime="{{ source.updatedAt|date('Y-m-d') }}">{{ source.updatedAt|date('d/m/Y') }}</time></dd>
+                        </div>
+                    {% endif %}
+                </dl>
+
                 {% if isService %}
                     <details class="catalog-resource__details">
                         <summary>Informations pour les logiciels de cartographie</summary>
@@ -102,10 +164,10 @@
                                 <dt>Protocole</dt>
                                 <dd>{{ source.sourceType|upper }}</dd>
                             </div>
-                            {% if primaryAccess.url %}
+                            {% if resourceUrl %}
                                 <div>
                                     <dt>Adresse du service</dt>
-                                    <dd><code>{{ primaryAccess.url }}</code></dd>
+                                    <dd><code>{{ resourceUrl }}</code></dd>
                                 </div>
                             {% endif %}
                         </dl>
