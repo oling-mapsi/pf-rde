@@ -479,8 +479,8 @@ body.rdg-home .site-header.is-at-top .main-nav__separator {
 
 .main-nav__catalog-icon {
     display: block;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 1.5em;
+    height: 1.5em;
     flex-shrink: 0;
 }
 
@@ -6765,9 +6765,7 @@ tbody tr:hover {
 
     .main-nav__catalog-icon {
         position: absolute;
-        inset: 0 0 0.25rem;
-        width: calc(100% - 0.125rem);
-        height: calc(100% - 0.25rem);
+        inset: 0;
         margin: auto;
     }
 
@@ -6983,10 +6981,6 @@ tbody tr:hover {
 
     .main-nav__icon-link {
         gap: 0.65rem;
-    }
-
-    .main-nav__icon-link--catalog {
-        padding-block: 0.125rem;
     }
 
     .main-nav__login-icon svg {
