@@ -29,7 +29,7 @@
     <div class="container home-section-container" {% if isVisualHighlightSection %}style="background:var(--component-visual-highlight-container-bg) !important;"{% endif %}>
         {% set newsArchiveInHeading = section.type == 'latest_news' and section.backgroundStyle != 'kpi' and not hasFeature %}
         {% if (section.type == 'latest_news' or isServiceDirectory or isInstitutionalFeature) and section.backgroundStyle != 'kpi' %}
-            <header class="home-editorial-heading{{ newsArchiveInHeading ? ' home-editorial-heading--news' : '' }}">
+            <header class="home-editorial-heading">
                 <div>
                     <h2 class="h2" id="{{ sectionId }}-title">{{ section.title }}</h2>
                     {% if section.intro %}<p>{{ section.intro }}</p>{% endif %}
