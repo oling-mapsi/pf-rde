@@ -5,61 +5,6 @@
 
 {% block body %}
     <style>
-        body.extranet-page main.main {
-            padding-top: 2.25rem !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home {
-            padding-top: 2.5rem !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .private-mini-hero--extranet {
-            margin-top: 0 !important;
-            padding: 2.25rem 2rem 1.75rem !important;
-            border: 1px solid rgba(var(--rdg-ink-rgb), 0.08) !important;
-            border-radius: 0.35rem !important;
-            background: var(--color-bg-default) !important;
-            box-shadow: 0 8px 24px rgba(var(--rdg-ink-rgb), 0.04) !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .private-mini-hero__content {
-            gap: 1.25rem !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .private-mini-hero__intro {
-            display: grid !important;
-            gap: 0.85rem !important;
-            max-width: 58rem !important;
-            margin-inline: auto !important;
-            text-align: center !important;
-            justify-items: center !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .private-mini-hero__title,
-        body.extranet-page .page-shell--extranet-home .private-mini-hero__title .hero-title-line {
-            display: block !important;
-            margin: 0 !important;
-            padding-top: 1rem !important;
-            color: var(--color-text-heading) !important;
-            font-size: clamp(2.3rem, 4vw, 3.4rem) !important;
-            line-height: 1.04 !important;
-            text-align: center !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .private-mini-hero__lead {
-            margin: 0 !important;
-            font-size: 1.15rem !important;
-            line-height: 1.55 !important;
-            color: var(--color-text-default) !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .private-mini-hero__meta {
-            margin: 0 !important;
-            font-size: 1rem !important;
-            line-height: 1.55 !important;
-            color: var(--color-text-muted) !important;
-        }
-
         body.extranet-page .page-shell--extranet-home .favorite-catalog-list--extranet {
             gap: 1rem !important;
         }
@@ -92,6 +37,7 @@
         <div class="container">
             {% include 'extranet/_mini_hero.html.twig' with {
                 kicker: '',
+                illustration: 'images/extranet-poste-sig.webp',
                 title: extranetTitle,
                 lead: 'Point d’accès unique pour consulter vos ressources, retrouver vos favoris et suivre vos demandes sans friction.',
                 searchInputId: 'extranet-search-input',

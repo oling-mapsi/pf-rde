@@ -1,22 +1,32 @@
-<section class="private-mini-hero private-mini-hero--extranet" aria-label="Recherche extranet">
-    <div class="private-mini-hero__content">
-        <div class="private-mini-hero__intro">
+{% set illustration = illustration|default(null) %}
+{% set heroClass = illustration ? 'extranet-hero' : 'private-mini-hero' %}
+<section class="{{ heroClass }}{{ illustration ? '' : ' private-mini-hero--extranet' }}" aria-label="Recherche extranet">
+    <div class="{{ heroClass }}__content">
+        <div class="{{ heroClass }}__intro">
             {% if kicker is not empty %}
-                <p class="private-mini-hero__kicker">{{ kicker }}</p>
+                <p class="{{ heroClass }}__kicker">{{ kicker }}</p>
             {% endif %}
-            <h1 class="private-mini-hero__title">
-                <span class="hero-title-line">{{ title|default('Espace extranet') }}</span>
+            <h1 class="{{ heroClass }}__title">
+                {% if illustration %}{{ title|default('Espace extranet') }}{% else %}
+                    <span class="hero-title-line">{{ title|default('Espace extranet') }}</span>
+                {% endif %}
             </h1>
-            <p class="private-mini-hero__lead">
+            <p class="{{ heroClass }}__lead">
                 {{ lead|default('Point d’accès commun pour les agents et les utilisateurs professionnels externes.') }}
             </p>
-            <p class="private-mini-hero__meta">
+            <p class="{{ heroClass }}__meta">
                 Moteur unique “Données et cartes” partagé avec le portail public. Les résultats affichés s’adaptent à vos droits d’accès.
             </p>
         </div>
 
-        <section class="private-mini-hero__search-wrap" aria-label="Recherche extranet rapide">
-            <form class="search-bar search-bar--extranet private-mini-hero__search" role="search" action="{{ path('app_data_catalog') }}" method="get" aria-label="Recherche dans les données et cartes">
+        {% if illustration %}
+            <div class="extranet-hero__visual" aria-hidden="true">
+                <img src="{{ asset(illustration) }}" alt="" width="1360" height="697" fetchpriority="high">
+            </div>
+        {% endif %}
+
+        <section class="{{ heroClass }}__search-wrap" aria-label="Recherche extranet rapide">
+            <form class="search-bar {{ heroClass }}__search{{ illustration ? '' : ' search-bar--extranet' }}" role="search" action="{{ path('app_data_catalog') }}" method="get" aria-label="Recherche dans les données et cartes">
                 <label class="visually-hidden" for="{{ searchInputId|default('private-search-input') }}">Rechercher une ressource</label>
                 <input
                     id="{{ searchInputId|default('private-search-input') }}"
@@ -26,7 +36,7 @@
                     placeholder="{{ placeholder|default('Rechercher une donnée, une carte, un service SIG...') }}"
                     aria-label="Rechercher une donnée, une carte, un service SIG"
                 >
-                <button class="btn btn-primary private-mini-hero__submit" type="submit">Rechercher</button>
+                <button class="btn btn-primary {{ heroClass }}__submit" type="submit">Rechercher</button>
             </form>
         </section>
     </div>
