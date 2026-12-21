@@ -5042,7 +5042,7 @@ tbody tr:hover {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 57% center;
+    object-position: 55% 76%;
     clip-path: polygon(18% 0, 100% 0, 100% 100%, 2% 100%);
 }
 
