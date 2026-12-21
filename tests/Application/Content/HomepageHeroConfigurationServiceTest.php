@@ -10,6 +10,55 @@ use PHPUnit\Framework\TestCase;
 
 final class HomepageHeroConfigurationServiceTest extends TestCase
 {
+    public function testPanoramaKeepsHistoricalSettingsAndSupportsIndependentPhotos(): void
+    {
+        $homepage = (new HomepageContent())
+            ->setHeroTitle('Bienvenue Portail SIG de Routes de Guadeloupe')
+            ->setSearchIntro(null)
+            ->setHeroBackgroundImagePath('ancien-fond.jpg')
+            ->setHeroStyleConfig(['themePanelBlur' => '8px']);
+        $service = new HomepageHeroConfigurationService();
+
+        self::assertSame('panorama', $service->composition($homepage));
+        self::assertSame('Bienvenue sur le portail SIG de Routes de Guadeloupe', $service->panoramaTitle($homepage));
+        self::assertSame(HomepageHeroConfigurationService::EYEBROW, $service->panoramaEyebrow($homepage));
+
+        $service->apply($homepage, [
+            'name' => 'Accueil',
+            'heroTitle' => 'Titre contrôlé',
+            'composition' => 'panorama',
+            'panorama' => [
+                'primaryImage' => 'photo-principale.webp',
+                'secondaryImage' => '/images/photo-secondaire.webp',
+                'secondaryPosition' => '30% 65%',
+                'cutAngle' => '19.5',
+                'themeColumnsMobile' => 1,
+            ],
+        ]);
+
+        $photos = $service->panoramaSettings($homepage);
+        $styles = $service->buildPanoramaStyles($homepage);
+        self::assertSame('ancien-fond.jpg', $homepage->getHeroBackgroundImagePath());
+        self::assertSame('8px', $homepage->getHeroStyleConfig()['themePanelBlur']);
+        self::assertSame('/uploads/content/photo-principale.webp', $service->panoramaImageUrl($photos['primaryImage']));
+        self::assertSame('/images/photo-secondaire.webp', $service->panoramaImageUrl($photos['secondaryImage']));
+        self::assertSame('30% 65%', $styles['--panorama-secondary-position']);
+        self::assertSame('19.5deg', $styles['--panorama-cut-angle']);
+        self::assertSame('1', $styles['--panorama-theme-columns-mobile']);
+        self::assertNull($service->panoramaEyebrow($homepage));
+    }
+
+    public function testPanoramaRejectsAnUnusablePhotoSplit(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        (new HomepageHeroConfigurationService())->apply(new HomepageContent(), [
+            'name' => 'Accueil',
+            'heroTitle' => 'Titre contrôlé',
+            'composition' => 'panorama',
+            'panorama' => ['editorialShare' => '55', 'secondaryShare' => '35'],
+        ]);
+    }
+
     public function testAppliesValidatedSettingsWithoutForcingPublication(): void
     {
         $homepage = (new HomepageContent())->setStatus('draft');

@@ -1,0 +1,10 @@
+<div class="homepage-builder__image-upload"
+    data-hero-image-uploader
+    data-upload-target="{{ target }}"
+    data-upload-url="{{ path('admin_page_content_image_upload') }}"
+    data-upload-token="{{ csrf_token('page_content_image_upload') }}">
+    <label class="btn btn-secondary btn-sm mb-0" for="{{ target }}-file">Choisir une image</label>
+    <input class="homepage-builder__file-input" id="{{ target }}-file" type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif" data-hero-image-upload>
+    <span class="homepage-builder__upload-status" data-hero-image-upload-status aria-live="polite">JPG, PNG, WebP ou GIF · 5 Mo maximum.</span>
+</div>

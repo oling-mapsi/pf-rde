@@ -1,0 +1,113 @@
+{% set groups = [
+    { title: 'Photographies et découpes', fields: {
+        primaryImage: 'Image principale',
+        secondaryImage: 'Image secondaire',
+        primaryAlt: 'Alternative de l’image principale, si informative',
+        secondaryAlt: 'Alternative de l’image secondaire, si informative',
+        primaryPosition: 'Cadrage principal sur ordinateur',
+        secondaryPosition: 'Cadrage secondaire sur ordinateur',
+        primaryPositionMobile: 'Cadrage principal sur mobile',
+        secondaryPositionMobile: 'Cadrage secondaire sur mobile',
+        primaryZoom: 'Zoom de l’image principale (1 à 2)',
+        secondaryZoom: 'Zoom de l’image secondaire (1 à 2)',
+        mobileImages: 'Images sur mobile et tablette',
+        mobilePhotoHeight: 'Hauteur des images sur mobile et tablette',
+        editorialShare: 'Part éditoriale en % (25 à 55)',
+        secondaryShare: 'Part de la photo secondaire en % (10 à 35)',
+        cutAngle: 'Inclinaison en degrés (0 à 30)',
+        dividerWidth: 'Largeur de la séparation',
+        dividerFrom: 'Couleur haute de la séparation',
+        dividerTo: 'Couleur basse de la séparation',
+        transitionWidth: 'Étendue du fondu en % (0 à 40)',
+        transitionOpacity: 'Opacité du fondu (0 à 1)'
+    } },
+    { title: 'Zone éditoriale', fields: {
+        backgroundColor: 'Couleur du fond',
+        eyebrowColor: 'Couleur du surtitre',
+        eyebrowSize: 'Taille du surtitre',
+        eyebrowWeight: 'Graisse du surtitre',
+        titleColor: 'Couleur du titre',
+        titleSize: 'Taille du titre',
+        titleWeight: 'Graisse du titre',
+        baselineColor: 'Couleur de l’introduction',
+        baselineSize: 'Taille de l’introduction',
+        baselineWeight: 'Graisse de l’introduction',
+        editorialWidth: 'Largeur du texte sur ordinateur',
+        editorialAlign: 'Alignement du texte',
+        editorialGap: 'Espacement des textes',
+        paddingInline: 'Marge latérale du héros',
+        paddingTop: 'Marge haute du texte',
+        paddingBottom: 'Marge basse du texte sur ordinateur',
+        minHeight: 'Hauteur minimale sur ordinateur'
+    } },
+    { title: 'Recherche', fields: {
+        searchEnabled: 'Afficher la recherche',
+        searchWidth: 'Largeur sur ordinateur',
+        searchHeight: 'Hauteur minimale',
+        searchAlign: 'Alignement horizontal',
+        searchOverlap: 'Chevauchement sur le bandeau',
+        searchGap: 'Espace sous la recherche',
+        searchBackground: 'Couleur du fond',
+        searchColor: 'Couleur du texte et de l’icône',
+        searchBorder: 'Couleur de la bordure',
+        searchRadius: 'Arrondi',
+        searchShadow: 'Ombre',
+        searchUnderline: 'Couleur du filet inférieur'
+    } },
+    { title: 'Thématiques', fields: {
+        themesEnabled: 'Afficher les thématiques',
+        themeColumns: 'Colonnes sur ordinateur (1 à 6)',
+        themeColumnsTablet: 'Colonnes sur tablette (1 à 6)',
+        themeColumnsMobile: 'Colonnes sur mobile (1 à 2)',
+        themeHeight: 'Hauteur minimale des tuiles',
+        themeBackground: 'Couleur du fond',
+        themeColumnGap: 'Espacement des colonnes',
+        themeRowGap: 'Espacement des lignes',
+        themePadding: 'Marges internes des tuiles',
+        themeRadius: 'Arrondi des tuiles',
+        iconSize: 'Largeur du support d’icône',
+        iconRadius: 'Arrondi du support d’icône',
+        labelSize: 'Taille des libellés',
+        labelColor: 'Couleur des libellés',
+        themeBorderColor: 'Couleur de la bordure',
+        themeBorderWidth: 'Épaisseur de la bordure',
+        themeHoverBackground: 'Couleur du fond au survol',
+        themeHoverBorder: 'Couleur de la bordure au survol'
+    } }
+] %}
+{% set weights = {'400': '400', '500': '500', '600': '600', '700': '700', '800': '800', '900': '900'} %}
+{% set yesNo = {1: 'Oui', 0: 'Non'} %}
+{% set choices = {
+    mobileImages: {both: 'Deux images', primary: 'Image principale seule'},
+    editorialAlign: {left: 'Gauche', center: 'Centre', right: 'Droite'},
+    searchAlign: {start: 'Gauche', center: 'Centre', end: 'Droite'},
+    searchShadow: {none: 'Aucune', light: 'Légère', medium: 'Moyenne'},
+    eyebrowWeight: weights, titleWeight: weights, baselineWeight: weights,
+    searchEnabled: yesNo, themesEnabled: yesNo
+} %}
+{% for group in groups %}
+    <details class="homepage-builder__panorama-group" {{ loop.first ? 'open' : '' }}>
+        <summary>{{ group.title }}</summary>
+        <div class="homepage-builder__grid">
+            {% for key, label in group.fields %}
+                {% set id = 'homepage-panorama-' ~ key %}
+                {% set isImage = key in ['primaryImage', 'secondaryImage'] %}
+                <div class="homepage-builder__field {{ isImage ? 'homepage-builder__field--wide' : '' }}">
+                    <label for="{{ id }}">{{ label }}</label>
+                    {% if isImage %}
+                        {% include 'admin/_homepage_image_upload.html.twig' with { target: id } only %}
+                    {% endif %}
+                    {% if choices[key] is defined %}
+                        <select id="{{ id }}" name="panorama[{{ key }}]">
+                            {% for value, option in choices[key] %}
+                                <option value="{{ value }}" {{ settings[key] == value ? 'selected' : '' }}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        <input id="{{ id }}" name="panorama[{{ key }}]" value="{{ settings[key] }}">
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </details>
+{% endfor %}

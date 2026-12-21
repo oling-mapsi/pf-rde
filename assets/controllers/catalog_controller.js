@@ -42,6 +42,36 @@ export default class extends Controller {
         }, DEBOUNCE_MS);
     }
 
+    queueSuggestions() {
+        this.dismissSuggestions();
+        this.timeout = setTimeout(() => this.fetchSuggestions(), DEBOUNCE_MS);
+    }
+
+    focusSuggestions(event) {
+        const firstLink = this.suggestionsTarget.querySelector('a');
+        if (firstLink) {
+            event.preventDefault();
+            firstLink.focus();
+        }
+    }
+
+    dismissSuggestionsOnBlur(event) {
+        if (!this.element.contains(event.relatedTarget)) {
+            this.dismissSuggestions();
+        }
+    }
+
+    dismissSuggestions(event) {
+        const wasOnSuggestion = this.suggestionsTarget.contains(document.activeElement);
+        clearTimeout(this.timeout);
+        this.suggestionFetchController?.abort();
+        this.suggestionRequestId += 1;
+        if (event && wasOnSuggestion) {
+            this.formTarget.elements.namedItem('q').focus();
+        }
+        this.suggestionsTarget.replaceChildren();
+    }
+
     async changeFilter(event) {
         if (event?.target instanceof HTMLInputElement && event.target.name === 'q') {
             return;

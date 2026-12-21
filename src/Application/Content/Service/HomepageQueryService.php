@@ -43,10 +43,12 @@ final class HomepageQueryService
         $themeCount = $sourceThemeCount > 0 ? $sourceThemeCount : $legacyThemeCount;
         $homepage = $this->homepageContentRepository->findPublishedHomepage();
         $heroThemeItems = $this->buildHeroThemeItems($homepage);
+        $historicalLimit = (int) $this->heroConfiguration->effectiveSettings($homepage)['themesDisplayLimit'];
+        $sectionThemeItems = $historicalLimit > 0 ? array_slice($heroThemeItems, 0, $historicalLimit) : $heroThemeItems;
         $sections = $this->homepageSectionRepository->findPublishedOrdered();
         $homepageSections = $sections === []
-            ? $this->buildDefaultSections($datasetCount, $themeCount, $heroThemeItems)
-            : $this->buildSectionsViewModel($sections, $datasetCount, $themeCount, $heroThemeItems);
+            ? $this->buildDefaultSections($datasetCount, $themeCount, $sectionThemeItems)
+            : $this->buildSectionsViewModel($sections, $datasetCount, $themeCount, $sectionThemeItems);
 
         return [
             'homepage' => $homepage,
@@ -67,9 +69,29 @@ final class HomepageQueryService
     {
         $title = $homepage?->getHeroTitle() ?: 'La plateforme Open Data et SIG de Routes de Guadeloupe';
         $baseline = $homepage?->getHeroBaseline() ?: 'Plateforme de référence pour la cartographie routière de la Guadeloupe. Cartothèque statique, cartes interactives, information usagers et services agents.';
+        if ($this->heroConfiguration->composition($homepage) === 'panorama') {
+            $panorama = $this->heroConfiguration->panoramaSettings($homepage);
+
+            return [
+                'composition' => 'panorama',
+                'titleLines' => $this->splitHeroTitle($this->heroConfiguration->panoramaTitle($homepage)),
+                'eyebrow' => $this->heroConfiguration->panoramaEyebrow($homepage),
+                'baseline' => $baseline,
+                'searchPlaceholder' => $homepage?->getSearchPlaceholder() ?: HomepageHeroConfigurationService::SEARCH_PLACEHOLDER,
+                'searchEnabled' => $panorama['searchEnabled'],
+                'themesEnabled' => $panorama['themesEnabled'],
+                'mobileImages' => $panorama['mobileImages'],
+                'primaryImage' => $this->heroConfiguration->panoramaImageUrl($panorama['primaryImage']),
+                'secondaryImage' => $this->heroConfiguration->panoramaImageUrl($panorama['secondaryImage']),
+                'primaryAlt' => $panorama['primaryAlt'],
+                'secondaryAlt' => $panorama['secondaryAlt'],
+                'styles' => $this->heroConfiguration->buildPanoramaStyles($homepage),
+            ];
+        }
         $settings = $this->heroConfiguration->effectiveSettings($homepage);
 
         return [
+            'composition' => 'historical',
             'title' => $title,
             'titleLines' => $this->splitHeroTitle($title),
             'eyebrow' => $homepage?->getSearchIntro(),
@@ -94,6 +116,9 @@ final class HomepageQueryService
     public function buildHeroThemeItems(?HomepageContent $homepage): array
     {
         $items = $this->buildFeaturedThemeHeroItems();
+        if ($this->heroConfiguration->composition($homepage) === 'panorama') {
+            return $items;
+        }
         $limit = (int) $this->heroConfiguration->effectiveSettings($homepage)['themesDisplayLimit'];
 
         return $limit > 0 ? array_slice($items, 0, $limit) : $items;

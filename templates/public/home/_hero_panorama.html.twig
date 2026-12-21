@@ -1,0 +1,55 @@
+<section class="home-panorama home-panorama--mobile-{{ homepageHero.mobileImages }}"
+    aria-labelledby="home-title"
+    style="{% for name, value in homepageHero.styles %}{{ name }}: {{ value }}; {% endfor %}">
+    <div class="home-panorama__banner">
+        <div class="home-panorama__editorial">
+            {% if homepageHero.eyebrow %}<p class="home-panorama__eyebrow">{{ homepageHero.eyebrow }}</p>{% endif %}
+            <h1 id="home-title">
+                {% for line in homepageHero.titleLines %}<span>{{ line }}</span>{{ not loop.last ? ' ' : '' }}{% endfor %}
+            </h1>
+            <p class="home-panorama__baseline">{{ homepageHero.baseline }}</p>
+        </div>
+        <div class="home-panorama__photos">
+            <div class="home-panorama__photo home-panorama__photo--primary">
+                <img src="{{ asset(homepageHero.primaryImage) }}" alt="{{ homepageHero.primaryAlt }}" fetchpriority="high">
+            </div>
+            <div class="home-panorama__photo home-panorama__photo--secondary">
+                <img src="{{ asset(homepageHero.secondaryImage) }}" alt="{{ homepageHero.secondaryAlt }}">
+            </div>
+        </div>
+        <div class="home-panorama__feder">
+            <img src="{{ asset('images/logo-feder-gp-clean-v2.png') }}" width="794" height="584"
+                alt="L’Europe s’engage en Guadeloupe. Région Guadeloupe. Cofinancé par l’Union européenne.">
+        </div>
+    </div>
+
+    {% if homepageHero.searchEnabled %}
+        <div class="home-panorama__search"
+            data-controller="catalog"
+            data-catalog-autocomplete-url-value="{{ path('api_catalog_autocomplete') }}"
+            data-action="focusout->catalog#dismissSuggestionsOnBlur keydown.esc->catalog#dismissSuggestions">
+            <form role="search" aria-label="Recherche principale" action="{{ path('app_data_catalog') }}" method="get" data-catalog-target="form">
+                <label class="visually-hidden" for="home-search-input">Recherche dans la cartothèque</label>
+                <input id="home-search-input" type="search" name="q" placeholder="{{ homepageHero.searchPlaceholder }}"
+                    autocomplete="off" data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
+                <button type="submit" aria-label="Lancer la recherche">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </form>
+            <ul class="home-panorama__suggestions" aria-label="Suggestions de recherche" aria-live="polite" data-catalog-target="suggestions"></ul>
+        </div>
+    {% endif %}
+
+    {% if homepageHero.themesEnabled and homeHeroThemes is not empty %}
+        <nav class="home-panorama__themes" aria-label="Thématiques du catalogue">
+            {% for theme in homeHeroThemes %}
+                <a class="home-panorama__theme" href="{{ theme.url }}" style="--theme-color: {{ theme.color }};">
+                    <span class="home-panorama__icon" aria-hidden="true">{% include 'public/home/_quick_icon.html.twig' with { icon: theme.icon|default('map') } only %}</span>
+                    <span>{{ theme.title }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+</section>

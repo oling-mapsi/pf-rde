@@ -1,3 +1,6 @@
+{% if homepageHero.composition == 'panorama' %}
+    {% include 'public/home/_hero_panorama.html.twig' %}
+{% else %}
 <div class="home-hero-kpis-shell">
     <section
         class="home-banner hero hero--standard home-banner--institutional"
@@ -51,3 +54,4 @@
         </div>
     </section>
 </div>
+{% endif %}

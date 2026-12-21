@@ -8,6 +8,79 @@ use App\Domain\Content\Entity\HomepageContent;
 
 final class HomepageHeroConfigurationService
 {
+    public const EYEBROW = 'Accéder rapidement au catalogue central des données, cartes et ressources SIG.';
+    public const SEARCH_PLACEHOLDER = 'Rechercher une thématique, une carte ou un jeu de données';
+
+    private const PANORAMA_DEFAULTS = [
+        'primaryImage' => '/images/rdg-travaux-route.jpg',
+        'secondaryImage' => '/images/home-hero-route-urbaine.webp',
+        'primaryAlt' => '',
+        'secondaryAlt' => '',
+        'primaryPosition' => '54% 54%',
+        'secondaryPosition' => '50% 50%',
+        'primaryPositionMobile' => '54% 58%',
+        'secondaryPositionMobile' => '50% 52%',
+        'primaryZoom' => '1',
+        'secondaryZoom' => '1',
+        'mobileImages' => 'both',
+        'mobilePhotoHeight' => 'clamp(11rem, 42vw, 18rem)',
+        'editorialShare' => '39.5',
+        'secondaryShare' => '20',
+        'cutAngle' => '22',
+        'dividerWidth' => '2.25rem',
+        'dividerFrom' => '#189c96',
+        'dividerTo' => '#fbd002',
+        'transitionWidth' => '11',
+        'transitionOpacity' => '1',
+        'backgroundColor' => '#f7f9fb',
+        'eyebrowColor' => '#101b3f',
+        'eyebrowSize' => 'clamp(.875rem, .98vw, 1rem)',
+        'eyebrowWeight' => '800',
+        'titleColor' => '#101b3f',
+        'titleSize' => 'clamp(1.875rem, 2.95vw, 3.45rem)',
+        'titleWeight' => '800',
+        'baselineColor' => '#17264b',
+        'baselineSize' => 'clamp(1.05rem, 1.3vw, 1.4rem)',
+        'baselineWeight' => '400',
+        'editorialWidth' => '42vw',
+        'editorialAlign' => 'left',
+        'editorialGap' => 'clamp(1.15rem, 1.4vw, 1.55rem)',
+        'paddingInline' => 'clamp(1.25rem, 3.65vw, 5rem)',
+        'paddingTop' => 'clamp(2rem, 2.55vw, 3.25rem)',
+        'paddingBottom' => '4rem',
+        'minHeight' => 'clamp(25rem, 26.5vw, 34rem)',
+        'searchEnabled' => true,
+        'searchWidth' => '61%',
+        'searchHeight' => '3.75rem',
+        'searchAlign' => 'center',
+        'searchOverlap' => '2.75rem',
+        'searchGap' => 'clamp(1.65rem, 2.85vw, 3.25rem)',
+        'searchBackground' => '#ffffff',
+        'searchColor' => '#101b3f',
+        'searchBorder' => '#9da9b7',
+        'searchRadius' => '.275rem',
+        'searchShadow' => 'light',
+        'searchUnderline' => '#0075c9',
+        'themesEnabled' => true,
+        'themeColumns' => 4,
+        'themeColumnsTablet' => 3,
+        'themeColumnsMobile' => 2,
+        'themeHeight' => 'clamp(4.5rem, 4.85vw, 5.5rem)',
+        'themeBackground' => '#f1f4f8',
+        'themeColumnGap' => 'clamp(.7rem, 1.15vw, 1.35rem)',
+        'themeRowGap' => 'clamp(.65rem, 1.05vw, 1.25rem)',
+        'themePadding' => '.625rem .65rem .625rem clamp(.8rem, 1.55vw, 1.8rem)',
+        'themeRadius' => '.3rem',
+        'iconSize' => 'clamp(2.7rem, 4.05vw, 4.6rem)',
+        'iconRadius' => '.55rem',
+        'labelSize' => 'clamp(.94rem, 1.06vw, 1.2rem)',
+        'labelColor' => '#101b3f',
+        'themeBorderColor' => 'transparent',
+        'themeBorderWidth' => '1px',
+        'themeHoverBackground' => '#e4edf7',
+        'themeHoverBorder' => '#516d90',
+    ];
+
     /** @var array<string, bool|int|string> */
     private const DEFAULTS = [
         'backgroundPosition' => 'center top',
@@ -71,15 +144,102 @@ final class HomepageHeroConfigurationService
         return array_replace(self::DEFAULTS, array_intersect_key($homepage->getHeroStyleConfig(), self::DEFAULTS));
     }
 
+    public function composition(?HomepageContent $homepage): string
+    {
+        return ($homepage?->getHeroStyleConfig()['composition'] ?? null) === 'historical' ? 'historical' : 'panorama';
+    }
+
+    /** @return array<string, bool|int|string> */
+    public function panoramaSettings(?HomepageContent $homepage): array
+    {
+        $settings = $homepage?->getHeroStyleConfig()['panorama'] ?? [];
+
+        return array_replace(self::PANORAMA_DEFAULTS, array_intersect_key($settings, self::PANORAMA_DEFAULTS));
+    }
+
+    public function panoramaTitle(?HomepageContent $homepage): string
+    {
+        $title = $homepage?->getHeroTitle();
+        if (isset($homepage?->getHeroStyleConfig()['panorama'])) {
+            return $title;
+        }
+
+        return match ($title) {
+            null, 'Bienvenue Portail SIG de Routes de Guadeloupe', 'La plateforme Open Data et SIG de Routes de Guadeloupe' => 'Bienvenue sur le portail SIG de Routes de Guadeloupe',
+            default => $title,
+        };
+    }
+
+    public function panoramaEyebrow(?HomepageContent $homepage): ?string
+    {
+        return isset($homepage?->getHeroStyleConfig()['panorama'])
+            ? $homepage->getSearchIntro()
+            : ($homepage?->getSearchIntro() ?: self::EYEBROW);
+    }
+
+    /** @return array<string, string> */
+    public function buildPanoramaStyles(?HomepageContent $homepage): array
+    {
+        $styles = [];
+        foreach ($this->panoramaSettings($homepage) as $key => $value) {
+            if (\in_array($key, ['primaryImage', 'secondaryImage', 'primaryAlt', 'secondaryAlt', 'mobileImages', 'searchEnabled', 'themesEnabled'], true)) {
+                continue;
+            }
+            $cssName = strtolower(preg_replace('/[A-Z]/', '-$0', $key));
+            $styles['--panorama-'.$cssName] = match ($key) {
+                'editorialShare', 'secondaryShare', 'transitionWidth' => $value.'%',
+                'cutAngle' => $value.'deg',
+                'searchShadow' => match ($value) {
+                    'none' => 'none',
+                    'medium' => '0 2px 12px rgb(16 27 63 / .28)',
+                    default => '0 1px 5px rgb(16 27 63 / .22)',
+                },
+                default => (string) $value,
+            };
+        }
+
+        return $styles;
+    }
+
     /** @param array<string, mixed> $input */
     public function apply(HomepageContent $homepage, array $input): void
     {
+        $config = $homepage->getHeroStyleConfig();
+        $composition = $input['composition'] ?? null;
+        if ($composition !== null) {
+            $config['composition'] = $this->normalizeChoice($composition, ['panorama', 'historical'], 'composition');
+        }
+
         $homepage
             ->setName($this->requiredText($input['name'] ?? null, 'Nom interne', 120))
             ->setHeroTitle($this->requiredText($input['heroTitle'] ?? null, 'Titre', 255))
             ->setSearchIntro($this->optionalText($input['searchIntro'] ?? null, 180))
             ->setHeroBaseline($this->optionalText($input['heroBaseline'] ?? null, 5000))
-            ->setSearchPlaceholder($this->optionalText($input['searchPlaceholder'] ?? null, 180))
+            ->setSearchPlaceholder($this->optionalText($input['searchPlaceholder'] ?? null, 180));
+
+        if ($composition === 'panorama') {
+            $config['panorama'] = $this->normalizePanoramaSettings(array_replace(
+                $this->panoramaSettings($homepage),
+                \is_array($input['panorama'] ?? null) ? $input['panorama'] : [],
+            ));
+        } else {
+            $config = array_replace($config, $this->applyHistoricalSettings($homepage, $input));
+        }
+        $homepage->setHeroStyleConfig($config);
+
+        $status = (string) ($input['status'] ?? $homepage->getStatus());
+        if (!\in_array($status, ['draft', 'published', 'archived'], true)) {
+            throw new \InvalidArgumentException('Le statut de publication est invalide.');
+        }
+        $homepage->setStatus($status);
+        if ($status === 'published' && $homepage->getPublishedAt() === null) {
+            $homepage->setPublishedAt(new \DateTimeImmutable());
+        }
+    }
+
+    private function applyHistoricalSettings(HomepageContent $homepage, array $input): array
+    {
+        $homepage
             ->setPrimaryCtaLabel($this->optionalText($input['primaryCtaLabel'] ?? null, 180))
             ->setPrimaryCtaUrl($this->normalizeUrl($input['primaryCtaUrl'] ?? null))
             ->setHeroBackgroundImagePath($this->normalizeImagePath($input['heroBackgroundImagePath'] ?? null))
@@ -118,16 +278,51 @@ final class HomepageHeroConfigurationService
             ->setHeroThemeIconMargin($this->normalizeSize($input['heroThemeIconMargin'] ?? $homepage->getHeroThemeIconMargin(), true));
 
         $styles = is_array($input['heroStyle'] ?? null) ? $input['heroStyle'] : $homepage->getHeroStyleConfig();
-        $homepage->setHeroStyleConfig($this->normalizeAdvancedSettings($styles));
 
-        $status = (string) ($input['status'] ?? $homepage->getStatus());
-        if (!\in_array($status, ['draft', 'published', 'archived'], true)) {
-            throw new \InvalidArgumentException('Le statut de publication est invalide.');
+        return $this->normalizeAdvancedSettings($styles);
+    }
+
+    private function normalizePanoramaSettings(array $input): array
+    {
+        $settings = [];
+        foreach (self::PANORAMA_DEFAULTS as $key => $default) {
+            $value = $input[$key];
+            $settings[$key] = match ($key) {
+                'primaryImage', 'secondaryImage' => $this->normalizeImagePath($value) ?? $default,
+                'primaryAlt', 'secondaryAlt' => $this->optionalText($value, 255) ?? '',
+                'primaryPosition', 'secondaryPosition', 'primaryPositionMobile', 'secondaryPositionMobile' => $this->normalizeSizeRequired($value, true, $key),
+                'mobileImages' => $this->normalizeChoice($value, ['both', 'primary'], $key),
+                'editorialShare' => $this->normalizeDecimalRange($value, 25, 55, $key),
+                'secondaryShare' => $this->normalizeDecimalRange($value, 10, 35, $key),
+                'cutAngle' => $this->normalizeDecimalRange($value, 0, 30, $key),
+                'transitionWidth' => $this->normalizeDecimalRange($value, 0, 40, $key),
+                'primaryZoom', 'secondaryZoom' => $this->normalizeDecimalRange($value, 1, 2, $key),
+                'transitionOpacity' => $this->normalizeOpacityRequired($value, $key),
+                'dividerFrom', 'dividerTo', 'backgroundColor', 'eyebrowColor', 'titleColor', 'baselineColor',
+                'searchBackground', 'searchColor', 'searchBorder', 'searchUnderline', 'themeBackground',
+                'labelColor', 'themeBorderColor', 'themeHoverBackground', 'themeHoverBorder' => $this->normalizeColorRequired($value, $key),
+                'eyebrowWeight', 'titleWeight', 'baselineWeight' => $this->normalizeChoice((string) $value, ['400', '500', '600', '700', '800', '900'], $key),
+                'editorialAlign' => $this->normalizeChoice($value, ['left', 'center', 'right'], $key),
+                'searchAlign' => $this->normalizeChoice($value, ['start', 'center', 'end'], $key),
+                'searchShadow' => $this->normalizeChoice($value, ['none', 'light', 'medium'], $key),
+                'searchEnabled', 'themesEnabled' => $this->normalizeBoolean($value),
+                'themeColumns', 'themeColumnsTablet' => $this->normalizeInteger($value, 1, 6),
+                'themeColumnsMobile' => $this->normalizeInteger($value, 1, 2),
+                default => $this->normalizeSizeRequired($value, true, $key),
+            };
         }
-        $homepage->setStatus($status);
-        if ($status === 'published' && $homepage->getPublishedAt() === null) {
-            $homepage->setPublishedAt(new \DateTimeImmutable());
+        if ((float) $settings['editorialShare'] + (float) $settings['secondaryShare'] > 85) {
+            throw new \InvalidArgumentException('Réservez au moins 15 % à la photographie principale.');
         }
+
+        return $settings;
+    }
+
+    public function panoramaImageUrl(string $path): string
+    {
+        return str_starts_with($path, '/') || preg_match('#^https?://#i', $path) === 1
+            ? $path
+            : '/uploads/content/'.$path;
     }
 
     /** @return array<string, string> */

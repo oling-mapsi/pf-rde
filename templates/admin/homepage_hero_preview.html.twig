@@ -7,7 +7,10 @@
         {{ importmap('app') }}
         {% set siteDesignStyles = app_site_design_styles() %}
         {% if siteDesignStyles is not empty %}<style>:root { {% for name, value in siteDesignStyles %}{{ name }}:{{ value }};{% endfor %} }</style>{% endif %}
-        <style>body{margin:0}.site-header{display:none!important}.home-feder-badge{display:none!important}</style>
+        {% if homepageHero.composition == 'panorama' %}
+            <link rel="stylesheet" href="{{ asset('styles/home-panorama.css') }}">
+        {% endif %}
+        <style>body{margin:0}</style>
     </head>
     <body class="home-page rdg-home">
         {% include 'public/home/_hero.html.twig' with { homepageHero: homepageHero, homeHeroThemes: homeHeroThemes } only %}

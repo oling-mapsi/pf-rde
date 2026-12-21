@@ -2,7 +2,14 @@
 
 {% block title %}Routes de Guadeloupe - Portail SIG public{% endblock %}
 
-{% block body_class %}home-page rdg-home{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+    {% if homepageHero.composition == 'panorama' %}
+        <link rel="stylesheet" href="{{ asset('styles/home-panorama.css') }}">
+    {% endif %}
+{% endblock %}
+
+{% block body_class %}home-page rdg-home{{ homepageHero.composition == 'panorama' ? ' rdg-home--panorama' : '' }}{% endblock %}
 
 {% block body %}
     {% include 'public/home/_hero.html.twig' with { homepageHero: homepageHero, homeHeroThemes: homeHeroThemes, showLoader: true } only %}

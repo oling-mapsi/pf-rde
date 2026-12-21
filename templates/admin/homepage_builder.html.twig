@@ -343,6 +343,14 @@
 
         .homepage-builder__previews { display:grid; gap:1rem; margin-top:1.25rem; grid-template-columns:minmax(0,1fr); }
         .homepage-builder__preview-frame { width:100%; min-height:36rem; border:1px solid var(--border-color); border-radius:12px; background:#fff; }
+        .homepage-builder [data-composition-fields][hidden],
+        .homepage-builder [data-historical-hero][hidden] { display: none; }
+        .homepage-builder [data-composition-fields] { min-width: 0; margin-top: 1rem; }
+        .homepage-builder__panorama-group { margin-block: .6rem; padding: .7rem; border: 1px solid var(--border-color); border-radius: 8px; }
+        .homepage-builder__panorama-group > summary { cursor: pointer; font-weight: 700; }
+        .homepage-builder__panorama-group > .homepage-builder__grid { margin-top: .75rem; }
+        .homepage-builder__preview-desktop { min-width: 0; }
+        .homepage-builder__preview-desktop > iframe { width: 1640px; height: 900px; display: block; }
         .homepage-builder__preview-frame--mobile { width:min(390px,100%); justify-self:center; }
         .homepage-builder__preview-status { color:var(--text-muted); font-size:.85rem; }
         @media (min-width: 90rem) { .homepage-builder__previews { grid-template-columns:minmax(0,1fr) 390px; } }
@@ -925,19 +933,19 @@
                 <span class="homepage-builder__accordion-chevron" aria-hidden="true">⌃</span>
             </summary>
             <div class="homepage-builder__accordion-body">
-            <nav class="homepage-builder__hero-nav" aria-label="Navigation rapide du builder">
+            <nav class="homepage-builder__hero-nav" data-historical-hero {{ heroComposition != 'historical' ? 'hidden' : '' }} aria-label="Navigation rapide du builder">
                 <a href="#homepage-title">Contenu</a>
                 <a href="#homepage-background-image">Fond</a>
                 <a href="#homepage-title-color">Typo</a>
                 <a href="#homepage-title-stroke-enabled">Contour</a>
                 <a href="#homepage-cta-label">CTA</a>
             </nav>
-            <div class="homepage-builder__hero-summary" data-hero-summary>
+            <div class="homepage-builder__hero-summary" data-historical-hero {{ heroComposition != 'historical' ? 'hidden' : '' }} data-hero-summary>
                 <span class="homepage-builder__summary-pill" data-summary-image>Sans image</span>
                 <span class="homepage-builder__summary-pill" data-summary-gradient>Fond uni</span>
                 <span class="homepage-builder__summary-pill" data-summary-stroke>Contour actif</span>
             </div>
-            <div class="homepage-builder__modebar" data-hero-modebar>
+            <div class="homepage-builder__modebar" data-historical-hero {{ heroComposition != 'historical' ? 'hidden' : '' }} data-hero-modebar>
                 <button class="homepage-builder__toggle is-active" type="button" data-mode="compact">Mode compact</button>
                 <button class="homepage-builder__toggle" type="button" data-mode="advanced">Mode avancé</button>
             </div>
@@ -945,44 +953,54 @@
             <div class="homepage-builder__hero-layout">
                 <form id="homepage-hero-form" method="post" data-hero-form>
                     <input type="hidden" name="_token" value="{{ csrf_token('homepage_builder') }}">
-                    <div class="homepage-builder__grid homepage-builder__editor" data-hero-editor>
+                    <div class="homepage-builder__grid">
+                        <div class="homepage-builder__field">
+                            <label for="homepage-composition">Composition du héros</label>
+                            <select id="homepage-composition" name="composition">
+                                <option value="panorama" {{ heroComposition == 'panorama' ? 'selected' : '' }}>Panoramique</option>
+                                <option value="historical" {{ heroComposition == 'historical' ? 'selected' : '' }}>Historique</option>
+                            </select>
+                        </div>
+                    <div class="homepage-builder__field">
+                        <label for="homepage-status">Publication</label>
+                        <select id="homepage-status" name="status">
+                            {% for value, label in {draft: 'Brouillon', published: 'Publié', archived: 'Archivé'} %}
+                                <option value="{{ value }}" {{ homepage.status == value ? 'selected' : '' }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
                     <div class="homepage-builder__field">
                         <label for="homepage-name">Nom interne</label>
                         <input id="homepage-name" name="name" value="{{ homepage.name }}">
                     </div>
                     <div class="homepage-builder__field homepage-builder__field--wide">
                         <label for="homepage-title">Titre</label>
-                        <input id="homepage-title" name="heroTitle" value="{{ homepage.heroTitle }}" required data-preview-input="title">
+                        <input id="homepage-title" name="heroTitle" value="{{ heroComposition == 'panorama' ? panoramaTitle : homepage.heroTitle }}" required data-preview-input="title">
                     </div>
                     <div class="homepage-builder__field">
                         <label for="homepage-search-intro">Libellé au-dessus</label>
-                        <input id="homepage-search-intro" name="searchIntro" value="{{ homepage.searchIntro }}" data-preview-input="eyebrow">
+                        <input id="homepage-search-intro" name="searchIntro" value="{{ heroComposition == 'panorama' ? panoramaEyebrow : homepage.searchIntro }}" data-preview-input="eyebrow">
                     </div>
                     <div class="homepage-builder__field homepage-builder__field--wide">
                         <label for="homepage-baseline">Introduction</label>
                         <textarea id="homepage-baseline" name="heroBaseline" rows="3" data-preview-input="baseline">{{ homepage.heroBaseline }}</textarea>
                     </div>
                     <div class="homepage-builder__field homepage-builder__field--wide">
+                        <label for="homepage-search-placeholder">Placeholder de recherche</label>
+                        <input id="homepage-search-placeholder" name="searchPlaceholder" value="{{ heroComposition == 'panorama' ? panoramaPlaceholder : homepage.searchPlaceholder }}" data-preview-input="search-placeholder">
+                    </div>
+                    </div>
+                    <fieldset data-composition-fields="panorama" {{ heroComposition != 'panorama' ? 'hidden disabled' : '' }}>
+                        {% include 'admin/_homepage_panorama_fields.html.twig' with { settings: panoramaSettings } only %}
+                    </fieldset>
+                    <fieldset data-composition-fields="historical" {{ heroComposition != 'historical' ? 'hidden disabled' : '' }}>
+                    <div class="homepage-builder__grid homepage-builder__editor" data-hero-editor>
+                    <div class="homepage-builder__field homepage-builder__field--wide">
                         <div class="homepage-builder__field-head">
                             <label for="homepage-background-image">Image de fond du héros</label>
                             <button class="homepage-builder__field-action" type="button" data-clear-target="#homepage-background-image">Supprimer</button>
                         </div>
-                        <div
-                            class="homepage-builder__image-upload"
-                            data-hero-image-uploader
-                            data-upload-url="{{ path('admin_page_content_image_upload') }}"
-                            data-upload-token="{{ csrf_token('page_content_image_upload') }}"
-                        >
-                            <label class="btn btn-secondary btn-sm mb-0" for="homepage-background-image-file">Choisir une image</label>
-                            <input
-                                class="homepage-builder__file-input"
-                                id="homepage-background-image-file"
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp,image/gif"
-                                data-hero-image-upload
-                            >
-                            <span class="homepage-builder__upload-status" data-hero-image-upload-status aria-live="polite">JPG, PNG, WebP ou GIF — 5 Mo maximum.</span>
-                        </div>
+                        {% include 'admin/_homepage_image_upload.html.twig' with { target: 'homepage-background-image' } only %}
                         <input
                             id="homepage-background-image"
                             name="heroBackgroundImagePath"
@@ -1070,10 +1088,6 @@
                                 <input id="homepage-background-gradient-angle" name="heroBackgroundGradientAngle" value="{{ homepage.heroBackgroundGradientAngle }}" placeholder="135deg" data-preview-input="gradient-angle">
                             </div>
                         </div>
-                    </div>
-                    <div class="homepage-builder__field homepage-builder__field--wide">
-                        <label for="homepage-search-placeholder">Placeholder de recherche</label>
-                        <input id="homepage-search-placeholder" name="searchPlaceholder" value="{{ homepage.searchPlaceholder }}" data-preview-input="search-placeholder">
                     </div>
                     <div class="homepage-builder__field">
                         <div class="homepage-builder__field-head">
@@ -1198,14 +1212,6 @@
                         <label for="homepage-cta-url">URL du bouton</label>
                         <input id="homepage-cta-url" name="primaryCtaUrl" value="{{ homepage.primaryCtaUrl }}">
                     </div>
-                    <div class="homepage-builder__field" data-hero-advanced>
-                        <label for="homepage-status">Publication</label>
-                        <select id="homepage-status" name="status">
-                            {% for value, label in {draft: 'Brouillon', published: 'Publié', archived: 'Archivé'} %}
-                                <option value="{{ value }}" {{ homepage.status == value ? 'selected' : '' }}>{{ label }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
                     {% for field in heroAdvancedFields %}
                         <div class="homepage-builder__field" data-hero-advanced>
                             <label for="homepage-style-{{ field.key }}">{{ field.label }}</label>
@@ -1230,12 +1236,13 @@
                         </div>
                     {% endfor %}
                     </div>
+                    </fieldset>
                     <div class="mt-3">
                         <button class="btn btn-primary" type="submit">Enregistrer le héros</button>
                     </div>
                 </form>
                 <div class="homepage-builder__previews" data-hero-previews data-preview-url="{{ previewUrl }}">
-                    <div><p class="homepage-builder__preview-status" data-preview-status>Aperçu synchronisé avec le rendu public.</p><iframe class="homepage-builder__preview-frame" title="Aperçu desktop du héros" data-preview-frame></iframe></div>
+                    <div><p class="homepage-builder__preview-status" data-preview-status>Aperçu synchronisé avec le rendu public.</p><div class="homepage-builder__preview-desktop" data-desktop-preview><iframe class="homepage-builder__preview-frame" title="Aperçu desktop du héros" data-preview-frame></iframe></div></div>
                     <div><p class="homepage-builder__preview-status">390 px</p><iframe class="homepage-builder__preview-frame homepage-builder__preview-frame--mobile" title="Aperçu mobile du héros" data-preview-frame></iframe></div>
                 </div>
             </div>
@@ -1437,9 +1444,6 @@
                 const eyebrowInput = getInput('searchIntro');
                 const baselineInput = getInput('heroBaseline');
                 const backgroundImageInput = getInput('heroBackgroundImagePath');
-                const imageUploader = document.querySelector('[data-hero-image-uploader]');
-                const imageUploadInput = document.querySelector('[data-hero-image-upload]');
-                const imageUploadStatus = document.querySelector('[data-hero-image-upload-status]');
                 const backgroundColorInput = getInput('heroBackgroundColor');
                 const gradientEnabledInput = getInput('heroBackgroundUseGradient');
                 const gradientFromInput = getInput('heroBackgroundGradientFromColor');
@@ -1532,13 +1536,6 @@
                     ];
                     const sections = [
                         {
-                            key: 'content',
-                            title: 'Contenu',
-                            help: 'Structure du message éditorial et des textes visibles en premier.',
-                            fields: ['homepage-name', 'homepage-title', 'homepage-search-intro', 'homepage-baseline'],
-                            advanced: ['homepage-name'],
-                        },
-                        {
                             key: 'background',
                             title: 'Fond',
                             help: 'Image, fond uni et dégradé du hero.',
@@ -1549,8 +1546,8 @@
                             key: 'typo',
                             title: 'Typo',
                             help: 'Couleurs et tailles du libellé, du titre et de l’introduction.',
-                            fields: ['homepage-search-placeholder', 'homepage-eyebrow-color', 'homepage-title-color', 'homepage-baseline-color', 'homepage-title-size', 'homepage-baseline-size'],
-                            advanced: ['homepage-search-placeholder', 'homepage-baseline-size'],
+                            fields: ['homepage-eyebrow-color', 'homepage-title-color', 'homepage-baseline-color', 'homepage-title-size', 'homepage-baseline-size'],
+                            advanced: ['homepage-baseline-size'],
                         },
                         {
                             key: 'stroke',
@@ -1625,9 +1622,8 @@
                     editor.appendChild(fragment);
 
                     const sectionDefaultMap = {
-                        content: ['name', 'heroTitle', 'searchIntro', 'heroBaseline'],
                         background: ['heroBackgroundImagePath', 'heroBackgroundColor', 'heroBackgroundUseGradient', 'heroBackgroundGradientFromColor', 'heroBackgroundGradientViaColor', 'heroBackgroundGradientToColor', 'heroBackgroundGradientAngle'],
-                        typo: ['searchPlaceholder', 'heroEyebrowColor', 'heroTitleColor', 'heroBaselineColor', 'heroTitleFontSize', 'heroBaselineFontSize'],
+                        typo: ['heroEyebrowColor', 'heroTitleColor', 'heroBaselineColor', 'heroTitleFontSize', 'heroBaselineFontSize'],
                         stroke: ['heroTitleStrokeEnabled', 'heroTitleStrokeColor', 'heroTitleStrokeWidth', 'heroTitleStrokeOpacity'],
                         cta: ['primaryCtaLabel', 'primaryCtaUrl'],
                         themes: [],
@@ -1707,65 +1703,67 @@
                     refreshColorPreviews();
                 };
 
-                const setImageUploadStatus = (message, state = '') => {
-                    if (!imageUploadStatus) {
-                        return;
-                    }
-                    imageUploadStatus.textContent = message;
-                    imageUploadStatus.dataset.state = state;
-                };
+                heroForm.querySelectorAll('[data-hero-image-uploader]').forEach((imageUploader) => {
+                    const imageUploadInput = imageUploader.querySelector('[data-hero-image-upload]');
+                    const imageUploadStatus = imageUploader.querySelector('[data-hero-image-upload-status]');
+                    const pathInput = document.getElementById(imageUploader.dataset.uploadTarget);
+                    const setImageUploadStatus = (message, state = '') => {
+                        imageUploadStatus.textContent = message;
+                        imageUploadStatus.dataset.state = state;
+                    };
 
-                imageUploadInput?.addEventListener('change', async () => {
-                    const file = imageUploadInput.files?.[0];
-                    if (!file || !imageUploader || !backgroundImageInput) {
-                        return;
-                    }
-
-                    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
-                        setImageUploadStatus('Format refusé. Utilisez une image JPG, PNG, WebP ou GIF.', 'error');
-                        imageUploadInput.value = '';
-                        return;
-                    }
-
-                    if (file.size > 5_242_880) {
-                        setImageUploadStatus('Image trop volumineuse : 5 Mo maximum.', 'error');
-                        imageUploadInput.value = '';
-                        return;
-                    }
-
-                    const payload = new FormData();
-                    payload.append('file', file);
-                    imageUploadInput.disabled = true;
-                    imageUploader.classList.add('is-uploading');
-                    setImageUploadStatus('Téléversement en cours…');
-
-                    try {
-                        const response = await fetch(imageUploader.dataset.uploadUrl, {
-                            method: 'POST',
-                            headers: { 'X-CSRF-TOKEN': imageUploader.dataset.uploadToken || '' },
-                            body: payload,
-                        });
-                        const result = await response.json().catch(() => ({}));
-                        if (!response.ok) {
-                            throw new Error(result.error || 'Impossible de téléverser cette image.');
+                    imageUploadInput?.addEventListener('change', async () => {
+                        const file = imageUploadInput.files?.[0];
+                        if (!file) {
+                            return;
                         }
 
-                        const imageUrl = result.url || result.location;
-                        if (!imageUrl) {
-                            throw new Error('Le serveur n’a pas retourné le chemin de l’image.');
+                        if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+                            setImageUploadStatus('Format refusé. Utilisez une image JPG, PNG, WebP ou GIF.', 'error');
+                            imageUploadInput.value = '';
+                            return;
                         }
 
-                        backgroundImageInput.value = imageUrl;
-                        backgroundImageInput.dispatchEvent(new Event('input', { bubbles: true }));
-                        backgroundImageInput.dispatchEvent(new Event('change', { bubbles: true }));
-                        setImageUploadStatus('Image importée. Enregistre le héros pour la publier.', 'success');
-                    } catch (error) {
-                        setImageUploadStatus(error.message || 'Impossible de téléverser cette image.', 'error');
-                    } finally {
-                        imageUploadInput.disabled = false;
-                        imageUploadInput.value = '';
-                        imageUploader.classList.remove('is-uploading');
-                    }
+                        if (file.size > 5_242_880) {
+                            setImageUploadStatus('Image trop volumineuse : 5 Mo maximum.', 'error');
+                            imageUploadInput.value = '';
+                            return;
+                        }
+
+                        const payload = new FormData();
+                        payload.append('file', file);
+                        imageUploadInput.disabled = true;
+                        imageUploader.classList.add('is-uploading');
+                        setImageUploadStatus('Téléversement en cours…');
+
+                        try {
+                            const response = await fetch(imageUploader.dataset.uploadUrl, {
+                                method: 'POST',
+                                headers: { 'X-CSRF-TOKEN': imageUploader.dataset.uploadToken || '' },
+                                body: payload,
+                            });
+                            const result = await response.json().catch(() => ({}));
+                            if (!response.ok) {
+                                throw new Error(result.error || 'Impossible de téléverser cette image.');
+                            }
+
+                            const imageUrl = result.url || result.location;
+                            if (!imageUrl) {
+                                throw new Error('Le serveur n’a pas retourné le chemin de l’image.');
+                            }
+
+                            pathInput.value = imageUrl;
+                            pathInput.dispatchEvent(new Event('input', { bubbles: true }));
+                            pathInput.dispatchEvent(new Event('change', { bubbles: true }));
+                            setImageUploadStatus('Image importée. Enregistre le héros pour la publier.', 'success');
+                        } catch (error) {
+                            setImageUploadStatus(error.message || 'Impossible de téléverser cette image.', 'error');
+                        } finally {
+                            imageUploadInput.disabled = false;
+                            imageUploadInput.value = '';
+                            imageUploader.classList.remove('is-uploading');
+                        }
+                    });
                 });
 
                 heroForm.querySelectorAll('input, textarea, select').forEach((field) => {
@@ -1841,12 +1839,30 @@
                     });
                 });
 
+                const composition = getInput('composition');
+                const updateComposition = () => {
+                    heroForm.querySelectorAll('[data-composition-fields]').forEach((fieldset) => {
+                        fieldset.hidden = fieldset.disabled = fieldset.dataset.compositionFields !== composition.value;
+                    });
+                    document.querySelectorAll('[data-historical-hero]').forEach((element) => {
+                        element.hidden = composition.value !== 'historical';
+                    });
+                };
+                composition.addEventListener('change', updateComposition);
+                updateComposition();
+
                 switchEditorMode('compact');
                 refreshHeroFormState();
 
                 const previewRoot = document.querySelector('[data-hero-previews]');
                 const previewFrames = [...document.querySelectorAll('[data-preview-frame]')];
                 const previewStatus = document.querySelector('[data-preview-status]');
+                const desktopPreview = previewRoot.querySelector('[data-desktop-preview]');
+                const desktopFrame = desktopPreview.querySelector('iframe');
+                new ResizeObserver(([entry]) => {
+                    const scale = Math.min(1, entry.contentRect.width / 1640);
+                    desktopFrame.style.zoom = scale;
+                }).observe(desktopPreview);
                 let previewTimer;
                 let previewController;
                 const refreshPreview = () => {

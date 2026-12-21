@@ -733,7 +733,7 @@ class HomepageContent
         return $this->heroStyleConfig;
     }
 
-    /** @param array<string, bool|int|string|null> $heroStyleConfig */
+    /** @param array<string, bool|int|string|array<string, bool|int|string>|null> $heroStyleConfig */
     public function setHeroStyleConfig(array $heroStyleConfig): static
     {
         $this->heroStyleConfig = $heroStyleConfig;
