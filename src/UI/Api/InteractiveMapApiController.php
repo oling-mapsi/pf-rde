@@ -8,6 +8,7 @@ use App\Application\Access\Service\VisibilityScopeResolver;
 use App\Application\Cartography\Service\InteractiveMapMockDataService;
 use App\Application\Interop\Sig\SigHealthcheckService;
 use App\Domain\Cartography\Entity\MapLayer;
+use App\Infrastructure\Repository\CatalogAttachmentRepository;
 use App\Infrastructure\Repository\InteractiveMapRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -35,11 +36,10 @@ final class InteractiveMapApiController extends AbstractController
         InteractiveMapRepository $repository,
         SigHealthcheckService $sigHealthcheckService,
         InteractiveMapMockDataService $dataService,
+        CatalogAttachmentRepository $attachments,
     ): JsonResponse {
-        $map = $repository->findOnePublishedVisibleBySlug(
-            $slug,
-            $this->visibilityScopeResolver->resolveForUser($this->getUser()),
-        );
+        $scopes = $this->visibilityScopeResolver->resolveForUser($this->getUser());
+        $map = $repository->findOnePublishedVisibleBySlug($slug, $scopes);
         if ($map === null) {
             return $this->json(['message' => 'Carte interactive introuvable.'], 404);
         }
@@ -90,7 +90,8 @@ final class InteractiveMapApiController extends AbstractController
         return $this->json([
             ...$payload,
             'healthchecks' => $healthchecks,
-        ]);
+            'serviceLayers' => $attachments->findMapLayers($map, $scopes),
+        ])->setPrivate();
     }
 
     #[Route('/{slug}/features', name: 'features', methods: ['GET'])]

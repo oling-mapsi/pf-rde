@@ -9,6 +9,8 @@ use App\Domain\Cartography\Entity\DataSource;
 use App\Infrastructure\Repository\DataSourceRepository;
 use App\Infrastructure\Repository\StaticMapRepository;
 use App\Infrastructure\Repository\TaxonomyTermRepository;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -70,6 +72,13 @@ final class DataSourceCrudController extends AbstractCrudController
             ->add('theme')
             ->add('categories')
             ->add('serviceEndpoint');
+    }
+
+    public function configureActions(Actions $actions): Actions
+    {
+        return $actions->add(Crud::PAGE_EDIT, Action::new('catalogAttachments', 'Sources associées', 'fa fa-paperclip')
+            ->renderAsLink()
+            ->linkToRoute('admin_catalog_attachments', static fn (DataSource $entry): array => ['entryId' => $entry->getId()]));
     }
 
     public function configureFields(string $pageName): iterable
@@ -135,7 +144,7 @@ final class DataSourceCrudController extends AbstractCrudController
         yield $this->forTypes(
             TextField::new('filePath', 'Fichier')
                 ->hideOnIndex()
-                ->setHelp('Chemin public du fichier à télécharger. Exemples: /files/datasets/comptages.csv ou /files/datasets/ouvrages.gpkg.'),
+                ->setHelp('Pour un fichier public, indiquez par exemple /files/datasets/comptages.csv. Pour un fichier réservé déposé dans var/uploads/catalogue, indiquez private:comptages.csv.'),
             [DataSource::TYPE_DATA_FILE, DataSource::TYPE_STATIC_MAP]
         );
         yield $this->forTypes(

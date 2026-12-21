@@ -9,6 +9,8 @@ use Symfony\Component\HttpFoundation\Request;
 
 final class DataCatalogSearchCriteria
 {
+    public const VIEWS = ['cards' => 'Cartes', 'list' => 'Liste', 'table' => 'Tableau'];
+
     private const LEGACY_TYPE_ALIASES = [
         'static' => DataSource::TYPE_STATIC_MAP,
         'interactive' => DataSource::TYPE_CARTOGRAPHY_LINK,
@@ -24,6 +26,7 @@ final class DataCatalogSearchCriteria
         public readonly array $categories,
         public readonly int $page,
         public readonly int $perPage,
+        public readonly string $view = 'list',
     ) {
     }
 
@@ -48,6 +51,7 @@ final class DataCatalogSearchCriteria
 
         $page = max(1, (int) $request->query->get('page', 1));
         $perPage = min(24, max(1, (int) $request->query->get('per_page', 9)));
+        $view = $rawParams['view'] ?? null;
 
         return new self(
             query: $query !== '' ? $query : null,
@@ -56,6 +60,7 @@ final class DataCatalogSearchCriteria
             categories: $categories,
             page: $page,
             perPage: $perPage,
+            view: \is_string($view) && isset(self::VIEWS[$view]) ? $view : 'list',
         );
     }
 

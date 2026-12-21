@@ -9,18 +9,23 @@ use App\Application\Cartography\DTO\DataCatalogSearchCriteria;
 use App\Application\Cartography\Service\DataCatalogService;
 use App\Domain\Access\Entity\User;
 use App\Domain\Access\Entity\UserFavorite;
+use App\Domain\Access\VisibilityScope;
+use App\Domain\Cartography\Entity\CatalogAttachment;
 use App\Domain\Cartography\Entity\DatasetResource;
 use App\Domain\Cartography\Entity\DataSource;
 use App\Application\Interop\Sig\SigHealthcheckService;
+use App\Infrastructure\Repository\CatalogAttachmentRepository;
 use App\Infrastructure\Repository\DataSourceRepository;
 use App\Infrastructure\Repository\InteractiveMapRepository;
 use App\Infrastructure\Repository\StaticMapRepository;
 use App\Infrastructure\Repository\UserFavoriteRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class CartographyController extends AbstractController
@@ -83,19 +88,27 @@ final class CartographyController extends AbstractController
     }
 
     #[Route('/donnees-cartes/source/{slug}', name: 'app_data_source_show', methods: ['GET'])]
+    #[Route('/admin/catalogue/apercu/{slug}', name: 'admin_catalog_preview', methods: ['GET'])]
     public function dataSourceShow(
         string $slug,
         Request $request,
         DataSourceRepository $repository,
+        CatalogAttachmentRepository $attachments,
     ): Response
     {
         $allowedScopes = $this->visibilityScopeResolver->resolveForUser($this->getUser());
-        $source = $repository->findOnePublishedVisibleBySlug(
-            $slug,
-            $allowedScopes,
-        );
+        $preview = $request->attributes->get('_route') === 'admin_catalog_preview';
+        if ($preview) {
+            $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        }
+
+        $source = $preview ? $repository->findOneBy(['slug' => $slug]) : $repository->findOnePublishedVisibleBySlug($slug, $allowedScopes);
         if ($source === null) {
             throw $this->createNotFoundException('Source de données introuvable.');
+        }
+        if ($preview) {
+            $scopes = VisibilityScope::all();
+            $allowedScopes = array_slice($scopes, 0, (int) array_search($source->getVisibilityScope(), $scopes, true) + 1);
         }
 
         $primaryAccess = $this->resolveSourcePrimaryAccess(
@@ -104,11 +117,45 @@ final class CartographyController extends AbstractController
             $request->getHost(),
         );
 
+        $related = [];
+        $interactiveMap = $source->getLinkedInteractiveMap();
+        foreach ($attachments->findForEntry($source, $allowedScopes, $preview) as $attachment) {
+            if ($attachment->usage === CatalogAttachment::LAYER && ($attachment->getLayerUrl() === null
+                || $interactiveMap?->getStatus() !== 'published' || !\in_array($interactiveMap->getVisibilityScope(), $allowedScopes, true))) {
+                continue;
+            }
+
+            $related[$attachment->usage][] = [
+                'source' => $attachment->source,
+                'layerName' => $attachment->layerName,
+                'access' => $attachment->usage === CatalogAttachment::DOWNLOAD
+                    ? $this->resolveSourcePrimaryAccess($attachment->source, $allowedScopes, $request->getHost()) : null,
+            ];
+        }
+
         return $this->render('public/catalog/source_show.html.twig', [
             'source' => $source,
             'primaryAccess' => $primaryAccess,
-            'favoriteMeta' => $this->buildFavoriteMeta(UserFavorite::KIND_DATA_SOURCE, $source->getSlug()),
-        ]);
+            'related' => $related,
+            'preview' => $preview,
+            'favoriteMeta' => $preview ? ['enabled' => false] : $this->buildFavoriteMeta(UserFavorite::KIND_DATA_SOURCE, $source->getSlug()),
+        ])->setPrivate();
+    }
+
+    #[Route('/donnees-cartes/source/{slug}/fichier', name: 'app_data_source_file', methods: ['GET'])]
+    public function sourceFile(string $slug, DataSourceRepository $repository): BinaryFileResponse
+    {
+        $scopes = $this->visibilityScopeResolver->resolveForUser($this->getUser());
+        $source = $repository->findOnePublishedVisibleBySlug($slug, $scopes);
+        $path = $source === null ? null : $this->privateSourcePath($source);
+        if ($path === null) {
+            throw $this->createNotFoundException('Fichier introuvable.');
+        }
+
+        $response = new BinaryFileResponse($path);
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT);
+
+        return $response->setPrivate();
     }
 
     #[Route('/cartotheque/{slug}', name: 'app_static_map_show', methods: ['GET'])]
@@ -135,8 +182,10 @@ final class CartographyController extends AbstractController
     #[Route('/cartes-interactives/{slug}', name: 'app_interactive_map_show', methods: ['GET'])]
     public function interactiveShow(
         string $slug,
+        Request $request,
         InteractiveMapRepository $repository,
         SigHealthcheckService $sigHealthcheckService,
+        CatalogAttachmentRepository $attachments,
     ): Response {
         $allowedScopes = $this->visibilityScopeResolver->resolveForUser($this->getUser());
         $map = $repository->findOnePublishedVisibleBySlug(
@@ -156,12 +205,16 @@ final class CartographyController extends AbstractController
             }
         }
 
+        $attachedLayers = $attachments->findMapLayers($map, $allowedScopes);
+        $request->attributes->set('catalog_map_service_urls', array_column($attachedLayers, 'url'));
+
         return $this->render('public/interactive/show.html.twig', [
             'map' => $map,
             'healthchecks' => $health,
             'degradedMode' => $isDegradedMode,
+            'attachedLayers' => $attachedLayers,
             'favoriteMeta' => $this->buildFavoriteMeta(UserFavorite::KIND_INTERACTIVE_MAP, $map->getSlug()),
-        ]);
+        ])->setPrivate();
     }
 
     /**
@@ -225,6 +278,13 @@ final class CartographyController extends AbstractController
         }
 
         if ($sourceType === DataSource::TYPE_DATA_FILE || $sourceType === DataSource::TYPE_STATIC_MAP) {
+            if (str_starts_with(trim((string) $source->getFilePath()), 'private:')) {
+                return $this->privateSourcePath($source) === null ? null : [
+                    'url' => $this->generateUrl('app_data_source_file', ['slug' => $source->getSlug()]),
+                    'label' => 'Télécharger le fichier',
+                    'download' => true,
+                ];
+            }
             if ($filePath !== null && $this->isResourceLinkAvailable($filePath)) {
                 return [
                     'url' => $filePath,
@@ -279,6 +339,19 @@ final class CartographyController extends AbstractController
         }
 
         return null;
+    }
+
+    private function privateSourcePath(DataSource $source): ?string
+    {
+        $file = trim((string) $source->getFilePath());
+        if (!str_starts_with($file, 'private:') || str_contains($file, "\0")) {
+            return null;
+        }
+
+        $root = realpath($this->getParameter('kernel.project_dir').'/var/uploads/catalogue');
+        $path = $root === false ? false : realpath($root.'/'.substr($file, strlen('private:')));
+
+        return $path !== false && str_starts_with($path, $root.'/') && is_file($path) && is_readable($path) ? $path : null;
     }
 
     /** @param list<string> $localHosts */

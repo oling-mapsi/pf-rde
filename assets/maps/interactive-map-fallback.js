@@ -1,3 +1,5 @@
+import { addCatalogServiceLayer } from './catalog-service-layer.js';
+
 (() => {
     const root = document.querySelector('[data-controller~="interactive-map"]');
     if (!root) {
@@ -8,6 +10,7 @@
     const canvasEl = root.querySelector('[data-interactive-map-target="canvas"]');
     const resultCountEl = root.querySelector('[data-interactive-map-target="resultCount"]');
     const legendListEl = root.querySelector('[data-interactive-map-target="legendList"]');
+    const layerListEl = root.querySelector('[data-interactive-map-target="layerList"]');
     const featureInfoEl = root.querySelector('[data-interactive-map-target="featureInfo"]');
     const searchInputEl = root.querySelector('[data-interactive-map-target="searchInput"]');
     const statusFilterEl = root.querySelector('[data-interactive-map-target="statusFilter"]');
@@ -319,6 +322,21 @@
         });
 
         map.addControl(new window.maplibregl.NavigationControl(), 'top-right');
+        map.on('load', () => {
+            for (const layer of bootstrap.serviceLayers ?? []) {
+                const toggle = addCatalogServiceLayer(map, layer, layer.visibleByDefault);
+                const row = [...(layerListEl?.querySelectorAll('[data-catalog-layer]') ?? [])]
+                    .find((item) => item.dataset.catalogLayer === layer.id);
+                if (row) {
+                    const input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.checked = layer.visibleByDefault;
+                    input.setAttribute('aria-label', layer.label);
+                    input.addEventListener('change', () => toggle(input.checked));
+                    row.prepend(input, ' ');
+                }
+            }
+        });
 
         const refresh = async () => {
             const payload = await fetchJson(buildFeatureUrl(activeLayerIds));

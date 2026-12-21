@@ -45,6 +45,13 @@ final class SecurityHeadersSubscriber implements EventSubscriberInterface
         ];
         $imageSources = ["'self'", 'data:', 'https:', 'blob:'];
 
+        foreach ($event->getRequest()->attributes->get('catalog_map_service_urls', []) as $url) {
+            $origin = $this->trustedOrigin($url);
+            if ($origin !== null) {
+                $connectSources[] = $origin;
+            }
+        }
+
         $matomoOrigin = $this->trustedOrigin($this->matomoBaseUrl);
         if ($this->matomoEnabled && $matomoOrigin !== null) {
             $scriptSources[] = $matomoOrigin;

@@ -1,0 +1,59 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Sources associées{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-secondary" href="{{ path('admin_dashboard_data_source_edit', {entityId: entry.id}) }}">Retour à la fiche</a>
+    <a class="btn btn-secondary" href="{{ path('admin_catalog_preview', {slug: entry.slug}) }}" target="_blank" rel="noopener">Aperçu de la fiche</a>
+{% endblock %}
+
+{% block main %}
+    <h2 class="h4">{{ entry.title }}</h2>
+    <p>Choisissez une source du catalogue. Sa fiche, ses fichiers et ses droits sont partagés entre tous ses rattachements.</p>
+
+    {% if attachments %}
+        <div class="table-responsive mb-4">
+            <table class="table">
+                <thead>
+                    <tr><th>Source</th><th>Usage</th><th>Ordre</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for attachment in attachments %}
+                        {% set editUrl = ea_url().setRoute('admin_catalog_attachments', {entryId: entry.id, attachmentId: attachment.id}) %}
+                        <tr>
+                            <td>
+                                <a href="{{ path('admin_dashboard_data_source_edit', {entityId: attachment.source.id}) }}">{{ attachment.source.title }}</a>
+                                <small class="d-block text-muted">
+                                    {{ scopeLabels[attachment.source.visibilityScope] ?? attachment.source.visibilityScope }}
+                                    {% if attachment.source.status != 'published' %} · Hors publication{% endif %}
+                                </small>
+                            </td>
+                            <td>
+                                {{ usageLabels[attachment.usage] }}
+                                {% if attachment.layerName %}<small class="d-block">{{ attachment.layerName }}</small>{% endif %}
+                            </td>
+                            <td>{{ attachment.position }}</td>
+                            <td>
+                                <a class="btn btn-link btn-sm" href="{{ editUrl }}">Modifier</a>
+                                <form class="d-inline" method="post" action="{{ editUrl }}">
+                                    <input type="hidden" name="remove_attachment" value="{{ csrf_token('catalog_attachment_remove_' ~ attachment.id) }}">
+                                    <button class="btn btn-link btn-sm text-danger" type="submit">Détacher</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+    <section class="mt-4 col-lg-8">
+        <h3 class="h5">{{ edited ? 'Modifier le rattachement' : 'Associer une source' }}</h3>
+        {% form_theme attachmentForm '@EasyAdmin/crud/form_theme.html.twig' %}
+        {{ form_start(attachmentForm) }}
+            {{ form_widget(attachmentForm) }}
+            <button type="submit" class="btn btn-primary">{{ edited ? 'Enregistrer' : 'Associer' }}</button>
+            {% if edited %}<a class="btn btn-link" href="{{ indexUrl }}">Annuler</a>{% endif %}
+        {{ form_end(attachmentForm) }}
+    </section>
+{% endblock %}

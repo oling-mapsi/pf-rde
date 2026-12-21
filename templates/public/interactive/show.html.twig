@@ -21,7 +21,7 @@
                     <span>Carte interactive</span>
                 </p>
                 <p class="card__meta">
-                    <span class="badge badge--theme">{{ map.layers|length }} couche(s)</span>
+                    <span class="badge badge--theme">{{ map.layers|length + attachedLayers|length }} couche(s)</span>
                     <span class="badge badge--neutral">{{ map.publishedAt ? map.publishedAt|date('d/m/Y') : 'Brouillon' }}</span>
                 </p>
                 <h1 class="page-header__title">{{ map.title }}</h1>
@@ -132,9 +132,16 @@
                                     <strong>{{ layer.label }}</strong><br>
                                     <small>{{ layer.layerType|upper }}{% if layer.serviceLayerName %} - {{ layer.serviceLayerName }}{% endif %}</small>
                                 </li>
-                            {% else %}
-                                <li>Aucune couche configurée.</li>
                             {% endfor %}
+                            {% for layer in attachedLayers %}
+                                <li data-catalog-layer="{{ layer.id }}">
+                                    <strong>{{ layer.label }}</strong><br>
+                                    <small>{{ layer.serviceType|upper }} · {{ layer.serviceLayerName }}</small>
+                                </li>
+                            {% endfor %}
+                            {% if map.layers is empty and attachedLayers is empty %}
+                                <li>Aucune couche configurée.</li>
+                            {% endif %}
                         </ul>
                     </div>
 
@@ -167,5 +174,5 @@
         </div>
     </section>
 
-    <script src="{{ asset('js/interactive-map-fallback.js') }}" defer></script>
+    <script src="{{ asset('maps/interactive-map-fallback.js') }}" type="module"></script>
 {% endblock %}

@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { addCatalogServiceLayer } from '../maps/catalog-service-layer.js';
 
 const SEARCH_DEBOUNCE_MS = 260;
 const MAPLIBRE_JS_URL = '/vendor/maplibre/maplibre-gl-csp.js';
@@ -34,6 +35,7 @@ export default class extends Controller {
         this.layerConfigs = [];
         this.activeLayerIds = new Set();
         this.layerSources = new Map();
+        this.serviceLayerToggles = new Map();
         this.basemapData = EMPTY_FEATURE_COLLECTION;
         this.basemapConfig = null;
         this.searchTimer = null;
@@ -114,7 +116,7 @@ export default class extends Controller {
         } else {
             this.basemapData = EMPTY_FEATURE_COLLECTION;
         }
-        this.layerConfigs = Array.isArray(payload.layers) ? payload.layers : [];
+        this.layerConfigs = [...(payload.layers ?? []), ...(payload.serviceLayers ?? [])];
         this.activeLayerIds = new Set(
             this.layerConfigs
                 .filter((layer) => Boolean(layer.visibleByDefault))
@@ -422,6 +424,11 @@ export default class extends Controller {
                 continue;
             }
 
+            if (layerConfig.serviceType) {
+                this.serviceLayerToggles.set(layerId, addCatalogServiceLayer(this.map, layerConfig, this.activeLayerIds.has(layerId)));
+                continue;
+            }
+
             const sourceId = `${layerId}-source`;
             const mapLayerId = `${layerId}-layer`;
 
@@ -568,7 +575,7 @@ export default class extends Controller {
         if (activeLayerIds.length === 0) {
             this.clearAllSources();
             this.renderResultCount(0);
-            this.setStatus('Aucune couche active.');
+            this.setStatus(this.activeLayerIds.size ? 'Couche de service active.' : 'Aucune couche active.');
             return;
         }
 
@@ -628,8 +635,16 @@ export default class extends Controller {
     }
 
     async refreshLegend() {
+        const activeLayerIds = this.getActiveLayerIds();
+        if (activeLayerIds.length === 0) {
+            if (this.hasLegendListTarget) {
+                this.legendListTarget.innerHTML = '<li>Aucune légende disponible.</li>';
+            }
+            return;
+        }
+
         const params = new URLSearchParams();
-        for (const layerId of this.getActiveLayerIds()) {
+        for (const layerId of activeLayerIds) {
             params.append('layers[]', layerId);
         }
 
@@ -731,13 +746,15 @@ export default class extends Controller {
                 const layerId = String(layer.id || '');
                 const checked = this.activeLayerIds.has(layerId) ? 'checked' : '';
                 const label = this.escapeHtml(String(layer.label || layerId));
-                const geometryType = this.escapeHtml(String(layer.geometryType || 'line'));
+                const layerDetails = layer.serviceType
+                    ? `${layer.serviceType.toUpperCase()} · ${layer.serviceLayerName}`
+                    : String(layer.geometryType || 'line').toUpperCase();
 
                 return `
                     <li>
                         <label class="map-layer-toggle">
                             <input type="checkbox" data-layer-id="${this.escapeHtml(layerId)}" ${checked}>
-                            <span><strong>${label}</strong><br><small>${geometryType.toUpperCase()}</small></span>
+                            <span><strong>${label}</strong><br><small>${this.escapeHtml(layerDetails)}</small></span>
                         </label>
                     </li>
                 `;
@@ -763,7 +780,15 @@ export default class extends Controller {
                     this.activeLayerIds.delete(layerId);
                 }
 
-                this.refreshDataAndLegend();
+                const serviceToggle = this.serviceLayerToggles.get(layerId);
+                if (serviceToggle) {
+                    serviceToggle(target.checked);
+                    if (this.getActiveLayerIds().length === 0) {
+                        this.setStatus(this.activeLayerIds.size ? 'Couche de service active.' : 'Aucune couche active.');
+                    }
+                } else if (this.layerSources.has(layerId)) {
+                    this.refreshDataAndLegend();
+                }
             });
         });
     }
@@ -856,7 +881,7 @@ export default class extends Controller {
     }
 
     getActiveLayerIds() {
-        return Array.from(this.activeLayerIds.values());
+        return Array.from(this.activeLayerIds).filter((id) => this.layerSources.has(id));
     }
 
     groupFeaturesByLayer(features) {

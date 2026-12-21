@@ -163,6 +163,12 @@ final class DataCatalogService
      */
     private function compareEntries(array $left, array $right): int
     {
+        $serviceTypes = [DataSource::TYPE_WMS, DataSource::TYPE_WFS];
+        $typeComparison = \in_array($left['type'], $serviceTypes, true) <=> \in_array($right['type'], $serviceTypes, true);
+        if ($typeComparison !== 0) {
+            return $typeComparison;
+        }
+
         $leftDate = $left['entity']->getPublishedAt() ?? $left['entity']->getCreatedAt();
         $rightDate = $right['entity']->getPublishedAt() ?? $right['entity']->getCreatedAt();
 

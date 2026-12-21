@@ -58,6 +58,9 @@
             </nav>
 
             <article class="catalog-resource__panel">
+                {% if preview %}
+                    <p class="catalog-resource__note">Aperçu selon les droits de la fiche. Seules les sources publiées sont affichées.</p>
+                {% endif %}
                 <div class="catalog-resource__body{% if thumbnailSrc %} catalog-resource__body--with-preview{% endif %}">
                     <div class="catalog-resource__content">
                         <header>
@@ -153,6 +156,32 @@
                         </a>
                     {% endif %}
                 </div>
+
+                {% if related %}
+                    <section class="catalog-resource__details" aria-labelledby="related-sources-title">
+                        <h2 class="h5" id="related-sources-title">Ressources associées</h2>
+                        {% for usage, title in {download: 'Téléchargements', layer: 'Couches de la carte', link: 'À consulter'} %}
+                            {% if related[usage]|default([]) %}
+                                <h3 class="h6 mt-3">{{ title }}</h3>
+                                <ul class="catalog-detail__downloads">
+                                    {% for item in related[usage] %}
+                                        <li>
+                                            <a href="{{ path('app_data_source_show', {slug: item.source.slug}) }}">{{ item.source.title }}</a>
+                                            {% if item.layerName %}
+                                                <span>({{ item.source.sourceType|upper }} · {{ item.layerName }})</span>
+                                            {% elseif item.source.format %}
+                                                <span>({{ item.source.format|upper }})</span>
+                                            {% endif %}
+                                            {% if item.access.download|default(false) %}
+                                                <a class="ms-2" href="{{ item.access.url }}"{% if item.access.url starts with '/' %} download{% endif %} aria-label="Télécharger {{ item.source.title }}">Télécharger</a>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        {% endfor %}
+                    </section>
+                {% endif %}
 
                 <dl class="catalog-resource__facts" aria-label="Informations sur la ressource">
                     {% if license %}

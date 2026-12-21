@@ -1,61 +1,121 @@
+{% macro favorite(entry, isFavorite) %}
+    {% set label = isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' %}
+    <button type="button" class="catalog-result__favorite{{ isFavorite ? ' is-active' : '' }}"
+        data-favorite-toggle
+        data-url="{{ path('extranet_favorite_toggle', {kind: 'data_source', slug: entry.slug}) }}"
+        data-csrf="{{ csrf_token('favorite_toggle_data_source_' ~ entry.slug) }}"
+        aria-pressed="{{ isFavorite ? 'true' : 'false' }}"
+        aria-label="{{ label }}"
+        title="{{ label }}">
+        <span aria-hidden="true">{{ isFavorite ? '★' : '☆' }}</span>
+    </button>
+{% endmacro %}
+
+{% from _self import favorite %}
+{% set canFavorite = is_granted('ROLE_USER') %}
+{% set view = criteria.view %}
 {% if catalog.items is empty %}
     <div class="catalog-empty" role="status">
         <h3>Aucun résultat</h3>
         <p>Essayez un autre mot-clé ou élargissez les filtres.</p>
-        <a href="{{ path('app_data_catalog') }}">Réinitialiser les filtres</a>
+        <a href="{{ path('app_data_catalog', {view: view}) }}">Réinitialiser les filtres</a>
     </div>
 {% else %}
-    <ul class="catalog-result-list" aria-label="Ressources du catalogue">
-        {% for item in catalog.items %}
-            {% set entry = item.entity %}
-            {% set entryTypeLabel = catalog.typeLabels[item.type] ?? 'Source de données' %}
-            {% set entryUrl = path('app_data_source_show', { slug: entry.slug }) %}
-            {% set isFavorite = entry.slug in (favoriteSlugs ?? []) %}
+    {% if view == 'table' %}
+        <table class="catalog-table">
+            <caption class="visually-hidden">Ressources du catalogue</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Ressource</th>
+                    <th scope="col" class="catalog-table__type">Type</th>
+                    <th scope="col" class="catalog-table__format">Format</th>
+                    <th scope="col" class="catalog-table__theme">Thématique</th>
+                    <th scope="col" class="catalog-table__date">Publication</th>
+                    {% if canFavorite %}
+                        <th scope="col" class="catalog-table__favorite"><span class="visually-hidden">Favori</span></th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+    {% else %}
+        <ul class="catalog-result-list{% if view == 'cards' %} catalog-result-list--cards{% endif %}" aria-label="Ressources du catalogue">
+    {% endif %}
+
+    {% for item in catalog.items %}
+        {% set entry = item.entity %}
+        {% set entryTypeLabel = catalog.typeLabels[item.type] ?? 'Source de données' %}
+        {% set entryUrl = path('app_data_source_show', {slug: entry.slug}) %}
+        {% set isFavorite = entry.slug in (favoriteSlugs ?? []) %}
+        {% set isDemo = entry.metadata.demo|default(false) %}
+        {% set formatKey = entry.format|lower %}
+        {% set formatLabel = {geojson: 'GeoJSON', gpkg: 'GeoPackage', websig: 'Web', web: 'Web', 'image/jpeg': 'JPEG'}[formatKey] ?? (entry.format|upper) %}
+        {% set category = entry.categories|first %}
+        {% set categoryName = category and category.slug != 'catalogue-demo' ? category.name : '' %}
+
+        {% if view == 'table' %}
+            <tr>
+                <th scope="row">
+                    <a class="catalog-table__link" href="{{ entryUrl }}">{{ entry.title }}</a>
+                    {% if isDemo %}<span class="catalog-result__demo">Démonstration</span>{% endif %}
+                    <span class="catalog-table__details">
+                        {{ entryTypeLabel }}
+                        {% if entry.theme or categoryName %} · {{ entry.theme ?: categoryName }}{% endif %}
+                        {% if entry.publishedAt %} · <time datetime="{{ entry.publishedAt|date('Y-m-d') }}">{{ entry.publishedAt|date('d/m/Y') }}</time>{% endif %}
+                    </span>
+                </th>
+                <td class="catalog-table__type">{{ entryTypeLabel }}</td>
+                <td class="catalog-table__format">{{ formatLabel ?: '—' }}</td>
+                <td class="catalog-table__theme">{{ entry.theme ?: (categoryName ?: '—') }}</td>
+                <td class="catalog-table__date">
+                    {% if entry.publishedAt %}
+                        <time datetime="{{ entry.publishedAt|date('Y-m-d') }}">{{ entry.publishedAt|date('d/m/Y') }}</time>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                {% if canFavorite %}
+                    <td class="catalog-table__favorite">{{ favorite(entry, isFavorite) }}</td>
+                {% endif %}
+            </tr>
+        {% else %}
             {% set thumbnailSrc = entry.thumbnailPath %}
             {% if thumbnailSrc and not (thumbnailSrc starts with 'http://' or thumbnailSrc starts with 'https://' or thumbnailSrc starts with '/') %}
                 {% set thumbnailSrc = '/uploads/data-sources/' ~ thumbnailSrc %}
             {% endif %}
-            {% set category = entry.categories|first %}
-            {% set isDemo = entry.metadata.demo|default(false) %}
-            {% set formatKey = entry.format|lower %}
-            {% set formatLabel = {geojson: 'GeoJSON', gpkg: 'GeoPackage', websig: 'Web', web: 'Web'}[formatKey] ?? (entry.format|upper) %}
+            {% set summary = (entry.summary ?: entry.description)|striptags|trim %}
             <li>
                 <article class="catalog-result">
-                    <img class="catalog-result__image" src="{{ thumbnailSrc ?: asset('images/catalogue-carte-guadeloupe.webp') }}" alt="" width="160" height="96" loading="lazy">
+                    <img class="catalog-result__image" src="{{ thumbnailSrc ?: asset('images/rdg-travaux-route.jpg') }}" alt="" width="160" height="96" loading="lazy">
                     <div class="catalog-result__content">
                         <p class="catalog-result__kind">
                             {{ entryTypeLabel }}{% if formatKey and formatKey != item.type %} · {{ formatLabel }}{% endif %}
                             {% if isDemo %}<span class="catalog-result__demo">Démonstration</span>{% endif %}
                         </p>
                         <h3><a href="{{ entryUrl }}">{{ entry.title }}</a></h3>
-                        {% set summary = (entry.summary ?: entry.description)|striptags|trim %}
                         {% if summary %}<p class="catalog-result__summary">{{ summary|length > 190 ? summary|slice(0, 190) ~ '…' : summary }}</p>{% endif %}
                         <ul class="catalog-result__metadata" aria-label="Informations">
                             {% if entry.theme %}<li>{{ entry.theme }}</li>{% endif %}
-                            {% if category and category.slug != 'catalogue-demo' and category.name != entry.theme %}<li>{{ category.name }}</li>{% endif %}
+                            {% if categoryName and categoryName != entry.theme %}<li>{{ categoryName }}</li>{% endif %}
                             {% if entry.publishedAt %}
                                 <li>Publié le <time datetime="{{ entry.publishedAt|date('Y-m-d') }}">{{ entry.publishedAt|date('d/m/Y') }}</time></li>
                             {% endif %}
                         </ul>
                     </div>
-                    {% if is_granted('ROLE_USER') %}
-                        <button type="button" class="catalog-result__favorite{{ isFavorite ? ' is-active' : '' }}"
-                            data-favorite-toggle
-                            data-url="{{ path('extranet_favorite_toggle', { kind: 'data_source', slug: entry.slug }) }}"
-                            data-csrf="{{ csrf_token('favorite_toggle_data_source_' ~ entry.slug) }}"
-                            aria-pressed="{{ isFavorite ? 'true' : 'false' }}"
-                            aria-label="{{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}"
-                            title="{{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}">
-                            <span aria-hidden="true">{{ isFavorite ? '★' : '☆' }}</span>
-                        </button>
-                    {% endif %}
+                    {% if canFavorite %}{{ favorite(entry, isFavorite) }}{% endif %}
                 </article>
             </li>
-        {% endfor %}
-    </ul>
+        {% endif %}
+    {% endfor %}
+
+    {% if view == 'table' %}
+            </tbody>
+        </table>
+    {% else %}
+        </ul>
+    {% endif %}
 
     {% if catalog.totalPages > 1 %}
-        {% set query = app.request.query.all|filter((value, key) => key not in ['partial', 'ajax', 'page']) %}
+        {% set query = app.request.query.all|filter((value, key) => key not in ['partial', 'ajax', 'page', 'view'])|merge({view: view}) %}
         <nav class="catalog-pagination" aria-label="Pagination du catalogue">
             {% if catalog.page > 1 %}
                 <a data-page-link rel="prev" href="{{ path('app_data_catalog', query|merge({page: catalog.page - 1})) }}">Page précédente</a>

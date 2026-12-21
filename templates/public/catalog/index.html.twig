@@ -30,7 +30,7 @@
                             <label class="visually-hidden" for="q">Rechercher dans les données et cartes</label>
                             <div class="catalog-hero__controls">
                                 <input id="q" type="search" name="q" value="{{ criteria.query ?? '' }}" autocomplete="off"
-                                    placeholder="Mot-clé, commune, thématique…"
+                                    placeholder="Mot-clé ou commune…"
                                     data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
                                 <button type="submit" class="btn btn-primary">Rechercher</button>
                             </div>
@@ -38,7 +38,9 @@
                                 aria-live="polite" data-catalog-target="suggestions"></ul>
                         </div>
                     </div>
-                    <img class="catalog-hero__illustration" src="{{ asset('images/catalogue-carte-guadeloupe.webp') }}" alt="">
+                    <div class="catalog-hero__media">
+                        <img src="{{ asset('images/rdg-travaux-route.jpg') }}" alt="" width="648" height="367">
+                    </div>
                 </header>
 
                 <div id="catalog-panel" class="catalog-workbench">
@@ -89,7 +91,7 @@
                                         {% endfor %}
                                     </fieldset>
                                 </details>
-                                <a id="catalog-reset-link" href="{{ path('app_data_catalog') }}" data-action="catalog#dismissSuggestions">Réinitialiser les filtres</a>
+                                <a id="catalog-reset-link" href="{{ path('app_data_catalog', {view: criteria.view}) }}" data-action="catalog#dismissSuggestions">Réinitialiser les filtres</a>
                                 <noscript><button type="submit" class="btn btn-outline">Appliquer les filtres</button></noscript>
                             </div>
                         </details>
@@ -104,14 +106,36 @@
                                     {% if catalog.totalPages > 1 %} · Page {{ catalog.page }} sur {{ catalog.totalPages }}{% endif %}
                                 </p>
                             </div>
-                            <label class="catalog-toolbar__size" for="per_page">
-                                Par page
-                                <select id="per_page" name="per_page">
-                                    {% for option in [6, 9, 12, 24] %}
-                                        <option value="{{ option }}" {% if criteria.perPage == option %}selected{% endif %}>{{ option }}</option>
+                            <div class="catalog-toolbar__controls">
+                                <fieldset class="catalog-views">
+                                    <legend class="visually-hidden">Affichage des résultats</legend>
+                                    {% set viewIcons = {
+                                        cards: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+                                        list: 'M3 4h5v5H3z M3 15h5v5H3z M12 5h9 M12 8h7 M12 16h9 M12 19h7',
+                                        table: 'M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11 M15 9v11'
+                                    } %}
+                                    {% for value, label in constant('App\\Application\\Cartography\\DTO\\DataCatalogSearchCriteria::VIEWS') %}
+                                        <label>
+                                            <input class="visually-hidden" type="radio" name="view" value="{{ value }}"{% if criteria.view == value %} checked{% endif %}>
+                                            <span>
+                                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="{{ viewIcons[value] }}"/>
+                                                </svg>
+                                                {{ label }}
+                                            </span>
+                                        </label>
                                     {% endfor %}
-                                </select>
-                            </label>
+                                </fieldset>
+                                <label class="catalog-toolbar__size" for="per_page">
+                                    Par page
+                                    <select id="per_page" name="per_page">
+                                        {% for option in [6, 9, 12, 24] %}
+                                            <option value="{{ option }}" {% if criteria.perPage == option %}selected{% endif %}>{{ option }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                                <noscript><button type="submit" class="btn btn-outline">Appliquer</button></noscript>
+                            </div>
                         </div>
                         <div class="catalog-toolbar__active" id="catalog-active-filters">
                                 {% set typeValues = [] %}
@@ -352,11 +376,17 @@
                         cleanUrl.searchParams.delete('partial');
                         cleanUrl.searchParams.delete('ajax');
                         window.history.replaceState({}, '', cleanUrl.toString());
+                        if (resetLink) {
+                            const resetUrl = new URL(form.action, window.location.origin);
+                            resetUrl.searchParams.set('view', form.elements.namedItem('view').value);
+                            resetLink.href = resetUrl.toString();
+                        }
                     }
                 } catch (error) {
                     if (error instanceof DOMException && error.name === 'AbortError') {
                         return;
                     }
+                    form.elements.namedItem('view').value = new URLSearchParams(window.location.search).get('view') || 'list';
                     setLoadingState(false, 'Erreur de chargement.');
                 } finally {
                     if (currentSerial !== requestSerial) {
@@ -374,9 +404,15 @@
                 refreshFromForm();
             });
 
-            form.querySelectorAll('input[type="checkbox"], select').forEach((field) => {
+            form.querySelectorAll('input[type="checkbox"], input[name="view"], select').forEach((field) => {
                 field.addEventListener('change', () => {
-                    refreshFromForm();
+                    clearTimeout(debounceHandle);
+                    const url = buildUrlFromForm();
+                    const page = new URLSearchParams(window.location.search).get('page');
+                    if (field.name === 'view' && page) {
+                        url.searchParams.set('page', page);
+                    }
+                    refreshFromUrl(url, true);
                 });
             });
 
@@ -400,7 +436,7 @@
                     const perPage = form.elements.namedItem('per_page');
                     if (perPage) perPage.value = '9';
                     if (suggestions) suggestions.replaceChildren();
-                    refreshFromUrl(new URL(form.action, window.location.origin), true);
+                    refreshFromForm();
                 });
             }
 
