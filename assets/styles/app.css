@@ -10512,7 +10512,7 @@ tbody tr:hover {
 .rdg-home {
     --rdg-section-max-width: 86rem;
     --rdg-section-gutter-x: clamp(1rem, 2.4vw, 1.5rem);
-    --rdg-section-padding-y: clamp(3rem, 5.4vw, 4.4rem);
+    --rdg-section-padding-y: clamp(2.5rem, 3.6vw, 3.5rem);
     --rdg-section-heading-gap: clamp(1.4rem, 2.5vw, 2rem);
     --rdg-section-grid-gap: clamp(1.15rem, 1.9vw, 1.7rem);
 }
