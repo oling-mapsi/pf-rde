@@ -2,116 +2,118 @@
 
 {% block title %}Données et cartes{% endblock %}
 
+{% block javascripts %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/catalog-workspace.css') }}">
+{% endblock %}
+
 {% block body %}
-    <section class="page-shell page-shell--catalog">
-        <div class="container">
-            <nav class="breadcrumb" aria-label="Fil d'Ariane">
+    <section class="page-shell catalog-workspace">
+        <div class="container catalog-workspace__container"
+            data-controller="catalog"
+            data-catalog-resource-details-value="true"
+            data-catalog-autocomplete-url-value="{{ path('api_catalog_autocomplete') }}">
+            <nav class="breadcrumb" aria-label="Fil d’Ariane">
                 <ol>
                     <li><a href="{{ path('app_home') }}">Accueil</a></li>
                     <li aria-current="page">Données et cartes</li>
                 </ol>
             </nav>
 
-            <header class="page-header">
-                <p class="page-header__eyebrow">
-                    <span class="section-icon section-icon--orange" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none"><path d="M3 7.5l5-2.5 8 3 5-2.5v11l-5 2.5-8-3-5 2.5v-11zM8 5v11M16 8v11" stroke="currentColor" stroke-width="1.8"/></svg>
-                    </span>
-                    <span>Catalogue unifié</span>
-                </p>
-                <h1 class="page-header__title">Données et cartes</h1>
-                <p class="page-header__lead">
-                    Moteur unique partagé entre le portail public et l’extranet pour rechercher,
-                    filtrer et consulter les sources de données, services cartographiques et cartes publiées.
-                </p>
-                <p class="page-header__lead page-header__lead--secondary">
-                    Les résultats et contenus accessibles s’adaptent automatiquement aux droits de l’utilisateur connecté.
-                </p>
-            </header>
-
-            <section
-                class="card"
-                id="catalog-panel"
-            >
-                <div class="catalog-layout">
-                    <aside class="catalog-layout__filters" aria-label="Filtres des ressources">
-                        <form id="catalog-filters-form" class="filters filters--catalog" method="get" action="{{ path('app_data_catalog') }}">
-                            <fieldset class="filters__group">
-                                <legend class="filters__legend">Filtrer les ressources</legend>
-                                <div class="filters__grid">
-                                    <div>
-                                        <label for="q">Recherche</label>
-                                        <input id="q" type="search" name="q" value="{{ criteria.query ?? '' }}" autocomplete="off" placeholder="Titre, mot-clé, commune, thématique...">
-                                        <ul class="search-suggestions" id="catalog-search-suggestions" aria-live="polite"></ul>
-                                    </div>
-                                    <div>
-                                        <p id="type-facets-label" class="filters__facet-label">Type de source</p>
-                                        <div class="filters__facet-list" role="group" aria-labelledby="type-facets-label">
-                                            {% for typeValue, typeLabel in catalog.typeLabels %}
-                                                <label class="filters__facet-option" data-facet-option="type" data-value="{{ typeValue }}">
-                                                    <input type="checkbox" name="type[]" value="{{ typeValue }}" data-label="{{ typeLabel }}" {% if typeValue in (criteria.types ?? []) %}checked{% endif %}>
-                                                    <span class="filters__facet-text">{{ typeLabel }}</span>
-                                                    <span class="filters__facet-count" data-facet-count="type" data-value="{{ typeValue }}">{{ catalog.typeCounters[typeValue] ?? 0 }}</span>
-                                                </label>
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-                                    <div class="filters__field filters__field--span-2">
-                                        <p id="category-facets-label" class="filters__facet-label">Catégories</p>
-                                        <div class="filters__facet-list" role="group" aria-labelledby="category-facets-label">
-                                            {% for category in catalog.categories %}
-                                                <label class="filters__facet-option" data-facet-option="category" data-value="{{ category.slug }}">
-                                                    <input type="checkbox" name="category[]" value="{{ category.slug }}" data-label="{{ category.name }}" {% if category.slug in (criteria.categories ?? []) %}checked{% endif %}>
-                                                    <span class="filters__facet-text">{{ category.name }}</span>
-                                                    <span class="filters__facet-count" data-facet-count="category" data-value="{{ category.slug }}">{{ catalog.categoryCounters[category.slug] ?? 0 }}</span>
-                                                </label>
-                                            {% else %}
-                                                <span class="text-muted">Aucune catégorie disponible.</span>
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-                                    <div class="filters__field filters__field--span-2">
-                                        <p id="theme-facets-label" class="filters__facet-label">Thèmes cartothèque</p>
-                                        <div class="filters__facet-list" role="group" aria-labelledby="theme-facets-label">
-                                            {% for theme in catalog.themes %}
-                                                <label class="filters__facet-option" data-facet-option="theme" data-value="{{ theme }}">
-                                                    <input type="checkbox" name="theme[]" value="{{ theme }}" data-label="{{ theme }}" {% if theme in (criteria.themes ?? []) %}checked{% endif %}>
-                                                    <span class="filters__facet-text">{{ theme }}</span>
-                                                    <span class="filters__facet-count" data-facet-count="theme" data-value="{{ theme }}">{{ catalog.themeCounters[theme] ?? 0 }}</span>
-                                                </label>
-                                            {% else %}
-                                                <span class="text-muted">Aucun thème disponible.</span>
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label for="per_page">Ressources par page</label>
-                                        <select id="per_page" name="per_page">
-                                            {% for option in [6, 9, 12, 24] %}
-                                                <option value="{{ option }}" {% if criteria.perPage == option %}selected{% endif %}>{{ option }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </div>
-                                </div>
-                            </fieldset>
-                            <div class="filters__actions">
-                                <a id="catalog-reset-link" href="{{ path('app_data_catalog') }}" class="btn btn-outline">Réinitialiser</a>
-                                <noscript>
-                                    <button type="submit" class="btn btn-primary">Appliquer les filtres</button>
-                                </noscript>
+            <form id="catalog-filters-form" method="get" action="{{ path('app_data_catalog') }}" data-catalog-target="form">
+                <header class="catalog-hero">
+                    <div class="catalog-hero__content">
+                        <h1>Données et cartes</h1>
+                        <p>Consultez les cartes, téléchargez les données routières et accédez aux services SIG de Routes de Guadeloupe.</p>
+                        <div class="catalog-hero__search"
+                            data-action="focusout->catalog#dismissSuggestionsOnBlur keydown.esc->catalog#dismissSuggestions">
+                            <label class="visually-hidden" for="q">Rechercher dans les données et cartes</label>
+                            <div class="catalog-hero__controls">
+                                <input id="q" type="search" name="q" value="{{ criteria.query ?? '' }}" autocomplete="off"
+                                    placeholder="Mot-clé, commune, thématique…"
+                                    data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
+                                <button type="submit" class="btn btn-primary">Rechercher</button>
                             </div>
-                        </form>
+                            <ul class="catalog-hero__suggestions" id="catalog-search-suggestions" aria-label="Suggestions de recherche"
+                                aria-live="polite" data-catalog-target="suggestions"></ul>
+                        </div>
+                    </div>
+                    <img class="catalog-hero__illustration" src="{{ asset('images/catalogue-carte-guadeloupe.webp') }}" alt="">
+                </header>
+
+                <div id="catalog-panel" class="catalog-workbench">
+                    <aside class="catalog-workbench__facets" aria-label="Filtres du catalogue">
+                        <details id="catalog-facets" open>
+                            <summary>Filtres</summary>
+                            <div class="catalog-facets__content">
+                                <details class="catalog-facets__group" open>
+                                    <summary>Type de ressource</summary>
+                                    <fieldset>
+                                        <legend class="visually-hidden">Type de ressource</legend>
+                                        {% for typeValue, typeLabel in catalog.typeLabels %}
+                                            <label class="catalog-facet">
+                                                <input type="checkbox" name="type[]" value="{{ typeValue }}" data-label="{{ typeLabel }}" {% if typeValue in criteria.types %}checked{% endif %}>
+                                                <span>{{ typeLabel }}</span>
+                                                <span class="catalog-facet__count" data-facet-count="type" data-value="{{ typeValue }}">{{ catalog.typeCounters[typeValue] ?? 0 }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </fieldset>
+                                </details>
+                                <details class="catalog-facets__group" {% if criteria.categories %}open{% endif %}>
+                                    <summary>Catégories</summary>
+                                    <fieldset>
+                                        <legend class="visually-hidden">Catégories</legend>
+                                        {% for category in catalog.categories %}
+                                            <label class="catalog-facet">
+                                                <input type="checkbox" name="category[]" value="{{ category.slug }}" data-label="{{ category.name }}" {% if category.slug in criteria.categories %}checked{% endif %}>
+                                                <span>{{ category.name }}</span>
+                                                <span class="catalog-facet__count" data-facet-count="category" data-value="{{ category.slug }}">{{ catalog.categoryCounters[category.slug] ?? 0 }}</span>
+                                            </label>
+                                        {% else %}
+                                            <p>Aucune catégorie disponible.</p>
+                                        {% endfor %}
+                                    </fieldset>
+                                </details>
+                                <details class="catalog-facets__group" {% if criteria.themes %}open{% endif %}>
+                                    <summary>Thématiques</summary>
+                                    <fieldset>
+                                        <legend class="visually-hidden">Thématiques</legend>
+                                        {% for theme in catalog.themes %}
+                                            <label class="catalog-facet">
+                                                <input type="checkbox" name="theme[]" value="{{ theme }}" data-label="{{ theme }}" {% if theme in criteria.themes %}checked{% endif %}>
+                                                <span>{{ theme }}</span>
+                                                <span class="catalog-facet__count" data-facet-count="theme" data-value="{{ theme }}">{{ catalog.themeCounters[theme] ?? 0 }}</span>
+                                            </label>
+                                        {% else %}
+                                            <p>Aucune thématique disponible.</p>
+                                        {% endfor %}
+                                    </fieldset>
+                                </details>
+                                <a id="catalog-reset-link" href="{{ path('app_data_catalog') }}" data-action="catalog#dismissSuggestions">Réinitialiser les filtres</a>
+                                <noscript><button type="submit" class="btn btn-outline">Appliquer les filtres</button></noscript>
+                            </div>
+                        </details>
                     </aside>
 
-                    <div class="catalog-layout__results">
-                        <div class="catalog-results-head">
-                            <p class="result-count" id="catalog-live-status" aria-live="polite">
-                                {{ catalog.total }} source{{ catalog.total > 1 ? 's' : '' }} trouvée{{ catalog.total > 1 ? 's' : '' }}
-                                {% if catalog.totalPages > 1 %}
-                                    - page {{ catalog.page }} / {{ catalog.totalPages }}
-                                {% endif %}
-                            </p>
-                            <div class="filters__active catalog-results-head__filters" id="catalog-active-filters" aria-live="polite">
+                    <section class="catalog-workbench__results" aria-labelledby="catalog-results-title">
+                        <div class="catalog-toolbar">
+                            <div>
+                                <h2 id="catalog-results-title">Résultats</h2>
+                                <p id="catalog-live-status" role="status">
+                                    {{ catalog.total }} source{{ catalog.total > 1 ? 's' : '' }}
+                                    {% if catalog.totalPages > 1 %} · Page {{ catalog.page }} sur {{ catalog.totalPages }}{% endif %}
+                                </p>
+                            </div>
+                            <label class="catalog-toolbar__size" for="per_page">
+                                Par page
+                                <select id="per_page" name="per_page">
+                                    {% for option in [6, 9, 12, 24] %}
+                                        <option value="{{ option }}" {% if criteria.perPage == option %}selected{% endif %}>{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                        </div>
+                        <div class="catalog-toolbar__active" id="catalog-active-filters">
                                 {% set typeValues = [] %}
                                 {% for selectedType in criteria.types ?? [] %}
                                     {% set typeValues = typeValues|merge([catalog.typeLabels[selectedType] ?? selectedType]) %}
@@ -146,60 +148,17 @@
                                     <span class="filter-chip"><span class="filter-chip__key">Thèmes cartothèque:</span> {{ themeValues|join(', ') }}</span>
                                 {% endif %}
                                 {% if criteria.perPage is defined and criteria.perPage != 9 %}
-                                    <span class="filter-chip"><span class="filter-chip__key">Cartothèque:</span> {{ criteria.perPage }} / page</span>
+                                    <span class="filter-chip"><span class="filter-chip__key">Résultats:</span> {{ criteria.perPage }} / page</span>
                                 {% endif %}
-                                {% if not criteria.query and typeValues is empty and categoryValues is empty and themeValues is empty and (criteria.perPage is not defined or criteria.perPage == 9) %}
-                                    <span class="text-muted">Aucun filtre actif.</span>
-                                {% endif %}
-                            </div>
                         </div>
                         <div id="catalog-results">
                             {% include 'public/catalog/_results.html.twig' with { catalog: catalog, criteria: criteria } %}
                         </div>
-                    </div>
+                    </section>
                 </div>
-            </section>
+            </form>
         </div>
     </section>
-
-    <style>
-        @media (min-width: 56em) {
-            .page-shell.page-shell--catalog #catalog-panel > .catalog-layout {
-                display: grid !important;
-                grid-template-columns: minmax(16rem, 1fr) minmax(0, 3fr) !important;
-                gap: 1rem !important;
-                align-items: start !important;
-            }
-
-            .page-shell.page-shell--catalog #catalog-panel .catalog-layout__filters {
-                width: 100%;
-                min-width: 0;
-            }
-
-            .page-shell.page-shell--catalog #catalog-panel .catalog-layout__results {
-                width: 100%;
-                min-width: 0;
-            }
-
-            .page-shell.page-shell--catalog #catalog-panel .catalog-layout__filters .filters--catalog {
-                position: sticky;
-                top: 5.6rem;
-                margin-bottom: 0;
-            }
-
-            .page-shell.page-shell--catalog #catalog-panel .catalog-layout__filters .filters--catalog .filters__grid {
-                grid-template-columns: 1fr !important;
-            }
-
-            .page-shell.page-shell--catalog #catalog-panel .catalog-layout__filters .filters__field--span-2 {
-                grid-column: auto !important;
-            }
-
-            .page-shell.page-shell--catalog #catalog-panel .catalog-layout__results #catalog-results .grid.grid-3 {
-                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-            }
-        }
-    </style>
 
     <script>
         (() => {
@@ -219,6 +178,11 @@
 
             if (!form || !results || !status) {
                 return;
+            }
+
+            if (window.matchMedia('(max-width: 55.99em)').matches) {
+                const facets = document.getElementById('catalog-facets');
+                if (facets && !facets.querySelector('input:checked')) facets.open = false;
             }
 
             let debounceHandle = null;
@@ -305,7 +269,7 @@
                     chips.push(`<span class="filter-chip"><span class="filter-chip__key">Cartothèque:</span> ${escapeHtml(perPage)} / page</span>`);
                 }
 
-                activeFilters.innerHTML = chips.length > 0 ? chips.join('') : '<span class="text-muted">Aucun filtre actif.</span>';
+                activeFilters.innerHTML = chips.length > 0 ? chips.join('') : '';
             };
 
             const updateFacetCounts = (facetName, counters) => {
@@ -406,6 +370,7 @@
 
             form.addEventListener('submit', (event) => {
                 event.preventDefault();
+                clearTimeout(debounceHandle);
                 refreshFromForm();
             });
 
@@ -429,10 +394,12 @@
             if (resetLink) {
                 resetLink.addEventListener('click', (event) => {
                     event.preventDefault();
-                    form.reset();
-                    if (suggestions) {
-                        suggestions.innerHTML = '';
-                    }
+                    clearTimeout(debounceHandle);
+                    form.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = false; });
+                    if (searchInput) searchInput.value = '';
+                    const perPage = form.elements.namedItem('per_page');
+                    if (perPage) perPage.value = '9';
+                    if (suggestions) suggestions.replaceChildren();
                     refreshFromUrl(new URL(form.action, window.location.origin), true);
                 });
             }

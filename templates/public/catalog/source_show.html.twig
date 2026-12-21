@@ -2,6 +2,11 @@
 
 {% block title %}{{ source.title }}{% endblock %}
 
+{% block javascripts %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/catalog-workspace.css') }}">
+{% endblock %}
+
 {% block body %}
     {% set thumbnailSrc = source.thumbnailPath %}
     {% if thumbnailSrc and not (thumbnailSrc starts with 'http://' or thumbnailSrc starts with 'https://' or thumbnailSrc starts with '/') %}
@@ -38,8 +43,11 @@
         wms: 'Service cartographique',
         wfs: 'Service de données géographiques'
     }[source.sourceType] ?? source.sourceTypeLabel %}
+    {% set demoExample = source.metadata.demoExample|default(null) %}
+    {% set demoDocumentation = source.metadata.demoDocumentation|default('') %}
+    {% set hasDemoExample = demoExample.path|default('') starts with '/files/demo-rdg/' %}
 
-    <section class="page-shell page-shell--catalog catalog-resource">
+    <section class="page-shell page-shell--catalog catalog-resource catalog-detail">
         <div class="container container--content">
             <nav class="breadcrumb" aria-label="Fil d'Ariane">
                 <ol>
@@ -55,6 +63,12 @@
                         <header>
                             <p class="catalog-resource__type">{{ resourceType }}</p>
                             <h1>{{ source.title }}</h1>
+                            {% if source.metadata.demo|default(false) %}
+                                <span class="catalog-result__demo">Démonstration</span>
+                                {% if source.metadata.synthetic|default(false) %}
+                                    <p class="catalog-resource__summary">Les données, mesures et tracés de cette ressource sont fictifs.</p>
+                                {% endif %}
+                            {% endif %}
                         </header>
 
                         {% if source.summary %}
@@ -84,8 +98,13 @@
                                     <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>
                                 </svg>
                                 <div>
-                                    <strong>Accès indisponible</strong>
-                                    <p>Le paramétrage de cette fiche est incomplet.</p>
+                                    {% if hasDemoExample %}
+                                        <strong>Exemple de démonstration</strong>
+                                        <p>Un fichier hors ligne est disponible pour essayer ce type de ressource.</p>
+                                    {% else %}
+                                        <strong>Accès indisponible</strong>
+                                        <p>Le paramétrage de cette fiche est incomplet.</p>
+                                    {% endif %}
                                 </div>
                             </div>
                         {% endif %}
@@ -103,6 +122,8 @@
                                         {% endif %}
                                     </svg>
                                 </a>
+                            {% elseif hasDemoExample %}
+                                <a class="btn btn-primary" href="{{ demoExample.path }}" download>Télécharger l’exemple hors ligne</a>
                             {% else %}
                                 <a class="btn btn-primary" href="{{ path('app_resource_request_public') }}">Demander une carte ou des données</a>
                             {% endif %}
@@ -113,6 +134,16 @@
                                 </form>
                             {% endif %}
                         </div>
+                        {% if (hasDemoExample and resourceUrl) or demoDocumentation starts with '/files/demo-rdg/' %}
+                            <ul class="catalog-detail__downloads" aria-label="Fichiers de recette associés">
+                                {% if hasDemoExample and resourceUrl %}
+                                    <li><a href="{{ demoExample.path }}" download>Télécharger l’exemple hors ligne</a> <span>({{ demoExample.label }})</span></li>
+                                {% endif %}
+                                {% if demoDocumentation starts with '/files/demo-rdg/' %}
+                                    <li><a href="{{ demoDocumentation }}" download>Télécharger la notice des données fictives</a></li>
+                                {% endif %}
+                            </ul>
+                        {% endif %}
                     </div>
 
                     {% if thumbnailSrc %}

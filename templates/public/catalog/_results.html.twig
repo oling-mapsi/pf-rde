@@ -1,84 +1,69 @@
 {% if catalog.items is empty %}
-    <div class="empty-state data-state" role="status" aria-live="polite">
-        <h2>Aucun résultat</h2>
-        <p>Aucune ressource ne correspond aux critères sélectionnés.</p>
-        <p class="data-state__actions">
-            <a class="btn btn-outline" href="{{ path('app_data_catalog') }}">Réinitialiser les filtres</a>
-        </p>
+    <div class="catalog-empty" role="status">
+        <h3>Aucun résultat</h3>
+        <p>Essayez un autre mot-clé ou élargissez les filtres.</p>
+        <a href="{{ path('app_data_catalog') }}">Réinitialiser les filtres</a>
     </div>
 {% else %}
-    <div class="grid grid-3">
+    <ul class="catalog-result-list" aria-label="Ressources du catalogue">
         {% for item in catalog.items %}
-            {% set entryType = item.type %}
-            {% set entryTypeLabel = catalog.typeLabels[entryType] ?? 'Source de données' %}
             {% set entry = item.entity %}
+            {% set entryTypeLabel = catalog.typeLabels[item.type] ?? 'Source de données' %}
             {% set entryUrl = path('app_data_source_show', { slug: entry.slug }) %}
-            {% set entryCtaLabel = 'Consulter la fiche ressource' %}
-            {% set firstCategory = entry.categories|length > 0 ? (entry.categories|first) : null %}
-            {% set categoryBadge = firstCategory ? firstCategory.name : entryTypeLabel %}
             {% set isFavorite = entry.slug in (favoriteSlugs ?? []) %}
             {% set thumbnailSrc = entry.thumbnailPath %}
             {% if thumbnailSrc and not (thumbnailSrc starts with 'http://' or thumbnailSrc starts with 'https://' or thumbnailSrc starts with '/') %}
                 {% set thumbnailSrc = '/uploads/data-sources/' ~ thumbnailSrc %}
             {% endif %}
-            <article class="card card--dataset card--catalog-item card--catalog-reference">
-                <div class="catalog-card__media">
-                    {% if thumbnailSrc %}
-                        <img class="card__img" src="{{ thumbnailSrc }}" alt="Illustration {{ entry.title }}">
-                    {% else %}
-                        <div class="catalog-card__placeholder" aria-hidden="true"></div>
-                    {% endif %}
+            {% set category = entry.categories|first %}
+            {% set isDemo = entry.metadata.demo|default(false) %}
+            {% set formatKey = entry.format|lower %}
+            {% set formatLabel = {geojson: 'GeoJSON', gpkg: 'GeoPackage', websig: 'Web', web: 'Web'}[formatKey] ?? (entry.format|upper) %}
+            <li>
+                <article class="catalog-result">
+                    <img class="catalog-result__image" src="{{ thumbnailSrc ?: asset('images/catalogue-carte-guadeloupe.webp') }}" alt="" width="160" height="96" loading="lazy">
+                    <div class="catalog-result__content">
+                        <p class="catalog-result__kind">
+                            {{ entryTypeLabel }}{% if formatKey and formatKey != item.type %} · {{ formatLabel }}{% endif %}
+                            {% if isDemo %}<span class="catalog-result__demo">Démonstration</span>{% endif %}
+                        </p>
+                        <h3><a href="{{ entryUrl }}">{{ entry.title }}</a></h3>
+                        {% set summary = (entry.summary ?: entry.description)|striptags|trim %}
+                        {% if summary %}<p class="catalog-result__summary">{{ summary|length > 190 ? summary|slice(0, 190) ~ '…' : summary }}</p>{% endif %}
+                        <ul class="catalog-result__metadata" aria-label="Informations">
+                            {% if entry.theme %}<li>{{ entry.theme }}</li>{% endif %}
+                            {% if category and category.slug != 'catalogue-demo' and category.name != entry.theme %}<li>{{ category.name }}</li>{% endif %}
+                            {% if entry.publishedAt %}
+                                <li>Publié le <time datetime="{{ entry.publishedAt|date('Y-m-d') }}">{{ entry.publishedAt|date('d/m/Y') }}</time></li>
+                            {% endif %}
+                        </ul>
+                    </div>
                     {% if is_granted('ROLE_USER') %}
-                        <button
-                            type="button"
-                            class="catalog-card__favorite{{ isFavorite ? ' is-active' : '' }}"
+                        <button type="button" class="catalog-result__favorite{{ isFavorite ? ' is-active' : '' }}"
                             data-favorite-toggle
                             data-url="{{ path('extranet_favorite_toggle', { kind: 'data_source', slug: entry.slug }) }}"
                             data-csrf="{{ csrf_token('favorite_toggle_data_source_' ~ entry.slug) }}"
                             aria-pressed="{{ isFavorite ? 'true' : 'false' }}"
                             aria-label="{{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}"
-                            title="{{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}"
-                        >
+                            title="{{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}">
                             <span aria-hidden="true">{{ isFavorite ? '★' : '☆' }}</span>
                         </button>
                     {% endif %}
-                    <span class="catalog-card__category-badge">{{ categoryBadge }}</span>
-                </div>
-
-                <div class="catalog-card__body">
-                    <h3 class="card__title"><a href="{{ entryUrl }}">{{ entry.title }}</a></h3>
-                    <p class="card__lead">{{ entry.summary ?: (entry.description and entry.description|length > 180 ? entry.description|slice(0, 180) ~ '...' : (entry.description ?: 'Description non renseignée.')) }}</p>
-
-                    <ul class="catalog-card__meta-list" aria-label="Métadonnées de la ressource">
-                        <li>
-                            <span class="catalog-card__meta-icon" aria-hidden="true">▦</span>
-                            <span>{{ entryTypeLabel }}</span>
-                        </li>
-                        <li>
-                            <span class="catalog-card__meta-icon" aria-hidden="true">◷</span>
-                            <span>{{ entry.publishedAt ? 'Publié en ' ~ entry.publishedAt|date('Y') : 'Publication non renseignée' }}</span>
-                        </li>
-                        <li>
-                            <span class="catalog-card__meta-icon" aria-hidden="true">⟳</span>
-                            <span>{{ entry.license ?: 'Mises à jour selon publication' }}</span>
-                        </li>
-                    </ul>
-
-                    <p class="card__link"><a href="{{ entryUrl }}"><span>{{ entryCtaLabel }}</span></a></p>
-                </div>
-            </article>
+                </article>
+            </li>
         {% endfor %}
-    </div>
+    </ul>
 
     {% if catalog.totalPages > 1 %}
-        <nav class="pagination" aria-label="Pagination du catalogue">
-            {% for p in 1..catalog.totalPages %}
-                {% if p == catalog.page %}
-                    <span class="is-current" aria-current="page">{{ p }}</span>
-                {% else %}
-                    <a data-page-link href="{{ path('app_data_catalog', app.request.query.all|merge({ page: p })) }}">{{ p }}</a>
-                {% endif %}
-            {% endfor %}
+        {% set query = app.request.query.all|filter((value, key) => key not in ['partial', 'ajax', 'page']) %}
+        <nav class="catalog-pagination" aria-label="Pagination du catalogue">
+            {% if catalog.page > 1 %}
+                <a data-page-link rel="prev" href="{{ path('app_data_catalog', query|merge({page: catalog.page - 1})) }}">Page précédente</a>
+            {% endif %}
+            <span aria-current="page">Page {{ catalog.page }} sur {{ catalog.totalPages }}</span>
+            {% if catalog.page < catalog.totalPages %}
+                <a data-page-link rel="next" href="{{ path('app_data_catalog', query|merge({page: catalog.page + 1})) }}">Page suivante</a>
+            {% endif %}
         </nav>
     {% endif %}
 {% endif %}

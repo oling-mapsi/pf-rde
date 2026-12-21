@@ -1,0 +1,485 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.583722,
+          16.277469
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-001",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-14",
+        "indicateur": "altitude illustrative",
+        "valeur": 75,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.487913,
+          16.195783
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-002",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-14",
+        "indicateur": "altitude illustrative",
+        "valeur": 297,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.737875,
+          16.005928
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-003",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-14",
+        "indicateur": "altitude illustrative",
+        "valeur": 34,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.392923,
+          16.22516
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-004",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-14",
+        "indicateur": "altitude illustrative",
+        "valeur": 71,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.58547,
+          16.200167
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-005",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-14",
+        "indicateur": "altitude illustrative",
+        "valeur": 183,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.345219,
+          16.32236
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-006",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-14",
+        "indicateur": "altitude illustrative",
+        "valeur": 314,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.57193,
+          16.268803
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-007",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-15",
+        "indicateur": "altitude illustrative",
+        "valeur": 76,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.479372,
+          16.20111
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-008",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-15",
+        "indicateur": "altitude illustrative",
+        "valeur": 302,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.747804,
+          15.988701
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-009",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-15",
+        "indicateur": "altitude illustrative",
+        "valeur": 124,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.383311,
+          16.240444
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-010",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-15",
+        "indicateur": "altitude illustrative",
+        "valeur": 131,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.592761,
+          16.196539
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-011",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-15",
+        "indicateur": "altitude illustrative",
+        "valeur": 61,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.361195,
+          16.332908
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-012",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-15",
+        "indicateur": "altitude illustrative",
+        "valeur": 126,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.582786,
+          16.261913
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-013",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-16",
+        "indicateur": "altitude illustrative",
+        "valeur": 105,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.503175,
+          16.201079
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-014",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-16",
+        "indicateur": "altitude illustrative",
+        "valeur": 5,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.72302,
+          16.01384
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-015",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-16",
+        "indicateur": "altitude illustrative",
+        "valeur": 267,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.390839,
+          16.22222
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-016",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-16",
+        "indicateur": "altitude illustrative",
+        "valeur": 100,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.580991,
+          16.176494
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-017",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-16",
+        "indicateur": "altitude illustrative",
+        "valeur": 68,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.357377,
+          16.31732
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-018",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-16",
+        "indicateur": "altitude illustrative",
+        "valeur": 319,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.592618,
+          16.275397
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-019",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-17",
+        "indicateur": "altitude illustrative",
+        "valeur": 205,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.498397,
+          16.214075
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-020",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-17",
+        "indicateur": "altitude illustrative",
+        "valeur": 37,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.743967,
+          16.011223
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-021",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-17",
+        "indicateur": "altitude illustrative",
+        "valeur": 288,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.374311,
+          16.215374
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-022",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-17",
+        "indicateur": "altitude illustrative",
+        "valeur": 319,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.593968,
+          16.189487
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-023",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-17",
+        "indicateur": "altitude illustrative",
+        "valeur": 181,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.355913,
+          16.316853
+        ]
+      },
+      "properties": {
+        "id": "DEMO-TERR-024",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-17",
+        "indicateur": "altitude illustrative",
+        "valeur": 278,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    }
+  ]
+}

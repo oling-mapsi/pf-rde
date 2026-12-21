@@ -1,0 +1,485 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.599889,
+          16.25977
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-001",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance au point repère",
+        "valeur": 157,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.499817,
+          16.208908
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-002",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance au point repère",
+        "valeur": 328,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.746352,
+          15.990208
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-003",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance au point repère",
+        "valeur": 271,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.370388,
+          16.218359
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-004",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance au point repère",
+        "valeur": 52,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.597185,
+          16.198611
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-005",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance au point repère",
+        "valeur": 296,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.349136,
+          16.331987
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-006",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance au point repère",
+        "valeur": 155,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.580335,
+          16.273418
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-007",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance au point repère",
+        "valeur": 296,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.49961,
+          16.19741
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-008",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance au point repère",
+        "valeur": 30,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.741112,
+          15.988028
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-009",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance au point repère",
+        "valeur": 216,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.38942,
+          16.235576
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-010",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance au point repère",
+        "valeur": 192,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.601976,
+          16.189853
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-011",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance au point repère",
+        "valeur": 96,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.354956,
+          16.334536
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-012",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance au point repère",
+        "valeur": 69,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.575449,
+          16.259234
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-013",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance au point repère",
+        "valeur": 56,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.485266,
+          16.217589
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-014",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance au point repère",
+        "valeur": 251,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.746053,
+          16.002402
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-015",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance au point repère",
+        "valeur": 168,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.392149,
+          16.217304
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-016",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance au point repère",
+        "valeur": 139,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.57433,
+          16.18871
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-017",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance au point repère",
+        "valeur": 306,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.358806,
+          16.336014
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-018",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance au point repère",
+        "valeur": 208,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.571019,
+          16.262605
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-019",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance au point repère",
+        "valeur": 89,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.487015,
+          16.197718
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-020",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance au point repère",
+        "valeur": 29,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.742018,
+          15.996149
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-021",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance au point repère",
+        "valeur": 234,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.375744,
+          16.237675
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-022",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance au point repère",
+        "valeur": 300,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.598285,
+          16.187155
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-023",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance au point repère",
+        "valeur": 144,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.34138,
+          16.337841
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MILI-024",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance au point repère",
+        "valeur": 110,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    }
+  ]
+}

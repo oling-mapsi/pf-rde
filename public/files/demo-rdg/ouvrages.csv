@@ -1,0 +1,25 @@
+id;commune;axe;date_reference;indicateur;valeur;unite;longitude;latitude;statut_donnee
+DEMO-OUVR-001;Baie-Mahault;RN1;2026-03-14;longueur indicative;38;m;-61.597122;16.26819;fictive
+DEMO-OUVR-002;Le Gosier;RN2;2026-03-14;longueur indicative;73;m;-61.489275;16.218964;fictive
+DEMO-OUVR-003;Basse-Terre;RN3;2026-03-14;longueur indicative;103;m;-61.732577;16.010104;fictive
+DEMO-OUVR-004;Sainte-Anne;RN4;2026-03-14;longueur indicative;94;m;-61.388002;16.215177;fictive
+DEMO-OUVR-005;Petit-Bourg;RN5;2026-03-14;longueur indicative;123;m;-61.583323;16.194868;fictive
+DEMO-OUVR-006;Le Moule;RN6;2026-03-14;longueur indicative;53;m;-61.338968;16.317229;fictive
+DEMO-OUVR-007;Baie-Mahault;RN1;2026-03-15;longueur indicative;92;m;-61.589947;16.261007;fictive
+DEMO-OUVR-008;Le Gosier;RN2;2026-03-15;longueur indicative;53;m;-61.482341;16.205698;fictive
+DEMO-OUVR-009;Basse-Terre;RN3;2026-03-15;longueur indicative;68;m;-61.733646;15.997413;fictive
+DEMO-OUVR-010;Sainte-Anne;RN4;2026-03-15;longueur indicative;109;m;-61.367421;16.236757;fictive
+DEMO-OUVR-011;Petit-Bourg;RN5;2026-03-15;longueur indicative;95;m;-61.583546;16.190374;fictive
+DEMO-OUVR-012;Le Moule;RN6;2026-03-15;longueur indicative;33;m;-61.351114;16.332998;fictive
+DEMO-OUVR-013;Baie-Mahault;RN1;2026-03-16;longueur indicative;23;m;-61.590864;16.252905;fictive
+DEMO-OUVR-014;Le Gosier;RN2;2026-03-16;longueur indicative;20;m;-61.497859;16.213902;fictive
+DEMO-OUVR-015;Basse-Terre;RN3;2026-03-16;longueur indicative;48;m;-61.721969;15.994351;fictive
+DEMO-OUVR-016;Sainte-Anne;RN4;2026-03-16;longueur indicative;66;m;-61.376077;16.222536;fictive
+DEMO-OUVR-017;Petit-Bourg;RN5;2026-03-16;longueur indicative;14;m;-61.590695;16.178469;fictive
+DEMO-OUVR-018;Le Moule;RN6;2026-03-16;longueur indicative;34;m;-61.349979;16.326754;fictive
+DEMO-OUVR-019;Baie-Mahault;RN1;2026-03-17;longueur indicative;34;m;-61.583292;16.27635;fictive
+DEMO-OUVR-020;Le Gosier;RN2;2026-03-17;longueur indicative;23;m;-61.50417;16.198328;fictive
+DEMO-OUVR-021;Basse-Terre;RN3;2026-03-17;longueur indicative;111;m;-61.725826;15.990285;fictive
+DEMO-OUVR-022;Sainte-Anne;RN4;2026-03-17;longueur indicative;81;m;-61.388791;16.2245;fictive
+DEMO-OUVR-023;Petit-Bourg;RN5;2026-03-17;longueur indicative;121;m;-61.596997;16.177056;fictive
+DEMO-OUVR-024;Le Moule;RN6;2026-03-17;longueur indicative;111;m;-61.349704;16.336624;fictive

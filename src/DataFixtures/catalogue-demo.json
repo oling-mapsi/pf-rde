@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "demo-rdg-chaussees",
+    "title": "État de chaussée par section",
+    "themeSlug": "chaussees-et-accotements",
+    "theme": "Chaussées et accotements",
+    "filename": "chaussees.csv",
+    "thumbnail": "chaussees.webp",
+    "format": "csv",
+    "summary": "Échantillon fictif de 24 relevés sur note de chaussée dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-circulation",
+    "title": "Débits par créneau horaire",
+    "themeSlug": "circulation",
+    "theme": "Circulation",
+    "filename": "circulation.csv",
+    "thumbnail": "circulation.webp",
+    "format": "csv",
+    "summary": "Échantillon fictif de 24 relevés sur débit horaire dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-mobilite",
+    "title": "Arrêts et accès piétons",
+    "themeSlug": "mobilite",
+    "theme": "Mobilité",
+    "filename": "mobilite.geojson",
+    "thumbnail": "mobilite.webp",
+    "format": "geojson",
+    "summary": "Échantillon fictif de 24 relevés sur distance à un cheminement dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-ouvrages",
+    "title": "Suivi des ouvrages d’art",
+    "themeSlug": "ouvrages-art",
+    "theme": "Ouvrages d’art",
+    "filename": "ouvrages.csv",
+    "thumbnail": "ouvrages.webp",
+    "format": "csv",
+    "summary": "Échantillon fictif de 24 relevés sur longueur indicative dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-patrimoine",
+    "title": "Inventaire du patrimoine routier",
+    "themeSlug": "patrimoine",
+    "theme": "Patrimoine",
+    "filename": "patrimoine.geojson",
+    "thumbnail": "patrimoine.webp",
+    "format": "geojson",
+    "summary": "Échantillon fictif de 24 relevés sur nombre d’éléments dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-equipements",
+    "title": "Signalisation et équipements",
+    "themeSlug": "equipements-securite",
+    "theme": "Équipements de sécurité",
+    "filename": "equipements.geojson",
+    "thumbnail": "equipements.webp",
+    "format": "geojson",
+    "summary": "Échantillon fictif de 24 relevés sur ancienneté dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-dependances",
+    "title": "Fossés et dépendances végétales",
+    "themeSlug": "dependances-vertes-bleues",
+    "theme": "Dépendances vertes et bleues",
+    "filename": "dependances.geojson",
+    "thumbnail": "dependances.webp",
+    "format": "geojson",
+    "summary": "Échantillon fictif de 24 relevés sur longueur à entretenir dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-securite",
+    "title": "Indicateurs de sécurité routière",
+    "themeSlug": "securite-routiere",
+    "theme": "Sécurité routière",
+    "filename": "securite.csv",
+    "thumbnail": "securite.webp",
+    "format": "csv",
+    "summary": "Échantillon fictif de 24 relevés sur indice de suivi dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-comptages",
+    "title": "Comptages routiers par station",
+    "themeSlug": "circulation-routiere",
+    "theme": "Circulation routière",
+    "filename": "comptages.csv",
+    "thumbnail": "comptages.webp",
+    "format": "csv",
+    "summary": "Échantillon fictif de 24 relevés sur véhicules observés dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-milieu",
+    "title": "Repères de suivi environnemental",
+    "themeSlug": "milieu-environnant",
+    "theme": "Milieu environnant",
+    "filename": "milieu.geojson",
+    "thumbnail": "milieu.webp",
+    "format": "geojson",
+    "summary": "Échantillon fictif de 24 relevés sur distance au point repère dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-territoire",
+    "title": "Points de repère territoriaux",
+    "themeSlug": "territoire",
+    "theme": "Territoire",
+    "filename": "territoire.geojson",
+    "thumbnail": "territoire.webp",
+    "format": "geojson",
+    "summary": "Échantillon fictif de 24 relevés sur altitude illustrative dans six communes de Guadeloupe."
+  },
+  {
+    "slug": "demo-rdg-referentiels",
+    "title": "Correspondance des identifiants de sections",
+    "themeSlug": "referentiels-croises",
+    "theme": "Référentiels croisés",
+    "filename": "referentiels.csv",
+    "thumbnail": "referentiels.webp",
+    "format": "csv",
+    "summary": "Échantillon fictif de 24 relevés sur position du repère dans six communes de Guadeloupe."
+  }
+]

@@ -1,0 +1,25 @@
+Catalogue SIGR — notice des ressources de démonstration
+
+Ces jeux servent aux tests de recherche, de filtrage, de téléchargement et
+d’ouverture dans un logiciel SIG. Les valeurs et les géométries sont fictives.
+Ils ne constituent pas une référence pour l’exploitation du réseau routier.
+
+Périmètre illustré
+Six communes de Guadeloupe. Les échantillons tabulaires et ponctuels contiennent
+24 lignes ou points chacun. Le réseau GeoJSON contient six tracés schématiques.
+
+Formats
+CSV en UTF-8, séparateur point-virgule, décimales avec un point.
+GeoJSON FeatureCollection en WGS 84, coordonnées longitude puis latitude.
+GeoPackage en WGS 84 (EPSG:4326), couche ouvrages_demo.
+PDF et PNG illustrent le même réseau fictif.
+
+Colonnes communes des échantillons
+id : identifiant de recette stable ; commune : nom de repère ;
+axe : identifiant d’axe illustratif ; date_reference : date ISO 8601 ;
+indicateur, valeur et unite : mesure fictive et unité ;
+longitude, latitude : coordonnées approximatives (colonnes CSV ou géométrie) ;
+statut_donnee : toujours « fictive ».
+
+Le réseau linéaire fournit un identifiant, un axe et deux noms de communes.
+Les exemples fournis sur les fiches WMS et WFS sont des fichiers hors ligne.

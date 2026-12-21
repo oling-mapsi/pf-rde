@@ -1,0 +1,485 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.573529,
+          16.253005
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-001",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance à un cheminement",
+        "valeur": 109,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.505517,
+          16.198723
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-002",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance à un cheminement",
+        "valeur": 26,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.726989,
+          16.009944
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-003",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance à un cheminement",
+        "valeur": 81,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.383711,
+          16.219193
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-004",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance à un cheminement",
+        "valeur": 19,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.592081,
+          16.187112
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-005",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance à un cheminement",
+        "valeur": 124,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.340364,
+          16.335571
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-006",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-14",
+        "indicateur": "distance à un cheminement",
+        "valeur": 102,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.585501,
+          16.259061
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-007",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance à un cheminement",
+        "valeur": 55,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.480649,
+          16.197056
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-008",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance à un cheminement",
+        "valeur": 140,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.733873,
+          16.008317
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-009",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance à un cheminement",
+        "valeur": 22,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.370208,
+          16.223221
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-010",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance à un cheminement",
+        "valeur": 66,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.598032,
+          16.200004
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-011",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance à un cheminement",
+        "valeur": 139,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.346726,
+          16.317046
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-012",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-15",
+        "indicateur": "distance à un cheminement",
+        "valeur": 122,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.582559,
+          16.276841
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-013",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance à un cheminement",
+        "valeur": 37,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.489547,
+          16.212214
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-014",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance à un cheminement",
+        "valeur": 138,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.729128,
+          16.008712
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-015",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance à un cheminement",
+        "valeur": 89,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.389587,
+          16.222585
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-016",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance à un cheminement",
+        "valeur": 72,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.579824,
+          16.196024
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-017",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance à un cheminement",
+        "valeur": 40,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.349044,
+          16.334917
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-018",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-16",
+        "indicateur": "distance à un cheminement",
+        "valeur": 145,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.598111,
+          16.253267
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-019",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance à un cheminement",
+        "valeur": 118,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.50015,
+          16.199026
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-020",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance à un cheminement",
+        "valeur": 41,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.737571,
+          15.990953
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-021",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance à un cheminement",
+        "valeur": 123,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.367166,
+          16.238231
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-022",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance à un cheminement",
+        "valeur": 60,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.575917,
+          16.194345
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-023",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance à un cheminement",
+        "valeur": 141,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.359219,
+          16.333664
+        ]
+      },
+      "properties": {
+        "id": "DEMO-MOBI-024",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-17",
+        "indicateur": "distance à un cheminement",
+        "valeur": 127,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    }
+  ]
+}

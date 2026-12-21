@@ -70,7 +70,8 @@ final class DataCatalogApiController extends AbstractController
             }
 
             if ($entity instanceof DataSource) {
-                $url = $this->generateUrl('app_data_source_show', ['slug' => $entity->getSlug()]);
+                $detailsUrl = $this->generateUrl('app_data_source_show', ['slug' => $entity->getSlug()]);
+                $url = $detailsUrl;
 
                 if ($entity->getLinkedInteractiveMap() !== null) {
                     $url = $this->generateUrl('app_interactive_map_show', ['slug' => $entity->getLinkedInteractiveMap()->getSlug()]);
@@ -96,6 +97,7 @@ final class DataCatalogApiController extends AbstractController
                     'typeLabel' => DataSource::TYPE_LABELS[$type] ?? 'Source de données',
                     'theme' => $entity->getTheme(),
                     'url' => $url,
+                    'detailsUrl' => $detailsUrl,
                 ];
             }
 

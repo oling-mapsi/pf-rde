@@ -1,0 +1,485 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.579217,
+          16.253614
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-001",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-14",
+        "indicateur": "longueur à entretenir",
+        "valeur": 257,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.493854,
+          16.212589
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-002",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-14",
+        "indicateur": "longueur à entretenir",
+        "valeur": 282,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.744005,
+          16.006766
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-003",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-14",
+        "indicateur": "longueur à entretenir",
+        "valeur": 371,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.382202,
+          16.232809
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-004",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-14",
+        "indicateur": "longueur à entretenir",
+        "valeur": 470,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.60086,
+          16.179576
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-005",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-14",
+        "indicateur": "longueur à entretenir",
+        "valeur": 318,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.338932,
+          16.339274
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-006",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-14",
+        "indicateur": "longueur à entretenir",
+        "valeur": 202,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.585603,
+          16.252013
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-007",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-15",
+        "indicateur": "longueur à entretenir",
+        "valeur": 108,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.49162,
+          16.202526
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-008",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-15",
+        "indicateur": "longueur à entretenir",
+        "valeur": 198,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.734869,
+          15.99432
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-009",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-15",
+        "indicateur": "longueur à entretenir",
+        "valeur": 278,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.388328,
+          16.228015
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-010",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-15",
+        "indicateur": "longueur à entretenir",
+        "valeur": 162,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.585184,
+          16.198966
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-011",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-15",
+        "indicateur": "longueur à entretenir",
+        "valeur": 362,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.352809,
+          16.317267
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-012",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-15",
+        "indicateur": "longueur à entretenir",
+        "valeur": 261,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.574519,
+          16.273313
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-013",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-16",
+        "indicateur": "longueur à entretenir",
+        "valeur": 199,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.507858,
+          16.207085
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-014",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-16",
+        "indicateur": "longueur à entretenir",
+        "valeur": 56,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.737928,
+          16.005152
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-015",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-16",
+        "indicateur": "longueur à entretenir",
+        "valeur": 165,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.396507,
+          16.237863
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-016",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-16",
+        "indicateur": "longueur à entretenir",
+        "valeur": 183,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.580759,
+          16.196931
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-017",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-16",
+        "indicateur": "longueur à entretenir",
+        "valeur": 124,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.341868,
+          16.340859
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-018",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-16",
+        "indicateur": "longueur à entretenir",
+        "valeur": 259,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.586449,
+          16.25244
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-019",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-17",
+        "indicateur": "longueur à entretenir",
+        "valeur": 190,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.492721,
+          16.214269
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-020",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-17",
+        "indicateur": "longueur à entretenir",
+        "valeur": 75,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.729032,
+          15.99693
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-021",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-17",
+        "indicateur": "longueur à entretenir",
+        "valeur": 241,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.38927,
+          16.226058
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-022",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-17",
+        "indicateur": "longueur à entretenir",
+        "valeur": 144,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.595466,
+          16.180546
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-023",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-17",
+        "indicateur": "longueur à entretenir",
+        "valeur": 366,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.337081,
+          16.333912
+        ]
+      },
+      "properties": {
+        "id": "DEMO-DEPE-024",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-17",
+        "indicateur": "longueur à entretenir",
+        "valeur": 282,
+        "unite": "m",
+        "statut_donnee": "fictive"
+      }
+    }
+  ]
+}

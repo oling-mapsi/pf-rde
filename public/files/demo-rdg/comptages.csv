@@ -1,0 +1,25 @@
+id;commune;axe;date_reference;indicateur;valeur;unite;longitude;latitude;statut_donnee
+DEMO-COMP-001;Baie-Mahault;RN1;2026-03-14;véhicules observés;1318;véhicules;-61.590391;16.253353;fictive
+DEMO-COMP-002;Le Gosier;RN2;2026-03-14;véhicules observés;725;véhicules;-61.482579;16.201831;fictive
+DEMO-COMP-003;Basse-Terre;RN3;2026-03-14;véhicules observés;967;véhicules;-61.735903;16.003828;fictive
+DEMO-COMP-004;Sainte-Anne;RN4;2026-03-14;véhicules observés;249;véhicules;-61.381578;16.216381;fictive
+DEMO-COMP-005;Petit-Bourg;RN5;2026-03-14;véhicules observés;1134;véhicules;-61.594343;16.191735;fictive
+DEMO-COMP-006;Le Moule;RN6;2026-03-14;véhicules observés;751;véhicules;-61.349699;16.32499;fictive
+DEMO-COMP-007;Baie-Mahault;RN1;2026-03-15;véhicules observés;555;véhicules;-61.570439;16.257898;fictive
+DEMO-COMP-008;Le Gosier;RN2;2026-03-15;véhicules observés;292;véhicules;-61.490191;16.217568;fictive
+DEMO-COMP-009;Basse-Terre;RN3;2026-03-15;véhicules observés;844;véhicules;-61.726582;16.009955;fictive
+DEMO-COMP-010;Sainte-Anne;RN4;2026-03-15;véhicules observés;1191;véhicules;-61.378875;16.218624;fictive
+DEMO-COMP-011;Petit-Bourg;RN5;2026-03-15;véhicules observés;1214;véhicules;-61.597303;16.188731;fictive
+DEMO-COMP-012;Le Moule;RN6;2026-03-15;véhicules observés;287;véhicules;-61.352976;16.338061;fictive
+DEMO-COMP-013;Baie-Mahault;RN1;2026-03-16;véhicules observés;552;véhicules;-61.57236;16.25498;fictive
+DEMO-COMP-014;Le Gosier;RN2;2026-03-16;véhicules observés;927;véhicules;-61.498743;16.219197;fictive
+DEMO-COMP-015;Basse-Terre;RN3;2026-03-16;véhicules observés;773;véhicules;-61.72964;16.004649;fictive
+DEMO-COMP-016;Sainte-Anne;RN4;2026-03-16;véhicules observés;1333;véhicules;-61.384304;16.227611;fictive
+DEMO-COMP-017;Petit-Bourg;RN5;2026-03-16;véhicules observés;1276;véhicules;-61.592502;16.183028;fictive
+DEMO-COMP-018;Le Moule;RN6;2026-03-16;véhicules observés;574;véhicules;-61.353807;16.325261;fictive
+DEMO-COMP-019;Baie-Mahault;RN1;2026-03-17;véhicules observés;185;véhicules;-61.582969;16.271658;fictive
+DEMO-COMP-020;Le Gosier;RN2;2026-03-17;véhicules observés;717;véhicules;-61.506898;16.220819;fictive
+DEMO-COMP-021;Basse-Terre;RN3;2026-03-17;véhicules observés;1283;véhicules;-61.746684;15.98811;fictive
+DEMO-COMP-022;Sainte-Anne;RN4;2026-03-17;véhicules observés;1409;véhicules;-61.372745;16.232592;fictive
+DEMO-COMP-023;Petit-Bourg;RN5;2026-03-17;véhicules observés;801;véhicules;-61.600427;16.175521;fictive
+DEMO-COMP-024;Le Moule;RN6;2026-03-17;véhicules observés;383;véhicules;-61.351498;16.318648;fictive

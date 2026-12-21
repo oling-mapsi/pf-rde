@@ -1,0 +1,485 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.596023,
+          16.268466
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-001",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-14",
+        "indicateur": "ancienneté",
+        "valeur": 10,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.498315,
+          16.211802
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-002",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-14",
+        "indicateur": "ancienneté",
+        "valeur": 13,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.724427,
+          15.998466
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-003",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-14",
+        "indicateur": "ancienneté",
+        "valeur": 7,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.3673,
+          16.219752
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-004",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-14",
+        "indicateur": "ancienneté",
+        "valeur": 7,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.602479,
+          16.186788
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-005",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-14",
+        "indicateur": "ancienneté",
+        "valeur": 9,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.338704,
+          16.327839
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-006",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-14",
+        "indicateur": "ancienneté",
+        "valeur": 10,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.579183,
+          16.271263
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-007",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-15",
+        "indicateur": "ancienneté",
+        "valeur": 2,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.49624,
+          16.213755
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-008",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-15",
+        "indicateur": "ancienneté",
+        "valeur": 6,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.742794,
+          16.004041
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-009",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-15",
+        "indicateur": "ancienneté",
+        "valeur": 11,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.380388,
+          16.216156
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-010",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-15",
+        "indicateur": "ancienneté",
+        "valeur": 12,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.586516,
+          16.189285
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-011",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-15",
+        "indicateur": "ancienneté",
+        "valeur": 2,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.342198,
+          16.328444
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-012",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-15",
+        "indicateur": "ancienneté",
+        "valeur": 14,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.578653,
+          16.26409
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-013",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-16",
+        "indicateur": "ancienneté",
+        "valeur": 9,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.488814,
+          16.203901
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-014",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-16",
+        "indicateur": "ancienneté",
+        "valeur": 9,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.725933,
+          15.991971
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-015",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-16",
+        "indicateur": "ancienneté",
+        "valeur": 7,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.395398,
+          16.215677
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-016",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-16",
+        "indicateur": "ancienneté",
+        "valeur": 12,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.602279,
+          16.181323
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-017",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-16",
+        "indicateur": "ancienneté",
+        "valeur": 2,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.336242,
+          16.333625
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-018",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-16",
+        "indicateur": "ancienneté",
+        "valeur": 1,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.584075,
+          16.259502
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-019",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-17",
+        "indicateur": "ancienneté",
+        "valeur": 6,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.497071,
+          16.196946
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-020",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-17",
+        "indicateur": "ancienneté",
+        "valeur": 4,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.749647,
+          15.994326
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-021",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-17",
+        "indicateur": "ancienneté",
+        "valeur": 6,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.394261,
+          16.226164
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-022",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-17",
+        "indicateur": "ancienneté",
+        "valeur": 6,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.603095,
+          16.198082
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-023",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-17",
+        "indicateur": "ancienneté",
+        "valeur": 4,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.333279,
+          16.324245
+        ]
+      },
+      "properties": {
+        "id": "DEMO-EQUI-024",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-17",
+        "indicateur": "ancienneté",
+        "valeur": 2,
+        "unite": "ans",
+        "statut_donnee": "fictive"
+      }
+    }
+  ]
+}

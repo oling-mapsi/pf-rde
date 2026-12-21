@@ -7,6 +7,7 @@ export default class extends Controller {
     static values = {
         autocompleteUrl: String,
         suggestionsLimit: { type: Number, default: 6 },
+        resourceDetails: Boolean,
     };
 
     connect() {
@@ -56,7 +57,7 @@ export default class extends Controller {
     }
 
     dismissSuggestionsOnBlur(event) {
-        if (!this.element.contains(event.relatedTarget)) {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
             this.dismissSuggestions();
         }
     }
@@ -265,7 +266,7 @@ export default class extends Controller {
                 .slice(0, this.suggestionsLimitValue)
                 .map(
                     (item) => {
-                        const href = item.url ? String(item.url) : '#';
+                        const href = (this.resourceDetailsValue && item.detailsUrl) || item.url || '#';
                         const title = this.escapeHtml(item.title || 'Ressource');
                         const typeLabel = this.escapeHtml(item.typeLabel || 'Ressource');
                         const themeBadge = item.theme

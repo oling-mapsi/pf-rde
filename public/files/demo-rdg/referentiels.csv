@@ -1,0 +1,25 @@
+id;commune;axe;date_reference;indicateur;valeur;unite;longitude;latitude;statut_donnee
+DEMO-REFE-001;Baie-Mahault;RN1;2026-03-14;position du repère;1272;m;-61.583862;16.273733;fictive
+DEMO-REFE-002;Le Gosier;RN2;2026-03-14;position du repère;160;m;-61.486168;16.197077;fictive
+DEMO-REFE-003;Basse-Terre;RN3;2026-03-14;position du repère;967;m;-61.742502;15.99779;fictive
+DEMO-REFE-004;Sainte-Anne;RN4;2026-03-14;position du repère;850;m;-61.370857;16.215318;fictive
+DEMO-REFE-005;Petit-Bourg;RN5;2026-03-14;position du repère;528;m;-61.603391;16.199843;fictive
+DEMO-REFE-006;Le Moule;RN6;2026-03-14;position du repère;240;m;-61.35575;16.336954;fictive
+DEMO-REFE-007;Baie-Mahault;RN1;2026-03-15;position du repère;1396;m;-61.588088;16.2654;fictive
+DEMO-REFE-008;Le Gosier;RN2;2026-03-15;position du repère;1268;m;-61.499063;16.212831;fictive
+DEMO-REFE-009;Basse-Terre;RN3;2026-03-15;position du repère;100;m;-61.732167;15.988121;fictive
+DEMO-REFE-010;Sainte-Anne;RN4;2026-03-15;position du repère;1269;m;-61.382957;16.221935;fictive
+DEMO-REFE-011;Petit-Bourg;RN5;2026-03-15;position du repère;456;m;-61.592202;16.195167;fictive
+DEMO-REFE-012;Le Moule;RN6;2026-03-15;position du repère;1000;m;-61.352349;16.32514;fictive
+DEMO-REFE-013;Baie-Mahault;RN1;2026-03-16;position du repère;190;m;-61.578677;16.255293;fictive
+DEMO-REFE-014;Le Gosier;RN2;2026-03-16;position du repère;827;m;-61.484148;16.2179;fictive
+DEMO-REFE-015;Basse-Terre;RN3;2026-03-16;position du repère;749;m;-61.749055;16.005035;fictive
+DEMO-REFE-016;Sainte-Anne;RN4;2026-03-16;position du repère;1313;m;-61.372796;16.223869;fictive
+DEMO-REFE-017;Petit-Bourg;RN5;2026-03-16;position du repère;490;m;-61.589069;16.197347;fictive
+DEMO-REFE-018;Le Moule;RN6;2026-03-16;position du repère;673;m;-61.362764;16.327695;fictive
+DEMO-REFE-019;Baie-Mahault;RN1;2026-03-17;position du repère;378;m;-61.589693;16.275218;fictive
+DEMO-REFE-020;Le Gosier;RN2;2026-03-17;position du repère;872;m;-61.494743;16.209056;fictive
+DEMO-REFE-021;Basse-Terre;RN3;2026-03-17;position du repère;804;m;-61.736286;15.995948;fictive
+DEMO-REFE-022;Sainte-Anne;RN4;2026-03-17;position du repère;412;m;-61.376894;16.236104;fictive
+DEMO-REFE-023;Petit-Bourg;RN5;2026-03-17;position du repère;198;m;-61.59243;16.184115;fictive
+DEMO-REFE-024;Le Moule;RN6;2026-03-17;position du repère;891;m;-61.354021;16.320727;fictive

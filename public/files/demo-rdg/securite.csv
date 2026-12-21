@@ -1,0 +1,25 @@
+id;commune;axe;date_reference;indicateur;valeur;unite;longitude;latitude;statut_donnee
+DEMO-SECU-001;Baie-Mahault;RN1;2026-03-14;indice de suivi;80;/100;-61.582654;16.265972;fictive
+DEMO-SECU-002;Le Gosier;RN2;2026-03-14;indice de suivi;35;/100;-61.488743;16.220075;fictive
+DEMO-SECU-003;Basse-Terre;RN3;2026-03-14;indice de suivi;47;/100;-61.739649;15.989056;fictive
+DEMO-SECU-004;Sainte-Anne;RN4;2026-03-14;indice de suivi;36;/100;-61.372073;16.216225;fictive
+DEMO-SECU-005;Petit-Bourg;RN5;2026-03-14;indice de suivi;59;/100;-61.587708;16.191237;fictive
+DEMO-SECU-006;Le Moule;RN6;2026-03-14;indice de suivi;47;/100;-61.340923;16.32136;fictive
+DEMO-SECU-007;Baie-Mahault;RN1;2026-03-15;indice de suivi;45;/100;-61.593497;16.262974;fictive
+DEMO-SECU-008;Le Gosier;RN2;2026-03-15;indice de suivi;80;/100;-61.507389;16.198854;fictive
+DEMO-SECU-009;Basse-Terre;RN3;2026-03-15;indice de suivi;91;/100;-61.73047;16.000626;fictive
+DEMO-SECU-010;Sainte-Anne;RN4;2026-03-15;indice de suivi;85;/100;-61.395565;16.225391;fictive
+DEMO-SECU-011;Petit-Bourg;RN5;2026-03-15;indice de suivi;88;/100;-61.592597;16.196163;fictive
+DEMO-SECU-012;Le Moule;RN6;2026-03-15;indice de suivi;73;/100;-61.345599;16.328127;fictive
+DEMO-SECU-013;Baie-Mahault;RN1;2026-03-16;indice de suivi;47;/100;-61.591403;16.276888;fictive
+DEMO-SECU-014;Le Gosier;RN2;2026-03-16;indice de suivi;90;/100;-61.497394;16.202571;fictive
+DEMO-SECU-015;Basse-Terre;RN3;2026-03-16;indice de suivi;65;/100;-61.742493;15.998647;fictive
+DEMO-SECU-016;Sainte-Anne;RN4;2026-03-16;indice de suivi;85;/100;-61.374174;16.215236;fictive
+DEMO-SECU-017;Petit-Bourg;RN5;2026-03-16;indice de suivi;36;/100;-61.576239;16.18391;fictive
+DEMO-SECU-018;Le Moule;RN6;2026-03-16;indice de suivi;69;/100;-61.339136;16.330216;fictive
+DEMO-SECU-019;Baie-Mahault;RN1;2026-03-17;indice de suivi;74;/100;-61.592314;16.276842;fictive
+DEMO-SECU-020;Le Gosier;RN2;2026-03-17;indice de suivi;71;/100;-61.485021;16.196842;fictive
+DEMO-SECU-021;Basse-Terre;RN3;2026-03-17;indice de suivi;47;/100;-61.737809;16.001009;fictive
+DEMO-SECU-022;Sainte-Anne;RN4;2026-03-17;indice de suivi;71;/100;-61.379331;16.232985;fictive
+DEMO-SECU-023;Petit-Bourg;RN5;2026-03-17;indice de suivi;72;/100;-61.582086;16.183877;fictive
+DEMO-SECU-024;Le Moule;RN6;2026-03-17;indice de suivi;38;/100;-61.357321;16.328583;fictive

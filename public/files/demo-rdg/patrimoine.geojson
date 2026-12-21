@@ -1,0 +1,485 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.588838,
+          16.277903
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-001",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-14",
+        "indicateur": "nombre d’éléments",
+        "valeur": 4,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.508976,
+          16.195981
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-002",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-14",
+        "indicateur": "nombre d’éléments",
+        "valeur": 4,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.72501,
+          16.005716
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-003",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-14",
+        "indicateur": "nombre d’éléments",
+        "valeur": 1,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.370143,
+          16.22197
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-004",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-14",
+        "indicateur": "nombre d’éléments",
+        "valeur": 2,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.600825,
+          16.181825
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-005",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-14",
+        "indicateur": "nombre d’éléments",
+        "valeur": 5,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.355052,
+          16.337943
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-006",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-14",
+        "indicateur": "nombre d’éléments",
+        "valeur": 2,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.591965,
+          16.276994
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-007",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-15",
+        "indicateur": "nombre d’éléments",
+        "valeur": 3,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.489566,
+          16.211561
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-008",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-15",
+        "indicateur": "nombre d’éléments",
+        "valeur": 1,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.736143,
+          15.997144
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-009",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-15",
+        "indicateur": "nombre d’éléments",
+        "valeur": 1,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.375977,
+          16.23566
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-010",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-15",
+        "indicateur": "nombre d’éléments",
+        "valeur": 3,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.575088,
+          16.185863
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-011",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-15",
+        "indicateur": "nombre d’éléments",
+        "valeur": 4,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.333443,
+          16.322657
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-012",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-15",
+        "indicateur": "nombre d’éléments",
+        "valeur": 4,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.583699,
+          16.257381
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-013",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-16",
+        "indicateur": "nombre d’éléments",
+        "valeur": 3,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.483751,
+          16.199873
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-014",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-16",
+        "indicateur": "nombre d’éléments",
+        "valeur": 6,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.739907,
+          16.006623
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-015",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-16",
+        "indicateur": "nombre d’éléments",
+        "valeur": 6,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.389616,
+          16.219747
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-016",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-16",
+        "indicateur": "nombre d’éléments",
+        "valeur": 3,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.577172,
+          16.177927
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-017",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-16",
+        "indicateur": "nombre d’éléments",
+        "valeur": 2,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.350942,
+          16.318329
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-018",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-16",
+        "indicateur": "nombre d’éléments",
+        "valeur": 3,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.598558,
+          16.275167
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-019",
+        "commune": "Baie-Mahault",
+        "axe": "RN1",
+        "date_reference": "2026-03-17",
+        "indicateur": "nombre d’éléments",
+        "valeur": 4,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.500707,
+          16.214238
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-020",
+        "commune": "Le Gosier",
+        "axe": "RN2",
+        "date_reference": "2026-03-17",
+        "indicateur": "nombre d’éléments",
+        "valeur": 1,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.722043,
+          16.012809
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-021",
+        "commune": "Basse-Terre",
+        "axe": "RN3",
+        "date_reference": "2026-03-17",
+        "indicateur": "nombre d’éléments",
+        "valeur": 1,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.368452,
+          16.234357
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-022",
+        "commune": "Sainte-Anne",
+        "axe": "RN4",
+        "date_reference": "2026-03-17",
+        "indicateur": "nombre d’éléments",
+        "valeur": 3,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.580216,
+          16.200804
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-023",
+        "commune": "Petit-Bourg",
+        "axe": "RN5",
+        "date_reference": "2026-03-17",
+        "indicateur": "nombre d’éléments",
+        "valeur": 2,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.354104,
+          16.326507
+        ]
+      },
+      "properties": {
+        "id": "DEMO-PATR-024",
+        "commune": "Le Moule",
+        "axe": "RN6",
+        "date_reference": "2026-03-17",
+        "indicateur": "nombre d’éléments",
+        "valeur": 2,
+        "unite": "éléments",
+        "statut_donnee": "fictive"
+      }
+    }
+  ]
+}

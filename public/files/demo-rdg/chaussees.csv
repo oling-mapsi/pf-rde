@@ -1,0 +1,25 @@
+id;commune;axe;date_reference;indicateur;valeur;unite;longitude;latitude;statut_donnee
+DEMO-CHAU-001;Baie-Mahault;RN1;2026-03-14;note de chaussée;60;/100;-61.576884;16.25508;fictive
+DEMO-CHAU-002;Le Gosier;RN2;2026-03-14;note de chaussée;47;/100;-61.495549;16.206724;fictive
+DEMO-CHAU-003;Basse-Terre;RN3;2026-03-14;note de chaussée;83;/100;-61.733883;16.013687;fictive
+DEMO-CHAU-004;Sainte-Anne;RN4;2026-03-14;note de chaussée;73;/100;-61.383021;16.21675;fictive
+DEMO-CHAU-005;Petit-Bourg;RN5;2026-03-14;note de chaussée;54;/100;-61.597519;16.1846;fictive
+DEMO-CHAU-006;Le Moule;RN6;2026-03-14;note de chaussée;87;/100;-61.360662;16.339986;fictive
+DEMO-CHAU-007;Baie-Mahault;RN1;2026-03-15;note de chaussée;98;/100;-61.578676;16.276096;fictive
+DEMO-CHAU-008;Le Gosier;RN2;2026-03-15;note de chaussée;59;/100;-61.500479;16.217443;fictive
+DEMO-CHAU-009;Basse-Terre;RN3;2026-03-15;note de chaussée;78;/100;-61.730212;15.99941;fictive
+DEMO-CHAU-010;Sainte-Anne;RN4;2026-03-15;note de chaussée;85;/100;-61.392264;16.215977;fictive
+DEMO-CHAU-011;Petit-Bourg;RN5;2026-03-15;note de chaussée;65;/100;-61.579968;16.189279;fictive
+DEMO-CHAU-012;Le Moule;RN6;2026-03-15;note de chaussée;57;/100;-61.344803;16.325418;fictive
+DEMO-CHAU-013;Baie-Mahault;RN1;2026-03-16;note de chaussée;89;/100;-61.579737;16.274327;fictive
+DEMO-CHAU-014;Le Gosier;RN2;2026-03-16;note de chaussée;89;/100;-61.506695;16.215358;fictive
+DEMO-CHAU-015;Basse-Terre;RN3;2026-03-16;note de chaussée;64;/100;-61.735614;16.012984;fictive
+DEMO-CHAU-016;Sainte-Anne;RN4;2026-03-16;note de chaussée;80;/100;-61.374354;16.228902;fictive
+DEMO-CHAU-017;Petit-Bourg;RN5;2026-03-16;note de chaussée;73;/100;-61.587872;16.198961;fictive
+DEMO-CHAU-018;Le Moule;RN6;2026-03-16;note de chaussée;47;/100;-61.359761;16.319866;fictive
+DEMO-CHAU-019;Baie-Mahault;RN1;2026-03-17;note de chaussée;94;/100;-61.577946;16.252913;fictive
+DEMO-CHAU-020;Le Gosier;RN2;2026-03-17;note de chaussée;68;/100;-61.506907;16.202277;fictive
+DEMO-CHAU-021;Basse-Terre;RN3;2026-03-17;note de chaussée;51;/100;-61.723769;15.996596;fictive
+DEMO-CHAU-022;Sainte-Anne;RN4;2026-03-17;note de chaussée;63;/100;-61.392871;16.238545;fictive
+DEMO-CHAU-023;Petit-Bourg;RN5;2026-03-17;note de chaussée;51;/100;-61.57606;16.18911;fictive
+DEMO-CHAU-024;Le Moule;RN6;2026-03-17;note de chaussée;53;/100;-61.347742;16.316739;fictive

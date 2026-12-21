@@ -1,0 +1,167 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -61.585,
+            16.265
+          ],
+          [
+            -61.5195,
+            16.2365
+          ],
+          [
+            -61.494,
+            16.208
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DEMO-RN1",
+        "axe": "RN1",
+        "depart": "Baie-Mahault",
+        "arrivee": "Le Gosier",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -61.494,
+            16.208
+          ],
+          [
+            -61.5945,
+            16.1045
+          ],
+          [
+            -61.735,
+            16.001
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DEMO-RN2",
+        "axe": "RN2",
+        "depart": "Le Gosier",
+        "arrivee": "Basse-Terre",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -61.735,
+            16.001
+          ],
+          [
+            -61.53849999999999,
+            16.1145
+          ],
+          [
+            -61.382,
+            16.228
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DEMO-RN3",
+        "axe": "RN3",
+        "depart": "Basse-Terre",
+        "arrivee": "Sainte-Anne",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -61.382,
+            16.228
+          ],
+          [
+            -61.4655,
+            16.208
+          ],
+          [
+            -61.589,
+            16.188
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DEMO-RN4",
+        "axe": "RN4",
+        "depart": "Sainte-Anne",
+        "arrivee": "Petit-Bourg",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -61.589,
+            16.188
+          ],
+          [
+            -61.448499999999996,
+            16.258499999999998
+          ],
+          [
+            -61.348,
+            16.329
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DEMO-RN5",
+        "axe": "RN5",
+        "depart": "Petit-Bourg",
+        "arrivee": "Le Moule",
+        "statut_donnee": "fictive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -61.348,
+            16.329
+          ],
+          [
+            -61.44649999999999,
+            16.297
+          ],
+          [
+            -61.585,
+            16.265
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DEMO-RN6",
+        "axe": "RN6",
+        "depart": "Le Moule",
+        "arrivee": "Baie-Mahault",
+        "statut_donnee": "fictive"
+      }
+    }
+  ]
+}

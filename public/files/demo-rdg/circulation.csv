@@ -1,0 +1,25 @@
+id;commune;axe;date_reference;indicateur;valeur;unite;longitude;latitude;statut_donnee
+DEMO-CIRC-001;Baie-Mahault;RN1;2026-03-14;débit horaire;256;véh/h;-61.598557;16.267742;fictive
+DEMO-CIRC-002;Le Gosier;RN2;2026-03-14;débit horaire;1397;véh/h;-61.491994;16.212924;fictive
+DEMO-CIRC-003;Basse-Terre;RN3;2026-03-14;débit horaire;779;véh/h;-61.73844;15.989991;fictive
+DEMO-CIRC-004;Sainte-Anne;RN4;2026-03-14;débit horaire;449;véh/h;-61.379082;16.222586;fictive
+DEMO-CIRC-005;Petit-Bourg;RN5;2026-03-14;débit horaire;959;véh/h;-61.593822;16.182911;fictive
+DEMO-CIRC-006;Le Moule;RN6;2026-03-14;débit horaire;1419;véh/h;-61.333764;16.336371;fictive
+DEMO-CIRC-007;Baie-Mahault;RN1;2026-03-15;débit horaire;1074;véh/h;-61.576262;16.26438;fictive
+DEMO-CIRC-008;Le Gosier;RN2;2026-03-15;débit horaire;516;véh/h;-61.483256;16.215155;fictive
+DEMO-CIRC-009;Basse-Terre;RN3;2026-03-15;débit horaire;1012;véh/h;-61.72761;15.995182;fictive
+DEMO-CIRC-010;Sainte-Anne;RN4;2026-03-15;débit horaire;1093;véh/h;-61.383905;16.228666;fictive
+DEMO-CIRC-011;Petit-Bourg;RN5;2026-03-15;débit horaire;995;véh/h;-61.585204;16.197193;fictive
+DEMO-CIRC-012;Le Moule;RN6;2026-03-15;débit horaire;1184;véh/h;-61.35213;16.316547;fictive
+DEMO-CIRC-013;Baie-Mahault;RN1;2026-03-16;débit horaire;1209;véh/h;-61.581928;16.269067;fictive
+DEMO-CIRC-014;Le Gosier;RN2;2026-03-16;débit horaire;652;véh/h;-61.50498;16.204338;fictive
+DEMO-CIRC-015;Basse-Terre;RN3;2026-03-16;débit horaire;835;véh/h;-61.743354;15.997001;fictive
+DEMO-CIRC-016;Sainte-Anne;RN4;2026-03-16;débit horaire;655;véh/h;-61.387844;16.220356;fictive
+DEMO-CIRC-017;Petit-Bourg;RN5;2026-03-16;débit horaire;199;véh/h;-61.577609;16.193922;fictive
+DEMO-CIRC-018;Le Moule;RN6;2026-03-16;débit horaire;774;véh/h;-61.353448;16.332865;fictive
+DEMO-CIRC-019;Baie-Mahault;RN1;2026-03-17;débit horaire;936;véh/h;-61.594645;16.261376;fictive
+DEMO-CIRC-020;Le Gosier;RN2;2026-03-17;débit horaire;238;véh/h;-61.501117;16.19681;fictive
+DEMO-CIRC-021;Basse-Terre;RN3;2026-03-17;débit horaire;1130;véh/h;-61.722783;15.989948;fictive
+DEMO-CIRC-022;Sainte-Anne;RN4;2026-03-17;débit horaire;1258;véh/h;-61.378486;16.240444;fictive
+DEMO-CIRC-023;Petit-Bourg;RN5;2026-03-17;débit horaire;1419;véh/h;-61.583979;16.181848;fictive
+DEMO-CIRC-024;Le Moule;RN6;2026-03-17;débit horaire;1319;véh/h;-61.335217;16.323554;fictive

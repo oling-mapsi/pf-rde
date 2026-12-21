@@ -42,7 +42,7 @@ class DataSourceRepository extends ServiceEntityRepository
 
         if ($query !== null && $query !== '') {
             $qb
-                ->andWhere('LOWER(s.title) LIKE :q OR LOWER(COALESCE(s.summary, \'\')) LIKE :q OR LOWER(COALESCE(s.theme, \'\')) LIKE :q OR LOWER(COALESCE(s.format, \'\')) LIKE :q')
+                ->andWhere('LOWER(s.title) LIKE :q OR LOWER(COALESCE(s.summary, \'\')) LIKE :q OR LOWER(COALESCE(s.description, \'\')) LIKE :q OR LOWER(COALESCE(s.theme, \'\')) LIKE :q OR LOWER(COALESCE(s.format, \'\')) LIKE :q')
                 ->setParameter('q', '%'.mb_strtolower($query).'%');
         }
 
