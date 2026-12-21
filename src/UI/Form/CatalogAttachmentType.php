@@ -24,6 +24,7 @@ final class CatalogAttachmentType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $entry = $options['entry'];
+        $attachment = $options['data'];
         $isInteractive = $entry->getLinkedInteractiveMap() !== null;
         $usages = CatalogAttachment::USAGES;
         if (!$isInteractive) {
@@ -33,10 +34,15 @@ final class CatalogAttachmentType extends AbstractType
         $builder
             ->add('source', EntityType::class, [
                 'class' => DataSource::class,
-                'label' => 'Source existante',
-                'placeholder' => 'Sélectionner une source',
+                'label' => 'Objet de données',
+                'placeholder' => 'Rechercher par titre ou par type',
+                'attr' => ['data-ea-widget' => 'ea-autocomplete', 'data-catalog-object' => ''],
                 'query_builder' => static fn (DataSourceRepository $repository) => $repository->createQueryBuilder('s')
+                    ->leftJoin('s.serviceEndpoint', 'endpoint')->addSelect('endpoint')
                     ->where('s.id != :entry')->setParameter('entry', $entry->getId())->orderBy('s.title', 'ASC'),
+                'choice_attr' => static fn (DataSource $source): array => [
+                    'data-usages' => implode(' ', $attachment->availableUsages($source)),
+                ],
                 'choice_label' => static fn (DataSource $source): string => sprintf(
                     '%s · %s · %s%s',
                     $source->getTitle(),
@@ -45,7 +51,11 @@ final class CatalogAttachmentType extends AbstractType
                     $source->getStatus() === 'published' ? '' : ' · hors publication',
                 ),
             ])
-            ->add('usage', ChoiceType::class, ['label' => 'Usage dans la fiche', 'choices' => array_flip($usages)])
+            ->add('usage', ChoiceType::class, [
+                'label' => 'Usage dans la fiche',
+                'choices' => array_flip($usages),
+                'attr' => ['data-catalog-usage' => ''],
+            ])
             ->add('position', IntegerType::class, [
                 'label' => 'Ordre d’affichage',
                 'attr' => ['min' => 0],
@@ -58,11 +68,13 @@ final class CatalogAttachmentType extends AbstractType
                     'label' => 'Nom technique de la couche',
                     'required' => false,
                     'empty_data' => '',
-                    'help' => 'Pour un usage comme couche, recopiez son nom dans le GetCapabilities du service.',
+                    'row_attr' => ['data-layer-options' => ''],
+                    'help' => 'Utilisez le nom déclaré dans le GetCapabilities du service.',
                 ])
                 ->add('visibleByDefault', CheckboxType::class, [
                     'label' => 'Activer la couche à l’ouverture de la carte',
                     'required' => false,
+                    'row_attr' => ['data-layer-options' => ''],
                 ]);
         }
 

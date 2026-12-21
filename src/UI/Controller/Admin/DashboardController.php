@@ -85,10 +85,12 @@ final class DashboardController extends AbstractDashboardController
             yield MenuItem::linkToRoute('Couleurs du site', 'fa fa-palette', 'admin_design_colors');
             yield MenuItem::linkTo(PageCrudController::class, 'Pages', 'fa fa-file-lines');
             yield MenuItem::linkTo(NewsCrudController::class, 'Actualités', 'fa fa-newspaper');
-            yield MenuItem::linkTo(DataSourceCrudController::class, 'Sources de données', 'fa fa-database');
+            yield MenuItem::linkTo(ContactMessageCrudController::class, 'Messages contact', 'fa fa-envelope');
+            yield MenuItem::section('Catalogue SIG');
+            yield MenuItem::linkTo(DataSourceCrudController::class, 'Fiches du catalogue', 'fa fa-file-lines');
+            yield MenuItem::linkTo(CatalogObjectCrudController::class, 'Objets de données', 'fa fa-database');
             yield MenuItem::linkTo(DataCategoryCrudController::class, 'Catégories de ressources', 'fa fa-folder-tree');
             yield MenuItem::linkTo(MapThemeCrudController::class, 'Thèmes cartothèque', 'fa fa-tags');
-            yield MenuItem::linkTo(ContactMessageCrudController::class, 'Messages contact', 'fa fa-envelope');
             yield MenuItem::section('Paramètres');
             yield MenuItem::linkToRoute('Messagerie et notifications', 'fa fa-paper-plane', 'admin_mail_settings');
             yield MenuItem::linkToRoute('Sécurité des formulaires', 'fa fa-shield-halved', 'admin_security_settings');

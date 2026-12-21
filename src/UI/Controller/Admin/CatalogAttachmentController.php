@@ -41,6 +41,17 @@ final class CatalogAttachmentController extends AbstractController
         if ($attachment === null || $attachment->getEntry() !== $entry) {
             throw $this->createNotFoundException();
         }
+        $sourceId = filter_var(
+            $request->attributes->get('sourceId') ?? $request->query->all()['sourceId'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        if ($attachmentId === null && $sourceId > 0 && $sourceId !== $entryId) {
+            $attachment->source = $sources->find($sourceId);
+            if ($attachment->source !== null) {
+                $attachment->usage = $attachment->availableUsages($attachment->source)[0];
+            }
+        }
 
         if ($attachmentId !== null && $request->isMethod('POST') && $request->request->has('remove_attachment')) {
             if (!$this->isCsrfTokenValid('catalog_attachment_remove_'.$attachmentId, $request->request->getString('remove_attachment'))) {
@@ -49,7 +60,7 @@ final class CatalogAttachmentController extends AbstractController
 
             $entityManager->remove($attachment);
             $entityManager->flush();
-            $this->addFlash('success', 'La source a été détachée de cette fiche.');
+            $this->addFlash('success', 'L’objet a été détaché de cette fiche.');
 
             return $this->redirect($indexUrl, Response::HTTP_SEE_OTHER);
         }
@@ -62,7 +73,7 @@ final class CatalogAttachmentController extends AbstractController
                 $entityManager->flush();
                 $this->addFlash('success', 'Le rattachement a été enregistré.');
             } catch (UniqueConstraintViolationException) {
-                $this->addFlash('warning', 'Cette source est déjà associée à la fiche pour cet usage.');
+                $this->addFlash('warning', 'Cet objet est déjà associé à la fiche pour cet usage.');
             }
 
             return $this->redirect($indexUrl, Response::HTTP_SEE_OTHER);
@@ -72,6 +83,7 @@ final class CatalogAttachmentController extends AbstractController
             return $this->redirect($adminUrl->unsetAll()->setRoute('admin_catalog_attachments', [
                 'entryId' => $entryId,
                 'attachmentId' => $attachmentId,
+                'sourceId' => $sourceId ?: null,
             ])->generateUrl());
         }
 
