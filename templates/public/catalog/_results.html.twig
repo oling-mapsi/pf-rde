@@ -11,26 +11,52 @@
     </button>
 {% endmacro %}
 
-{% from _self import favorite %}
+{% macro sort_link(column, label, query, criteria) %}
+    {% set active = criteria.sort == column %}
+    {% set descending = active ? criteria.direction == 'asc' : column == 'published' %}
+    <a class="catalog-table-sort__link" data-sort-link="{{ column }}"
+        href="{{ path('app_data_catalog', query|merge({sort: column, direction: descending ? 'desc' : 'asc'})) }}">
+        <span>{{ label }}</span>
+        <span aria-hidden="true">{{ active ? (criteria.direction == 'asc' ? '↑' : '↓') : '↕' }}</span>
+        <span class="visually-hidden">Trier par ordre {{ descending ? 'décroissant' : 'croissant' }}</span>
+    </a>
+{% endmacro %}
+
+{% from _self import favorite, sort_link %}
 {% set canFavorite = is_granted('ROLE_USER') %}
 {% set view = criteria.view %}
+{% set sortQuery = criteria.sort ? {sort: criteria.sort, direction: criteria.direction} : {} %}
+{% set query = app.request.query.all|filter((value, key) => key not in ['partial', 'ajax', 'page', 'view', 'sort', 'direction'])
+    |merge({view: view})|merge(sortQuery) %}
 {% if catalog.items is empty %}
     <div class="catalog-empty" role="status">
         <h3>Aucun résultat</h3>
         <p>Essayez un autre mot-clé ou élargissez les filtres.</p>
-        <a href="{{ path('app_data_catalog', {view: view}) }}">Réinitialiser les filtres</a>
+        <a href="{{ path('app_data_catalog', {view: view}|merge(sortQuery)) }}">Réinitialiser les filtres</a>
     </div>
 {% else %}
     {% if view == 'table' %}
+        {% set columns = constant('App\\Application\\Cartography\\DTO\\DataCatalogSearchCriteria::SORT_COLUMNS') %}
+        <details class="catalog-table-sort">
+            <summary>
+                Trier{% if criteria.sort %} · {{ columns[criteria.sort] }} {{ criteria.direction == 'asc' ? '↑' : '↓' }}{% endif %}
+            </summary>
+            <ul>
+                {% for column, label in columns %}
+                    <li>{{ sort_link(column, label, query, criteria) }}</li>
+                {% endfor %}
+            </ul>
+        </details>
         <table class="catalog-table">
             <caption class="visually-hidden">Ressources du catalogue</caption>
             <thead>
                 <tr>
-                    <th scope="col">Ressource</th>
-                    <th scope="col" class="catalog-table__type">Type</th>
-                    <th scope="col" class="catalog-table__format">Format</th>
-                    <th scope="col" class="catalog-table__theme">Thématique</th>
-                    <th scope="col" class="catalog-table__date">Publication</th>
+                    {% for column, label in columns %}
+                        <th scope="col" class="catalog-table__{{ column }}"
+                            {% if criteria.sort == column %}aria-sort="{{ criteria.direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
+                            {{ sort_link(column, label, query, criteria) }}
+                        </th>
+                    {% endfor %}
                     {% if canFavorite %}
                         <th scope="col" class="catalog-table__favorite"><span class="visually-hidden">Favori</span></th>
                     {% endif %}
@@ -48,9 +74,8 @@
         {% set isFavorite = entry.slug in (favoriteSlugs ?? []) %}
         {% set isDemo = entry.metadata.demo|default(false) %}
         {% set formatKey = entry.format|lower %}
-        {% set formatLabel = {geojson: 'GeoJSON', gpkg: 'GeoPackage', websig: 'Web', web: 'Web', 'image/jpeg': 'JPEG'}[formatKey] ?? (entry.format|upper) %}
-        {% set category = entry.categories|first %}
-        {% set categoryName = category and category.slug != 'catalogue-demo' ? category.name : '' %}
+        {% set formatLabel = item.formatLabel %}
+        {% set categoryName = item.categoryName %}
 
         {% if view == 'table' %}
             <tr>
@@ -66,7 +91,7 @@
                 <td class="catalog-table__type">{{ entryTypeLabel }}</td>
                 <td class="catalog-table__format">{{ formatLabel ?: '—' }}</td>
                 <td class="catalog-table__theme">{{ entry.theme ?: (categoryName ?: '—') }}</td>
-                <td class="catalog-table__date">
+                <td class="catalog-table__published">
                     {% if entry.publishedAt %}
                         <time datetime="{{ entry.publishedAt|date('Y-m-d') }}">{{ entry.publishedAt|date('d/m/Y') }}</time>
                     {% else %}
@@ -115,7 +140,6 @@
     {% endif %}
 
     {% if catalog.totalPages > 1 %}
-        {% set query = app.request.query.all|filter((value, key) => key not in ['partial', 'ajax', 'page', 'view'])|merge({view: view}) %}
         <nav class="catalog-pagination" aria-label="Pagination du catalogue">
             {% if catalog.page > 1 %}
                 <a data-page-link rel="prev" href="{{ path('app_data_catalog', query|merge({page: catalog.page - 1})) }}">Page précédente</a>

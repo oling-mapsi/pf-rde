@@ -10,6 +10,13 @@ use Symfony\Component\HttpFoundation\Request;
 final class DataCatalogSearchCriteria
 {
     public const VIEWS = ['cards' => 'Cartes', 'list' => 'Liste', 'table' => 'Tableau'];
+    public const SORT_COLUMNS = [
+        'title' => 'Ressource',
+        'type' => 'Type',
+        'format' => 'Format',
+        'theme' => 'Thématique',
+        'published' => 'Publication',
+    ];
 
     private const LEGACY_TYPE_ALIASES = [
         'static' => DataSource::TYPE_STATIC_MAP,
@@ -27,6 +34,8 @@ final class DataCatalogSearchCriteria
         public readonly int $page,
         public readonly int $perPage,
         public readonly string $view = 'list',
+        public readonly ?string $sort = null,
+        public readonly string $direction = 'asc',
     ) {
     }
 
@@ -52,6 +61,7 @@ final class DataCatalogSearchCriteria
         $page = max(1, (int) $request->query->get('page', 1));
         $perPage = min(24, max(1, (int) $request->query->get('per_page', 9)));
         $view = $rawParams['view'] ?? null;
+        $sort = $rawParams['sort'] ?? null;
 
         return new self(
             query: $query !== '' ? $query : null,
@@ -61,6 +71,8 @@ final class DataCatalogSearchCriteria
             page: $page,
             perPage: $perPage,
             view: \is_string($view) && isset(self::VIEWS[$view]) ? $view : 'list',
+            sort: \is_string($sort) && isset(self::SORT_COLUMNS[$sort]) ? $sort : null,
+            direction: ($rawParams['direction'] ?? null) === 'desc' ? 'desc' : 'asc',
         );
     }
 

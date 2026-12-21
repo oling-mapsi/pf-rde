@@ -454,6 +454,22 @@
     font-size: .82rem;
 }
 
+.catalog-table-sort { display: none; }
+
+.catalog-table-sort__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .25rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.catalog-table-sort__link:hover,
+.catalog-table-sort__link:focus-visible { text-decoration: underline; }
+.catalog-table-sort__link [aria-hidden] { flex: 0 0 auto; color: var(--catalog-muted); }
+.catalog-table th[aria-sort] .catalog-table-sort__link,
+.catalog-table th[aria-sort] .catalog-table-sort__link [aria-hidden] { color: #145da4; }
+
 .catalog-table tbody tr:nth-child(even) { background: #f8fafc; }
 .catalog-table tbody tr:hover,
 .catalog-table tbody tr:focus-within { background: #edf4fa; }
@@ -463,15 +479,38 @@
 .catalog-table__format { width: 4.65rem; }
 .catalog-table__favorite { width: 3.25rem; }
 .catalog-table__favorite .catalog-result__favorite { margin-inline: auto; }
-.catalog-table__date { width: 6rem; font-variant-numeric: tabular-nums; }
+.catalog-table__published { width: 6.7rem; font-variant-numeric: tabular-nums; }
 .catalog-table__type { width: 17%; }
 .catalog-table__theme { width: 19%; }
 .catalog-table__details { display: none; }
 
 @container catalog-results (max-width: 39.99rem) {
-    .catalog-table :is(.catalog-table__type, .catalog-table__theme, .catalog-table__date) {
+    .catalog-table :is(.catalog-table__type, .catalog-table__theme, .catalog-table__published) {
         display: none;
     }
+
+    .catalog-table-sort {
+        display: block;
+        margin-top: .75rem;
+        font-size: .88rem;
+    }
+
+    .catalog-table-sort summary {
+        width: fit-content;
+        padding: .3rem .6rem;
+        border: 1px solid var(--catalog-line);
+        border-radius: .2rem;
+        cursor: pointer;
+    }
+
+    .catalog-table-sort ul {
+        margin: .25rem 0 0;
+        padding: 0 .6rem;
+        list-style: none;
+        border: 1px solid var(--catalog-line);
+    }
+
+    .catalog-table-sort__link { padding-block: .4rem; }
 
     .catalog-table__details {
         display: block;

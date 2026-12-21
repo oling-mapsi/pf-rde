@@ -24,7 +24,7 @@ final class DataCatalogService
      * @param list<string> $allowedScopes
      *
      * @return array{
-     *   items: list<array{type: string, kind: 'data_source', entity: DataSource}>,
+     *   items: list<array{type: string, kind: 'data_source', entity: DataSource, formatLabel: ?string, categoryName: ?string}>,
      *   total: int,
      *   page: int,
      *   perPage: int,
@@ -43,10 +43,23 @@ final class DataCatalogService
 
         $allEntries = [];
         foreach ($dataSources as $dataSource) {
+            $format = strtolower(trim($dataSource->getFormat() ?? ''));
+            $category = $dataSource->getCategories()->first();
             $allEntries[] = [
                 'type' => $dataSource->getSourceType(),
                 'kind' => 'data_source',
                 'entity' => $dataSource,
+                'formatLabel' => match ($format) {
+                    '' => null,
+                    'geojson' => 'GeoJSON',
+                    'gpkg' => 'GeoPackage',
+                    'websig', 'web' => 'Web',
+                    'image/jpeg' => 'JPEG',
+                    default => strtoupper($format),
+                },
+                'categoryName' => $category instanceof DataCategory && $category->getSlug() !== 'catalogue-demo'
+                    ? $category->getName()
+                    : null,
             ];
         }
 
@@ -60,7 +73,11 @@ final class DataCatalogService
             $criteria->types,
         );
 
-        usort($entries, fn (array $left, array $right): int => $this->compareEntries($left, $right));
+        if ($criteria->view === 'table' && $criteria->sort !== null) {
+            $this->sortTable($entries, $criteria->sort, $criteria->direction === 'desc');
+        } else {
+            usort($entries, fn (array $left, array $right): int => $this->compareEntries($left, $right));
+        }
 
         $typeCounters = $this->buildTypeCountersFromEntries($this->filterEntries(
             $allEntries,
@@ -155,6 +172,42 @@ final class DataCatalogService
         }
 
         return $filtered;
+    }
+
+    private function sortTable(array &$entries, string $column, bool $descending): void
+    {
+        $collator = class_exists(\Collator::class) ? \Collator::create('fr_FR') : null;
+        $compareLabels = static function (string $left, string $right) use ($collator): int {
+            $result = $collator?->compare($left, $right);
+
+            return \is_int($result) ? $result : strnatcasecmp($left, $right);
+        };
+        $sortValue = static fn (array $entry): string|int|null => match ($column) {
+            'type' => $entry['entity']->getSourceTypeLabel(),
+            'format' => $entry['formatLabel'],
+            'theme' => $entry['entity']->getTheme() ?: $entry['categoryName'],
+            'published' => $entry['entity']->getPublishedAt()?->getTimestamp(),
+            default => $entry['entity']->getTitle(),
+        };
+
+        usort($entries, static function (array $left, array $right) use ($sortValue, $compareLabels, $descending): int {
+            $leftValue = $sortValue($left);
+            $rightValue = $sortValue($right);
+            $missing = ($leftValue === null) <=> ($rightValue === null);
+            if ($missing !== 0) {
+                return $missing;
+            }
+
+            $comparison = \is_string($leftValue) && \is_string($rightValue)
+                ? $compareLabels($leftValue, $rightValue)
+                : $leftValue <=> $rightValue;
+            if ($comparison !== 0) {
+                return $descending ? -$comparison : $comparison;
+            }
+
+            return $compareLabels($left['entity']->getTitle(), $right['entity']->getTitle())
+                ?: strcmp($left['entity']->getSlug(), $right['entity']->getSlug());
+        });
     }
 
     /**

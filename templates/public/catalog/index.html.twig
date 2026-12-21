@@ -21,6 +21,8 @@
             </nav>
 
             <form id="catalog-filters-form" method="get" action="{{ path('app_data_catalog') }}" data-catalog-target="form">
+                <input type="hidden" name="sort" value="{{ criteria.sort ?? '' }}">
+                <input type="hidden" name="direction" value="{{ criteria.sort ? criteria.direction : '' }}">
                 <header class="catalog-hero">
                     <div class="catalog-hero__content">
                         <h1>Données et cartes</h1>
@@ -91,7 +93,8 @@
                                         {% endfor %}
                                     </fieldset>
                                 </details>
-                                <a id="catalog-reset-link" href="{{ path('app_data_catalog', {view: criteria.view}) }}" data-action="catalog#dismissSuggestions">Réinitialiser les filtres</a>
+                                {% set resetQuery = criteria.sort ? {view: criteria.view, sort: criteria.sort, direction: criteria.direction} : {view: criteria.view} %}
+                                <a id="catalog-reset-link" href="{{ path('app_data_catalog', resetQuery) }}" data-action="catalog#dismissSuggestions">Réinitialiser les filtres</a>
                                 <noscript><button type="submit" class="btn btn-outline">Appliquer les filtres</button></noscript>
                             </div>
                         </details>
@@ -335,7 +338,7 @@
                 }
             };
 
-            const refreshFromUrl = async (url, pushState = true) => {
+            const refreshFromUrl = async (url, pushState = true, sortLink = null) => {
                 const fetchUrl = new URL(url.toString());
                 fetchUrl.searchParams.set('partial', '1');
                 fetchUrl.searchParams.set('ajax', '1');
@@ -364,7 +367,15 @@
                     }
 
                     const html = typeof payload?.html === 'string' ? payload.html : '';
+                    const restoreSortFocus = sortLink === document.activeElement;
+                    const mobileSort = sortLink?.closest('.catalog-table-sort');
                     results.innerHTML = html;
+                    if (restoreSortFocus) {
+                        const focusTarget = mobileSort
+                            ? results.querySelector('.catalog-table-sort summary')
+                            : results.querySelector(`.catalog-table [data-sort-link="${CSS.escape(sortLink.dataset.sortLink)}"]`);
+                        focusTarget?.focus({preventScroll: true});
+                    }
                     updateFacetCounts('type', payload?.typeCounters || {});
                     updateFacetCounts('category', payload?.categoryCounters || {});
                     updateFacetCounts('theme', payload?.themeCounters || {});
@@ -376,9 +387,16 @@
                         cleanUrl.searchParams.delete('partial');
                         cleanUrl.searchParams.delete('ajax');
                         window.history.replaceState({}, '', cleanUrl.toString());
+                        for (const name of ['sort', 'direction']) {
+                            form.elements.namedItem(name).value = cleanUrl.searchParams.get(name) || '';
+                        }
                         if (resetLink) {
                             const resetUrl = new URL(form.action, window.location.origin);
                             resetUrl.searchParams.set('view', form.elements.namedItem('view').value);
+                            for (const name of ['sort', 'direction']) {
+                                const value = cleanUrl.searchParams.get(name);
+                                if (value) resetUrl.searchParams.set(name, value);
+                            }
                             resetLink.href = resetUrl.toString();
                         }
                     }
@@ -483,6 +501,19 @@
                             favoriteToggle.classList.remove('is-loading');
                         });
 
+                    return;
+                }
+
+                const sortLink = event.target.closest('a[data-sort-link]');
+                if (sortLink && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                    event.preventDefault();
+                    clearTimeout(debounceHandle);
+                    const selectedSort = new URL(sortLink.href);
+                    const url = buildUrlFromForm();
+                    for (const name of ['sort', 'direction']) {
+                        url.searchParams.set(name, selectedSort.searchParams.get(name));
+                    }
+                    refreshFromUrl(url, true, sortLink);
                     return;
                 }
 
