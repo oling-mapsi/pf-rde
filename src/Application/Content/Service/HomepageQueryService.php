@@ -235,10 +235,47 @@ final class HomepageQueryService
             'ctaUrl' => $section->getCtaUrl(),
             'layout' => $section->getLayout(),
             'backgroundStyle' => $section->getBackgroundStyle(),
+            'editorialStyles' => $this->buildEditorialStyles($filters['presentation'] ?? []),
             'items' => $items,
         ];
 
         return $viewModel;
+    }
+
+    /** @return array<string, string> */
+    private function buildEditorialStyles(mixed $presentation): array
+    {
+        if (!\is_array($presentation)) {
+            return [];
+        }
+
+        $styles = [];
+        foreach ([
+            'paddingDesktop' => ['padding-desktop', 40, 160],
+            'paddingTablet' => ['padding-tablet', 32, 120],
+            'paddingMobile' => ['padding-mobile', 24, 96],
+            'maxWidth' => ['width', 900, 1600],
+        ] as $key => [$property, $min, $max]) {
+            $value = filter_var($presentation[$key] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
+            if ($value !== false) {
+                $styles['--home-editorial-'.$property] = $value.'px';
+            }
+        }
+
+        foreach ([
+            'backgroundColor' => 'background',
+            'titleColor' => 'title-color',
+            'textColor' => 'text-color',
+            'accentColor' => 'accent',
+            'iconColor' => 'icon-color',
+        ] as $key => $property) {
+            $value = $presentation[$key] ?? null;
+            if (\is_string($value) && preg_match('/^#[a-f0-9]{6}$/iD', $value)) {
+                $styles['--home-editorial-'.$property] = $value;
+            }
+        }
+
+        return $styles;
     }
 
     /** @return list<array<string, mixed>> */

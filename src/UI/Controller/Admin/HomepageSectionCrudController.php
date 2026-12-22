@@ -96,17 +96,17 @@ final class HomepageSectionCrudController extends AbstractCrudController
         yield TextField::new('imagePath', 'Image')->hideOnIndex()->setHelp('Chemin public ou URL, ex. /images/hero-guadeloupe-map-v5.png')->setColumns(6)
             ->setFormTypeOption('row_attr.data-section-types', 'manual_cards message sponsor request_gateway');
         yield TextField::new('ctaLabel', 'Libellé du bouton')->hideOnIndex()->setColumns(3)
-            ->setFormTypeOption('row_attr.data-section-types', 'manual_cards message sponsor');
+            ->setFormTypeOption('row_attr.data-section-types', 'manual_cards message sponsor latest_news');
         yield TextField::new('ctaUrl', 'URL du bouton')->hideOnIndex()->setColumns(3)
-            ->setFormTypeOption('row_attr.data-section-types', 'manual_cards message sponsor');
+            ->setFormTypeOption('row_attr.data-section-types', 'manual_cards message sponsor latest_news');
 
         yield FormField::addTab('Source dynamique');
         yield IntegerField::new('itemLimit', 'Nombre d’éléments')->setColumns(3)
             ->setFormTypeOption('row_attr.data-section-types', 'latest_news featured_resources quick_links data_highlights');
-        yield CodeEditorField::new('filtersConfig', 'Filtres JSON')->hideOnIndex()
+        yield CodeEditorField::new('filtersConfig', 'Filtres ou présentation (JSON)')->hideOnIndex()
             ->setLanguage('js')
-            ->setHelp('Pour les ressources : {"theme":"Mobilité"} ou {"query":"travaux"}.')
-            ->setFormTypeOption('row_attr.data-section-types', 'featured_resources')
+            ->setHelp('Ressources : {"theme":"Mobilité"} ou {"query":"travaux"}. Services, actualités et blocs institutionnels : {"presentation":{"paddingDesktop":96,"paddingTablet":64,"paddingMobile":44,"maxWidth":1472}}. Couleurs hexadécimales facultatives : backgroundColor, titleColor, textColor, accentColor et iconColor (services).')
+            ->setFormTypeOption('row_attr.data-section-types', 'featured_resources request_gateway latest_news message sponsor')
             ->setColumns(12);
         yield CodeEditorField::new('itemsConfig', 'Cartes manuelles JSON')->hideOnIndex()
             ->setLanguage('js')
