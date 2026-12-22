@@ -578,10 +578,22 @@ body.rdg-home--immersive .main-nav__catalog-icon--search svg { width: 85%; heigh
 
 @media (max-width: 63.99em) {
     body.rdg-home--immersive .site-header .main-nav { background: #032924; }
-    .home-panorama--immersive { min-height: 0; }
+    .home-panorama--immersive {
+        --panorama-tablet-feder-width: min(var(--panorama-feder-width), 8rem);
+        min-height: 0;
+    }
     .home-panorama--immersive .home-panorama__editorial { padding-bottom: var(--panorama-padding-bottom); }
-    .home-panorama--immersive .home-panorama__feder { width: min(var(--panorama-feder-width), 8rem); }
+    .home-panorama--immersive .home-panorama__feder { width: var(--panorama-tablet-feder-width); }
     .home-panorama--immersive .home-panorama__theme { padding-inline: .75rem; }
+}
+
+@media (min-width: 48em) and (max-width: 63.99em) {
+    .home-panorama--immersive .home-panorama__editorial {
+        padding-inline-end: max(
+            var(--panorama-padding-inline),
+            calc(var(--panorama-feder-right) + var(--panorama-tablet-feder-width) + 1.5rem)
+        );
+    }
 }
 
 @media (max-width: 47.99em) {
