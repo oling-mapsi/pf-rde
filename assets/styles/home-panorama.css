@@ -585,7 +585,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 }
 
 .home-panorama--immersive .home-panorama__theme:not(:hover, :focus-visible) {
-    background-color: color-mix(in srgb, var(--panorama-theme-background) 88%, transparent);
+    background-color: color-mix(in srgb, var(--panorama-theme-background) 92%, transparent);
 }
 
 .home-panorama--immersive .home-panorama__icon {
