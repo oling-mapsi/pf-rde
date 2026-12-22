@@ -56,13 +56,29 @@ final class CartographyController extends AbstractController
             );
         }
 
+        $query = $request->query->all();
+        unset($query['partial'], $query['ajax'], $query['page'], $query['view'], $query['sort'], $query['direction']);
+        $query['view'] = $criteria->view;
+        if ($criteria->sort !== null) {
+            $query['sort'] = $criteria->sort;
+            $query['direction'] = $criteria->direction;
+        }
+
+        $viewData = [
+            'catalog' => $catalog,
+            'criteria' => $criteria,
+            'favoriteSlugs' => $favoriteSlugs,
+            'query' => $query,
+        ];
+
         if ($request->isXmlHttpRequest() || $request->query->getBoolean('partial')) {
             if ($request->query->getBoolean('ajax')) {
                 return new JsonResponse([
-                    'html' => $this->renderView('public/catalog/_results.html.twig', [
+                    'html' => $this->renderView('public/catalog/_results.html.twig', $viewData),
+                    'pagination' => $this->renderView('public/catalog/_pagination.html.twig', [
                         'catalog' => $catalog,
-                        'criteria' => $criteria,
-                        'favoriteSlugs' => $favoriteSlugs,
+                        'query' => $query,
+                        'position' => 'top',
                     ]),
                     'typeCounters' => $catalog['typeCounters'] ?? [],
                     'categoryCounters' => $catalog['categoryCounters'] ?? [],
@@ -73,18 +89,10 @@ final class CartographyController extends AbstractController
                 ]);
             }
 
-            return $this->render('public/catalog/_results.html.twig', [
-                'catalog' => $catalog,
-                'criteria' => $criteria,
-                'favoriteSlugs' => $favoriteSlugs,
-            ]);
+            return $this->render('public/catalog/_results.html.twig', $viewData);
         }
 
-        return $this->render('public/catalog/index.html.twig', [
-            'catalog' => $catalog,
-            'criteria' => $criteria,
-            'favoriteSlugs' => $favoriteSlugs,
-        ]);
+        return $this->render('public/catalog/index.html.twig', $viewData);
     }
 
     #[Route('/donnees-cartes/source/{slug}', name: 'app_data_source_show', methods: ['GET'])]

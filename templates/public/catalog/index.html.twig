@@ -112,10 +112,12 @@
                         <div class="catalog-toolbar">
                             <div>
                                 <h2 id="catalog-results-title">Résultats</h2>
-                                <p id="catalog-live-status" role="status">
-                                    {{ catalog.total }} source{{ catalog.total > 1 ? 's' : '' }}
-                                    {% if catalog.totalPages > 1 %} · Page {{ catalog.page }} sur {{ catalog.totalPages }}{% endif %}
-                                </p>
+                                <div class="catalog-toolbar__summary">
+                                    <p id="catalog-live-status" role="status">{{ catalog.total }} source{{ catalog.total > 1 ? 's' : '' }}</p>
+                                    <div id="catalog-top-pagination">
+                                        {% include 'public/catalog/_pagination.html.twig' with {catalog: catalog, query: query, position: 'top'} only %}
+                                    </div>
+                                </div>
                             </div>
                             <div class="catalog-toolbar__controls">
                                 <fieldset class="catalog-views">
@@ -206,12 +208,13 @@
             const panel = document.getElementById('catalog-panel');
             const results = document.getElementById('catalog-results');
             const status = document.getElementById('catalog-live-status');
+            const topPagination = document.getElementById('catalog-top-pagination');
             const resetLink = document.getElementById('catalog-reset-link');
             const searchInput = document.getElementById('q');
             const activeFilters = document.getElementById('catalog-active-filters');
             const suggestions = document.getElementById('catalog-search-suggestions');
 
-            if (!form || !results || !status) {
+            if (!form || !results || !status || !topPagination) {
                 return;
             }
 
@@ -230,18 +233,6 @@
                 .replaceAll('>', '&gt;')
                 .replaceAll('"', '&quot;')
                 .replaceAll("'", '&#39;');
-
-            const formatResultCount = (total, page, totalPages) => {
-                const nTotal = Number.isFinite(Number(total)) ? Number(total) : 0;
-                const nPage = Number.isFinite(Number(page)) ? Number(page) : 1;
-                const nTotalPages = Number.isFinite(Number(totalPages)) ? Number(totalPages) : 1;
-                let text = `${nTotal} source${nTotal > 1 ? 's' : ''} trouvée${nTotal > 1 ? 's' : ''}`;
-                if (nTotalPages > 1) {
-                    text += ` - page ${nPage} / ${nTotalPages}`;
-                }
-
-                return text;
-            };
 
             const buildUrlFromForm = () => {
                 const url = new URL(form.action, window.location.origin);
@@ -379,13 +370,15 @@
                     const mobileSort = trigger?.closest('.catalog-table-sort');
                     const pagination = trigger?.closest('[data-catalog-pagination]')?.dataset.catalogPagination;
                     results.innerHTML = html;
+                    topPagination.innerHTML = payload?.pagination ?? '';
                     updateFacetCounts('type', payload?.typeCounters || {});
                     updateFacetCounts('category', payload?.categoryCounters || {});
                     updateFacetCounts('theme', payload?.themeCounters || {});
-                    setLoadingState(false, formatResultCount(payload?.total ?? 0, payload?.page ?? 1, payload?.totalPages ?? 1));
+                    const total = payload?.total ?? 0;
+                    setLoadingState(false, `${total} source${total > 1 ? 's' : ''}`);
                     if (restoreFocus) {
                         if (pagination) {
-                            results.querySelector(`[data-catalog-pagination="${pagination}"] [aria-current="page"]`)?.focus();
+                            form.querySelector(`[data-catalog-pagination="${pagination}"] [aria-current="page"]`)?.focus();
                         } else {
                             const focusTarget = mobileSort
                                 ? results.querySelector('.catalog-table-sort summary')
@@ -471,7 +464,7 @@
                 });
             }
 
-            results.addEventListener('click', (event) => {
+            form.addEventListener('click', (event) => {
                 if (!(event.target instanceof Element)) {
                     return;
                 }

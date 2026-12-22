@@ -26,8 +26,6 @@
 {% set canFavorite = is_granted('ROLE_USER') %}
 {% set view = criteria.view %}
 {% set sortQuery = criteria.sort ? {sort: criteria.sort, direction: criteria.direction} : {} %}
-{% set query = app.request.query.all|filter((value, key) => key not in ['partial', 'ajax', 'page', 'view', 'sort', 'direction'])
-    |merge({view: view})|merge(sortQuery) %}
 {% if catalog.items is empty %}
     <div class="catalog-empty" role="status">
         <h3>Aucun résultat</h3>
@@ -35,8 +33,6 @@
         <a href="{{ path('app_data_catalog', {view: view}|merge(sortQuery)) }}">Réinitialiser les filtres</a>
     </div>
 {% else %}
-    {% include 'public/catalog/_pagination.html.twig' with {catalog: catalog, query: query, position: 'top'} only %}
-
     {% if view == 'table' %}
         {% set columns = constant('App\\Application\\Cartography\\DTO\\DataCatalogSearchCriteria::SORT_COLUMNS') %}
         <details class="catalog-table-sort">
