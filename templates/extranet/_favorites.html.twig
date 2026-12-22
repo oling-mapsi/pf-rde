@@ -56,9 +56,9 @@
             showSinglePage: true
         } only %}
 
-        <a class="extranet-section-link favorites-catalog-link" href="{{ path('app_data_catalog') }}">
-            {% include 'shared/_catalog_icon.html.twig' with {size: 18} only %}
-            Catalogue complet
+        <a class="extranet-section-link favorites-catalog-link" href="{{ path('app_data_catalog') }}"
+            aria-label="Catalogue complet" title="Catalogue complet">
+            {% include 'shared/_catalog_icon.html.twig' with {size: 24} only %}
         </a>
     </div>
 

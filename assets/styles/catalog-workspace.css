@@ -519,8 +519,6 @@
     white-space: nowrap;
 }
 
-.extranet-favorites .catalog-views__label { display: inline; }
-
 .extranet-favorites .catalog-result-list--cards .catalog-result {
     grid-template-rows: auto 1fr auto;
 }
