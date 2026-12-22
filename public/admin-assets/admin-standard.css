@@ -122,8 +122,11 @@
     margin-bottom: 1rem;
 }
 
+.content-top .content-search {
+    min-width: 0;
+}
+
 .content-search .form-action-search {
-    min-height: 2.5rem;
     border: 1px solid #cfd7e3;
     border-radius: .58rem;
     background: var(--rdg-admin-surface);
@@ -134,8 +137,24 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--rdg-admin-primary) 14%, transparent);
 }
 
-.content-search input[type="search"] {
+.content-top .content-search .form-group {
+    margin: 0;
+    padding: 0;
+}
+
+.content-top .content-search .form-widget {
+    display: flex;
+    gap: .45rem;
+    padding-inline: .65rem;
+}
+
+.content-top .content-search input[type="search"][name="query"] {
+    flex: 1;
     min-width: 0;
+    min-height: 0;
+    padding: .38rem 0;
+    background: transparent;
+    text-overflow: ellipsis;
 }
 
 .table.datagrid {

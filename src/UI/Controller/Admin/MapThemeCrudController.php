@@ -74,6 +74,7 @@ final class MapThemeCrudController extends AbstractCrudController
         yield TextareaField::new('description', 'Description')->hideOnIndex();
         yield ChoiceField::new('iconKey', 'Icône')
             ->setChoices(TaxonomyTerm::ICON_CHOICES)
+            ->setTemplatePath('admin/field/map_theme_icon.html.twig')
             ->setFormTypeOption('placeholder', 'Choisir une icône')
             ->setFormTypeOption('attr.data-icon-selector', 'true')
             ->setHelp($pageName === Crud::PAGE_INDEX ? '' : $this->twig->render('admin/_map_theme_icon_preview.html.twig', [
