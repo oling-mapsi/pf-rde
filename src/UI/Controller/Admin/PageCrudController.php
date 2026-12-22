@@ -37,7 +37,7 @@ final class PageCrudController extends AbstractCrudController
         return $assets
             ->addJsFile(Asset::new('/vendor/tinymce/tinymce.min.js')->onlyOnForms())
             ->addCssFile(Asset::new('/admin-assets/page-rich-text.css?v=5')->onlyOnForms())
-            ->addJsFile(Asset::new('/admin-assets/page-rich-text.js?v=5')->onlyOnForms()->defer());
+            ->addJsFile(Asset::new('/admin-assets/page-rich-text.js?v=6')->onlyOnForms()->defer());
     }
 
     public function configureFields(string $pageName): iterable

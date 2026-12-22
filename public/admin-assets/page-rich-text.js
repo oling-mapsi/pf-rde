@@ -372,6 +372,33 @@
         });
     };
 
+    const listStyles = [
+        { text: 'Puces classiques', className: '' },
+        { text: 'Puces accentuées', className: 'pf-list--accent' },
+        { text: 'Tirets', className: 'pf-list--dashes' },
+        { text: 'Chevrons', className: 'pf-list--chevrons' },
+    ];
+
+    const setListStyle = (editor, className) => {
+        editor.undoManager.transact(() => {
+            let list = editor.dom.getParent(editor.selection.getNode(), 'ul,ol');
+            if (list?.nodeName !== 'UL') {
+                editor.execCommand('InsertUnorderedList');
+                list = editor.dom.getParent(editor.selection.getNode(), 'ul');
+            }
+            if (!list) return;
+
+            for (const style of listStyles) {
+                if (style.className) list.classList.remove(style.className);
+            }
+            editor.dom.setStyle(list, 'list-style-type', '');
+            editor.dom.setAttrib(list, 'type', null);
+            if (className) list.classList.add(className);
+        });
+        editor.nodeChanged();
+        editor.save();
+    };
+
     const configurePageViewport = (editor, textarea) => {
         const container = editor.getContainer();
         const canvas = editor.getContentAreaContainer();
@@ -434,7 +461,7 @@
             menubar: 'file edit view insert format table tools help',
             plugins: publicCss ? plugins : plugins + ' template',
             toolbar: publicCss
-                ? 'rdgimagelibrary image | bullist numlist | blocks styles | undo redo | bold italic underline forecolor backcolor | rdgtemplates | ' + toolbar
+                ? 'rdgimagelibrary image | bullist numlist rdgliststyles | blocks styles | undo redo | bold italic underline forecolor backcolor | rdgtemplates | ' + toolbar
                 : (hasLibrary ? 'rdgimagelibrary | ' : '') + 'undo redo | blocks styles | bold italic underline forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | image media link table template | hr charmap blockquote | code visualblocks fullscreen preview help',
             toolbar_sticky: true,
             contextmenu: 'link image table',
@@ -499,6 +526,14 @@
                 }
 
                 if (publicCss) {
+                    editor.ui.registry.addMenuButton('rdgliststyles', {
+                        text: 'Styles de liste',
+                        fetch: (callback) => callback(listStyles.map(({ text, className }) => ({
+                            type: 'menuitem',
+                            text,
+                            onAction: () => setListStyle(editor, className),
+                        }))),
+                    });
                     editor.ui.registry.addMenuButton('rdgtemplates', {
                         text: 'Blocs',
                         fetch: (callback) => callback(templates.map(({ title, content }) => ({

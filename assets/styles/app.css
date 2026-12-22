@@ -5544,6 +5544,26 @@ tbody tr:hover {
     margin-block: 0.3rem 0.6rem;
 }
 
+.page-editorial__body ul:is(.pf-list--accent, .pf-list--dashes, .pf-list--chevrons) {
+    padding-inline-start: 1.45rem;
+}
+
+.page-editorial__body ul:is(.pf-list--accent, .pf-list--dashes, .pf-list--chevrons) > li + li {
+    margin-block-start: .35rem;
+}
+
+.page-editorial__body ul.pf-list--accent { list-style-type: disc; }
+.page-editorial__body ul.pf-list--accent > li::marker { color: var(--color-brand-primary); }
+
+.page-editorial__body ul.pf-list--dashes { list-style-type: "–  "; }
+.page-editorial__body ul.pf-list--dashes > li::marker { color: var(--color-text-muted); }
+
+.page-editorial__body ul.pf-list--chevrons { list-style-type: "›  "; }
+.page-editorial__body ul.pf-list--chevrons > li::marker {
+    color: var(--rdg-blue-deep);
+    font-weight: 750;
+}
+
 .page-editorial__body figure.image {
     width: fit-content;
     max-width: 100%;
