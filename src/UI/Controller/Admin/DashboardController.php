@@ -76,6 +76,7 @@ final class DashboardController extends AbstractDashboardController
     {
         $isAdmin = $this->isGranted('ROLE_ADMIN');
 
+        yield MenuItem::linkToUrl('Retour au site', 'fa fa-home', $this->generateUrl('app_home'));
         yield MenuItem::linkToDashboard('Tableau de bord', 'fa fa-chart-line');
         yield MenuItem::section('Demandes');
         yield MenuItem::linkTo(AgentRequestCrudController::class, 'Demandes internes', 'fa fa-clipboard-list');
@@ -90,6 +91,7 @@ final class DashboardController extends AbstractDashboardController
             yield MenuItem::linkTo(DataCategoryCrudController::class, 'Catégories de ressources', 'fa fa-folder-tree');
             yield MenuItem::linkTo(MapThemeCrudController::class, 'Thèmes cartothèque', 'fa fa-tags');
 
+            yield MenuItem::section('Configuration');
             yield MenuItem::subMenu('Contenus', 'fa fa-file-lines')->setSubItems([
                 MenuItem::linkToRoute('Page d’accueil · Hero et sections', 'fa fa-layer-group', 'admin_homepage_builder'),
                 MenuItem::linkTo(PageCrudController::class, 'Pages', 'fa fa-file-lines'),
@@ -109,7 +111,5 @@ final class DashboardController extends AbstractDashboardController
                 MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fa fa-users'),
             ]);
         }
-
-        yield MenuItem::linkToRoute('Retour au site', 'fa fa-home', 'app_home');
     }
 }
