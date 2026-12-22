@@ -220,6 +220,7 @@ final class HomepageBuilderController extends AbstractController
     {
         $itemsPayload = \is_array($sectionPayload['items'] ?? null) ? $sectionPayload['items'] : [];
         $currentItems = $section->getItemsConfigArray();
+        $isServiceSection = $section->getType() === HomepageSection::TYPE_REQUEST_GATEWAY;
         $normalizedItems = [];
 
         foreach ($itemsPayload as $index => $itemPayload) {
@@ -238,7 +239,9 @@ final class HomepageBuilderController extends AbstractController
                 continue;
             }
 
-            $normalized = [];
+            $normalized = $isServiceSection
+                ? array_diff_key($existing, array_fill_keys(['title', 'text', 'imagePath', 'url', 'label'], true))
+                : [];
 
             if ($title !== '') {
                 $normalized['title'] = $title;
@@ -256,9 +259,23 @@ final class HomepageBuilderController extends AbstractController
                 $normalized['label'] = $label;
             }
 
-            foreach (['accent', 'icon', 'color', 'external'] as $preservedKey) {
+            foreach (['accent', 'icon', 'color', 'secondaryColor', 'external'] as $preservedKey) {
                 if (\array_key_exists($preservedKey, $existing) && !\array_key_exists($preservedKey, $normalized)) {
                     $normalized[$preservedKey] = $existing[$preservedKey];
+                }
+            }
+
+            if ($isServiceSection) {
+                foreach (['color', 'secondaryColor'] as $field) {
+                    if (!\is_string($itemPayload[$field] ?? null)) {
+                        continue;
+                    }
+                    $value = trim($itemPayload[$field]);
+                    if ($value === '') {
+                        unset($normalized[$field]);
+                    } elseif (preg_match('/^#[a-fA-F0-9]{6}$/D', $value)) {
+                        $normalized[$field] = $value;
+                    }
                 }
             }
 

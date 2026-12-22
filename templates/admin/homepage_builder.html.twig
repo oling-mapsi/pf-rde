@@ -1301,6 +1301,16 @@
                                             <label for="section-{{ section.id }}-label-{{ loop.index0 }}">Libellé CTA</label>
                                             <input id="section-{{ section.id }}-label-{{ loop.index0 }}" name="sections[{{ section.id }}][items][{{ loop.index0 }}][label]" value="{{ item.label|default('') }}">
                                         </div>
+                                        {% if section.type == 'request_gateway' %}
+                                            {% set itemIndex = loop.index0 %}
+                                            {% for field, label in {color: 'Couleur principale du support', secondaryColor: 'Couleur secondaire du support'} %}
+                                                {% set fieldId = 'section-' ~ section.id ~ '-' ~ field ~ '-' ~ itemIndex %}
+                                                <div class="homepage-builder__field">
+                                                    <label for="{{ fieldId }}">{{ label }}</label>
+                                                    <input id="{{ fieldId }}" name="sections[{{ section.id }}][items][{{ itemIndex }}][{{ field }}]" value="{{ item[field]|default('') }}" pattern="#[a-fA-F0-9]{6}" maxlength="7" placeholder="#RRGGBB">
+                                                </div>
+                                            {% endfor %}
+                                        {% endif %}
                                     </div>
                                 {% else %}
                                     <p class="text-muted mb-0">Aucune carte manuelle configurée pour cette section.</p>

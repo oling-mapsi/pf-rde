@@ -85,8 +85,14 @@
             <div class="home-service-list">
                 {% for item in section.items %}
                     {% set serviceAccent = item.accent|default('blue') %}
-                    {% set serviceColor = item.color|default('') %}
-                    <article class="home-service home-service--{{ serviceAccent }}"{% if serviceColor matches '/^#[a-fA-F0-9]{6}$/' %} style="--home-service-icon: {{ serviceColor }};"{% endif %}>
+                    {% set serviceColors = [] %}
+                    {% for field, property in {color: '--home-service-primary-color', secondaryColor: '--home-service-secondary-color'} %}
+                        {% set value = item[field]|default('') %}
+                        {% if value matches '/^#[a-fA-F0-9]{6}$/' %}
+                            {% set serviceColors = serviceColors|merge([property ~ ': ' ~ value]) %}
+                        {% endif %}
+                    {% endfor %}
+                    <article class="home-service home-service--{{ serviceAccent }}"{% if serviceColors %} style="{{ serviceColors|join('; ') }}"{% endif %}>
                         <span class="home-service__symbol" aria-hidden="true">
                             {% include 'public/home/_quick_icon.html.twig' with { icon: item.icon|default('map') } only %}
                         </span>
