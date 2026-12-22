@@ -89,8 +89,16 @@
 }
 
 .catalog-hero__search {
+    --catalog-hero-search-gap-reduction: clamp(0rem, min(
+        (100vw - 37.5rem) * .025,
+        (90rem - 100vw) * .025
+    ), .375rem);
     position: relative;
-    margin-top: clamp(.9rem, calc(var(--catalog-hero-search-gap) - (128rem - 100vw) * .01), var(--catalog-hero-search-gap));
+    margin-top: max(.75rem, clamp(
+        .9rem,
+        var(--catalog-hero-search-gap) - (128rem - 100vw) * .01,
+        var(--catalog-hero-search-gap)
+    ) - var(--catalog-hero-search-gap-reduction));
 }
 
 .catalog-hero:focus-within {
