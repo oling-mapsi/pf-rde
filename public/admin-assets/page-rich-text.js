@@ -196,37 +196,44 @@
         }
     };
 
-    const openImageLibrary = (editor, textarea, pickImage) => {
+    const openImageLibrary = (editor, textarea, pickImage, confirmLabel) => {
         const sourceNames = { import: 'Import', site: 'Site', catalogue: 'Catalogue' };
         const normalize = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
         const request = new AbortController();
         let images = [];
-        let selected = '';
+        let selected = null;
         let dialog;
 
         const mountGallery = (panel) => {
+            panel.closest('.tox-dialog')?.classList.add('rich-text-library-dialog');
             const search = panel.querySelector('[data-image-search]');
             const filter = panel.querySelector('[data-image-source]');
             const upload = panel.querySelector('[data-image-upload]');
+            const importButton = panel.querySelector('[data-image-import]');
             const grid = panel.querySelector('[data-image-grid]');
             const status = panel.querySelector('[data-image-status]');
+            const selection = panel.querySelector('[data-image-selection]');
+
+            const updateSelection = () => {
+                for (const tile of grid.children) {
+                    tile.setAttribute('aria-pressed', String(tile.dataset.imageUrl === selected?.url));
+                }
+                selection.textContent = selected ? `Sélection : ${selected.name}` : 'Choisissez une image.';
+                dialog.setEnabled('insert-image', Boolean(selected));
+            };
 
             const render = () => {
                 const query = normalize(search.value.trim());
                 const results = images.filter((image) =>
                     (!filter.value || image.source === filter.value) && normalize(image.name).includes(query)
                 );
-                if (!results.some((image) => image.url === selected)) selected = '';
-                dialog.setEnabled('insert-image', Boolean(selected));
 
                 grid.replaceChildren(...results.map((image) => {
-                    const tile = document.createElement('label');
+                    const tile = document.createElement('button');
+                    tile.type = 'button';
                     tile.className = 'rich-text-library__image';
-                    const radio = document.createElement('input');
-                    radio.type = 'radio';
-                    radio.name = 'rdg-library-image';
-                    radio.value = image.url;
-                    radio.checked = selected === image.url;
+                    tile.dataset.imageUrl = image.url;
+                    tile.tabIndex = -1;
                     const preview = document.createElement('img');
                     preview.src = image.url;
                     preview.alt = '';
@@ -238,40 +245,65 @@
                     name.title = image.name;
                     const source = document.createElement('small');
                     source.textContent = sourceNames[image.source];
-                    tile.append(radio, preview, name, source);
+                    tile.append(preview, name, source);
 
                     return tile;
                 }));
+                updateSelection();
+                const firstTabStop = grid.querySelector('[aria-pressed="true"]') || grid.firstElementChild;
+                if (firstTabStop) firstTabStop.tabIndex = 0;
                 status.textContent = results.length ? `${results.length} image${results.length > 1 ? 's' : ''}` : 'Aucune image trouvée.';
+            };
+
+            const focusTile = (tile) => {
+                const tabStop = grid.querySelector('[tabindex="0"]');
+                if (tabStop) tabStop.tabIndex = -1;
+                tile.tabIndex = 0;
+                tile.focus();
             };
 
             search.addEventListener('input', render);
             filter.addEventListener('change', render);
-            grid.addEventListener('change', (event) => {
-                selected = event.target.value;
-                dialog.setEnabled('insert-image', true);
+            grid.addEventListener('click', (event) => {
+                const tile = event.target.closest('button[data-image-url]');
+                if (!tile) return;
+                selected = images.find((image) => image.url === tile.dataset.imageUrl);
+                updateSelection();
+                focusTile(tile);
+            });
+            grid.addEventListener('keydown', (event) => {
+                const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+                const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns };
+                const offset = offsets[event.key];
+                if (!offset) return;
+                const tiles = [...grid.children];
+                const next = tiles[tiles.indexOf(event.target) + offset];
+                if (!next) return;
+                event.preventDefault();
+                focusTile(next);
             });
 
+            importButton.addEventListener('click', () => upload.click());
             upload.addEventListener('change', async () => {
                 const file = upload.files[0];
                 if (!file) return;
-                upload.disabled = true;
+                importButton.disabled = true;
                 status.textContent = 'Import en cours…';
                 try {
                     const result = await uploadImage(textarea, file, file.name);
                     if (request.signal.aborted) return;
                     images.unshift(result.image);
-                    selected = result.image.url;
+                    selected = result.image;
                     search.value = '';
                     filter.value = 'import';
                     render();
                     status.textContent = 'Image importée dans la bibliothèque.';
-                    grid.querySelector(':checked')?.focus();
+                    grid.querySelector('[aria-pressed="true"]')?.focus();
                 } catch (error) {
                     status.textContent = error.message;
                 } finally {
                     upload.value = '';
-                    upload.disabled = false;
+                    importButton.disabled = false;
                 }
             });
 
@@ -289,7 +321,7 @@
                     if (!request.signal.aborted) status.textContent = 'La bibliothèque n’a pas pu être chargée.';
                 })
                 .finally(() => {
-                    upload.disabled = false;
+                    importButton.disabled = false;
                 });
         };
 
@@ -303,17 +335,23 @@
                         type: 'htmlpanel',
                         html: `<div class="rich-text-library">
                             <div class="rich-text-library__filters">
-                                <label>Rechercher une image <input type="search" data-image-search></label>
-                                <label>Source <select data-image-source>
-                                    <option value="">Toutes les images</option>
-                                    <option value="import">Images importées</option>
-                                    <option value="site">Images du site</option>
-                                    <option value="catalogue">Images du catalogue</option>
-                                </select></label>
-                                <label>Importer une image <input type="file" accept=".jpg,.jpeg,.png,.webp,.gif" data-image-upload disabled></label>
+                                <label class="rich-text-library__search">Rechercher une image
+                                    <input type="search" placeholder="Nom du fichier" data-image-search>
+                                </label>
+                                <label>Source
+                                    <select data-image-source>
+                                        <option value="">Toutes les images</option>
+                                        <option value="import">Images importées</option>
+                                        <option value="site">Images du site</option>
+                                        <option value="catalogue">Images du catalogue</option>
+                                    </select>
+                                </label>
+                                <button type="button" class="rich-text-library__import" data-image-import disabled>Importer une image</button>
+                                <input type="file" accept=".jpg,.jpeg,.png,.webp,.gif" data-image-upload hidden>
                             </div>
-                            <p role="status" data-image-status>Chargement des images…</p>
+                            <p class="rich-text-library__status" role="status" data-image-status>Chargement des images…</p>
                             <div class="rich-text-library__grid" role="group" aria-label="Images de la bibliothèque" data-image-grid></div>
+                            <p class="rich-text-library__selection" role="status" data-image-selection>Choisissez une image.</p>
                         </div>`,
                         onInit: mountGallery,
                     },
@@ -322,17 +360,16 @@
             },
             buttons: [
                 { type: 'cancel', text: 'Annuler' },
-                { type: 'submit', name: 'insert-image', text: 'Utiliser cette image', primary: true },
+                { type: 'custom', name: 'insert-image', text: confirmLabel, primary: true, enabled: false },
             ],
             onClose: () => request.abort(),
-            onSubmit: (api) => {
-                if (!selected) return;
+            onAction: (api, { name }) => {
+                if (name !== 'insert-image' || !selected) return;
                 const { alt = '' } = api.getData();
                 api.close();
-                pickImage(selected, alt.trim());
+                pickImage(selected.url, alt.trim());
             },
         });
-        dialog.setEnabled('insert-image', false);
     };
 
     const initEditor = (textarea) => {
@@ -366,7 +403,7 @@
                 relative_urls: false,
                 file_picker_types: 'image',
                 file_picker_callback(callback) {
-                    openImageLibrary(this, textarea, (url, alt) => callback(url, alt ? { alt } : {}));
+                    openImageLibrary(this, textarea, (url, alt) => callback(url, alt ? { alt } : {}), 'Choisir cette image');
                 },
             } : {}),
             image_title: true,
@@ -403,12 +440,17 @@
                 if (hasLibrary) {
                     editor.ui.registry.addButton('rdgimagelibrary', {
                         text: 'Bibliothèque d’images',
-                        onAction: () => openImageLibrary(editor, textarea, (src, alt) => {
-                            editor.insertContent(editor.dom.createHTML('img', { src, alt }));
-                        }),
+                        onAction: () => {
+                            const cursor = editor.selection.getBookmark(2, true);
+                            openImageLibrary(editor, textarea, (src, alt) => {
+                                editor.focus();
+                                editor.selection.moveToBookmark(cursor);
+                                editor.insertContent(editor.dom.createHTML('img', { src, alt }));
+                                editor.save();
+                            }, 'Insérer dans la page');
+                        },
                     });
                 }
-
 
                 editor.on('init', () => {
                     applyEditorColors(editor);

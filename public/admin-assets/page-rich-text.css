@@ -39,76 +39,189 @@
     font-weight: 700;
 }
 
-.rich-text-library__filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem 1rem;
+.tox .tox-dialog.rich-text-library-dialog {
+    max-height: calc(100dvh - 1rem);
 }
 
-.rich-text-library__filters label {
+.tox .rich-text-library-dialog .tox-dialog__header,
+.tox .rich-text-library-dialog .tox-dialog__footer {
+    flex-shrink: 0;
+    background: var(--rdg-admin-surface);
+}
+
+.tox .rich-text-library-dialog .tox-dialog__content-js,
+.tox .rich-text-library-dialog .tox-dialog__body,
+.tox .rich-text-library-dialog .tox-dialog__body-content {
+    min-height: 0;
+}
+
+.tox .rich-text-library-dialog .tox-dialog__header {
+    border-bottom: 1px solid var(--rdg-admin-border);
+}
+
+.tox .rich-text-library-dialog .tox-dialog__footer {
+    border-top: 1px solid var(--rdg-admin-border);
+}
+
+.tox .rich-text-library-dialog .rich-text-library {
+    color: var(--rdg-admin-ink);
+    font-size: .9rem;
+}
+
+.tox .rich-text-library-dialog .rich-text-library__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: .65rem;
+    padding: .8rem;
+    border: 1px solid var(--rdg-admin-border);
+    border-radius: .6rem;
+    background: var(--rdg-admin-soft);
+}
+
+.tox .rich-text-library-dialog .rich-text-library__filters label {
     display: grid;
-    gap: .3rem;
+    gap: .25rem;
     min-width: 0;
     font-weight: 600;
 }
 
-.rich-text-library__filters :is(input, select) {
+.tox .rich-text-library-dialog .rich-text-library__search {
+    flex: 1 1 12rem;
+}
+
+.tox .rich-text-library-dialog .rich-text-library__filters :is(input[type="search"], select, button) {
+    box-sizing: border-box;
     max-width: 100%;
-    padding: .4rem;
-    border: 1px solid var(--rdg-admin-border);
-    border-radius: .25rem;
+    min-height: 2.4rem;
+    padding: .4rem .6rem;
+    border: 1px solid var(--rdg-admin-input-border);
+    border-radius: .35rem;
     background: var(--rdg-admin-surface);
     color: var(--rdg-admin-ink);
     font: inherit;
     font-weight: 400;
 }
 
-.rich-text-library p[role="status"] {
-    margin: .65rem 0;
-}
-
-.rich-text-library__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-    gap: .65rem;
-    max-height: min(45vh, 26rem);
-    padding: .25rem;
-    overflow-y: auto;
-}
-
-.rich-text-library__image {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: .25rem;
+.tox .rich-text-library-dialog .rich-text-library__filters label > :is(input, select) {
+    width: 100%;
     min-width: 0;
-    padding: .4rem;
+}
+
+.tox .rich-text-library-dialog .rich-text-library__filters .rich-text-library__import {
+    border-color: var(--rdg-admin-brand-text);
+    color: var(--rdg-admin-brand-text);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.tox .rich-text-library-dialog .rich-text-library__filters .rich-text-library__import:disabled {
+    opacity: .6;
+    cursor: default;
+}
+
+.tox .rich-text-library-dialog .rich-text-library__status {
+    margin: .55rem 0;
+    color: var(--rdg-admin-muted);
+}
+
+.tox .rich-text-library-dialog .rich-text-library__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: .7rem;
+    max-height: clamp(7rem, calc(100dvh - 20rem), 26rem);
+    padding: .2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.tox .rich-text-library-dialog .rich-text-library__image {
+    position: relative;
+    display: grid;
+    gap: .2rem;
+    min-width: 0;
+    padding: .45rem;
     border: 1px solid var(--rdg-admin-border);
-    border-radius: .35rem;
+    border-radius: .55rem;
+    background: var(--rdg-admin-surface);
+    color: inherit;
+    font: inherit;
+    text-align: start;
     cursor: pointer;
 }
 
-.rich-text-library__image input {
-    position: absolute;
-    inset: .6rem auto auto .6rem;
-    accent-color: var(--rdg-admin-brand-text);
+.tox .rich-text-library-dialog .rich-text-library__image:hover {
+    background: var(--rdg-admin-hover);
 }
 
-.rich-text-library__image:focus-within,
-.rich-text-library__image:has(:checked) {
+.tox .rich-text-library-dialog .rich-text-library__image[aria-pressed="true"] {
+    border-color: var(--rdg-admin-brand-text);
+    box-shadow: inset 0 0 0 1px var(--rdg-admin-brand-text);
+}
+
+.tox .rich-text-library-dialog .rich-text-library__image[aria-pressed="true"]::after {
+    content: '✓';
+    position: absolute;
+    top: .7rem;
+    right: .7rem;
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: var(--rdg-admin-brand-text);
+    color: var(--rdg-admin-on-primary);
+    font-weight: 700;
+}
+
+.tox .rich-text-library-dialog .rich-text-library :is(button, input, select):focus-visible {
     outline: 2px solid var(--rdg-admin-brand-text);
     outline-offset: 1px;
 }
 
-.rich-text-library__image img {
+.tox .rich-text-library-dialog .rich-text-library__image img {
     width: 100%;
-    height: 5.5rem;
+    height: 6rem;
+    border-radius: .3rem;
     object-fit: contain;
     background: var(--rdg-admin-soft);
 }
 
-.rich-text-library__name {
+.tox .rich-text-library-dialog .rich-text-library__name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-weight: 600;
+}
+
+.tox .rich-text-library-dialog .rich-text-library__image small {
+    color: var(--rdg-admin-muted);
+}
+
+.tox .rich-text-library-dialog .rich-text-library__selection {
+    margin-top: .55rem;
+    padding: .55rem .7rem;
+    border-inline-start: 3px solid var(--rdg-admin-brand-text);
+    background: var(--rdg-admin-soft);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 540px) {
+    .tox .rich-text-library-dialog .rich-text-library__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-height: clamp(6.5rem, calc(100dvh - 24rem), 22rem);
+    }
+
+    .tox .rich-text-library-dialog .rich-text-library__filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .tox .rich-text-library-dialog .rich-text-library__search {
+        grid-column: 1 / -1;
+    }
+
+    .tox .rich-text-library-dialog .rich-text-library__image img {
+        height: 4.5rem;
+    }
 }
