@@ -23,6 +23,10 @@ class MailSettings
     #[ORM\Column(options: ['default' => true])]
     private bool $enabled = true;
 
+    /** @var array<string, string|int>|null */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $transportOptions = null;
+
     #[ORM\Column(type: Types::STRING, length: 180, nullable: true)]
     private ?string $fromEmail = null;
 
@@ -88,6 +92,18 @@ class MailSettings
 
     public function isEnabled(): bool { return $this->enabled; }
     public function setEnabled(bool $enabled): static { $this->enabled = $enabled; return $this; }
+
+    /** @return array<string, string|int>|null */
+    public function getTransportOptions(): ?array
+    {
+        return $this->transportOptions;
+    }
+
+    /** @param array<string, string|int>|null $options */
+    public function setTransportOptions(?array $options): void
+    {
+        $this->transportOptions = $options;
+    }
     public function getFromEmail(): ?string { return $this->fromEmail; }
     public function setFromEmail(?string $value): static { $this->fromEmail = $this->clean($value); return $this; }
     public function getFromName(): ?string { return $this->fromName; }

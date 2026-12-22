@@ -27,6 +27,7 @@ final class MailOutboxProcessor
         private readonly EntityManagerInterface $entityManager,
         private readonly Connection $connection,
         private readonly MailerInterface $mailer,
+        private readonly ManagedMailTransport $managedTransport,
         private readonly MailConfigurationService $configuration,
         private readonly SecurityConfigurationService $securityConfiguration,
         private readonly MailErrorSanitizer $sanitizer,
@@ -76,18 +77,26 @@ final class MailOutboxProcessor
     {
         try {
             $settings = $this->configuration->settings();
-            if (!$this->configuration->isEnabled($settings)) {
+            $enabled = $notification->getEventType() === MailNotificationService::TEST
+                ? $this->configuration->isTestAllowed()
+                : $this->configuration->isEnabled($settings);
+            if (!$enabled) {
                 throw new \RuntimeException('Messagerie désactivée par la configuration effective.');
             }
-            if (parse_url($this->configuration->mailerDsn(), PHP_URL_SCHEME) === 'null') {
-                throw new \RuntimeException('Transport nul configuré. Aucun email remis à un serveur SMTP.');
+            $managed = $settings->getTransportOptions() !== null;
+            if (!$managed && parse_url($this->configuration->mailerDsn(), PHP_URL_SCHEME) === 'null') {
+                throw new \RuntimeException('Transport nul configuré. Aucun email n’a été envoyé.');
             }
             $email = $this->buildEmail($notification, $settings);
             $email->from(new Address($this->configuration->fromEmail($settings), $this->configuration->fromName($settings)));
             if ($this->configuration->replyToEmail($settings)) {
                 $email->replyTo($this->configuration->replyToEmail($settings));
             }
-            $this->mailer->send($email);
+            if ($managed) {
+                $this->managedTransport->send($settings, $email);
+            } else {
+                $this->mailer->send($email);
+            }
             $notification->markAccepted();
         } catch (\Throwable $exception) {
             $notification->markFailed($this->sanitizer->sanitize($exception));

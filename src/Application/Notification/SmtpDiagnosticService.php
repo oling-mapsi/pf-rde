@@ -4,17 +4,34 @@ declare(strict_types=1);
 
 namespace App\Application\Notification;
 
+use App\Domain\Notification\Entity\MailSettings;
+
 final class SmtpDiagnosticService
 {
     public function __construct(
         private readonly MailConfigurationService $configuration,
         private readonly MailErrorSanitizer $sanitizer,
+        private readonly ManagedMailTransport $managedTransport,
     ) {
     }
 
     /** @return array{success: bool, message: string} */
-    public function testConnection(): array
+    public function testConnection(?MailSettings $settings = null): array
     {
+        $settings ??= $this->configuration->settings();
+        if ($settings->getTransportOptions() !== null) {
+            try {
+                $this->managedTransport->testConnection($settings);
+                $graph = $settings->getTransportOptions()['mode'] === ManagedMailTransport::GRAPH;
+
+                return ['success' => true, 'message' => $graph
+                    ? 'Authentification Microsoft Entra réussie. Envoyez ensuite un email de test pour vérifier les droits sur la boîte.'
+                    : 'Connexion SMTP réussie avec les réglages enregistrés.'];
+            } catch (\Throwable $exception) {
+                return ['success' => false, 'message' => $this->sanitizer->sanitize($exception)];
+            }
+        }
+
         $parts = parse_url($this->configuration->mailerDsn()) ?: [];
         $scheme = strtolower((string) ($parts['scheme'] ?? ''));
         $host = strtolower((string) ($parts['host'] ?? ''));

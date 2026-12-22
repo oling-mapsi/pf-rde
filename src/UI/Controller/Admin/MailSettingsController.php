@@ -7,15 +7,18 @@ namespace App\UI\Controller\Admin;
 use App\Application\Notification\MailConfigurationService;
 use App\Application\Notification\MailNotificationService;
 use App\Application\Notification\MailOutboxProcessor;
+use App\Application\Notification\ManagedMailTransport;
 use App\Application\Notification\SmtpDiagnosticService;
 use App\Domain\Access\Entity\User;
 use App\Domain\Notification\Entity\MailNotification;
 use App\Infrastructure\Logging\AuditLogger;
 use App\Infrastructure\Repository\MailNotificationRepository;
 use App\UI\Form\MailSettingsType;
+use App\UI\Form\MailTransportType;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mime\Address;
@@ -29,6 +32,7 @@ final class MailSettingsController extends AbstractController
     public function index(
         Request $request,
         MailConfigurationService $configuration,
+        ManagedMailTransport $transport,
         MailNotificationRepository $notificationRepository,
         EntityManagerInterface $entityManager,
         AdminUrlGenerator $adminUrlGenerator,
@@ -39,6 +43,33 @@ final class MailSettingsController extends AbstractController
         }
 
         $settings = $configuration->settings();
+        $transportForm = $this->createForm(MailTransportType::class, $transport->formData($settings), [
+            'action' => $this->settingsUrl($adminUrlGenerator),
+        ]);
+        $transportForm->handleRequest($request);
+        if ($transportForm->isSubmitted() && $transportForm->isValid()) {
+            try {
+                $transport->save($settings, $transportForm->getData());
+            } catch (\InvalidArgumentException|\RuntimeException $exception) {
+                $transportForm->addError(new FormError($exception->getMessage()));
+            }
+            if ($transportForm->isValid()) {
+                if ($settings->getId() === null) {
+                    $entityManager->persist($settings);
+                }
+                $auditLogger->log(
+                    action: 'mail.transport.updated',
+                    resourceType: 'mail_settings',
+                    resourceIdentifier: (string) $settings->getUuid(),
+                    actor: $this->getUser() instanceof User ? $this->getUser() : null,
+                    context: ['mode' => $settings->getTransportOptions()['mode'] ?? ManagedMailTransport::ENVIRONMENT],
+                );
+                $entityManager->flush();
+                $this->addFlash('success', 'Transport enregistré. Testez la connexion, puis envoyez un email de test.');
+
+                return $this->redirect($this->settingsUrl($adminUrlGenerator).'#transport');
+            }
+        }
         $form = $this->createForm(MailSettingsType::class, $settings, [
             'action' => $this->settingsUrl($adminUrlGenerator),
         ]);
@@ -65,6 +96,8 @@ final class MailSettingsController extends AbstractController
 
         return $this->render('admin/mail_settings.html.twig', [
             'settingsForm' => $form,
+            'transportForm' => $transportForm,
+            'smtpHosts' => $transport->allowedHosts(),
             'effective' => $configuration->effectiveConfiguration($settings),
             'notifications' => $notificationRepository->search($event, $status),
             'eventFilter' => $event,
@@ -104,7 +137,7 @@ final class MailSettingsController extends AbstractController
             return $this->redirect($this->settingsUrl($adminUrlGenerator));
         }
 
-        $result = $diagnostic->testConnection();
+        $result = $diagnostic->testConnection($settings);
         $settings->recordConnectionTest($result['success'], $result['success'] ? null : $result['message']);
         if ($settings->getId() === null) {
             $entityManager->persist($settings);

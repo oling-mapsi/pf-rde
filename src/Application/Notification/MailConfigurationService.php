@@ -37,9 +37,20 @@ final class MailConfigurationService
         return !$this->forceDisabled && ($settings ?? $this->settings())->isEnabled();
     }
 
+    public function isTestAllowed(): bool
+    {
+        return !$this->forceDisabled;
+    }
+
     public function fromEmail(?MailSettings $settings = null): string
     {
-        return ($settings ?? $this->settings())->getFromEmail() ?: $this->environmentFromEmail;
+        $settings ??= $this->settings();
+        $transport = $settings->getTransportOptions();
+        if (($transport['mode'] ?? null) === ManagedMailTransport::GRAPH) {
+            return (string) $transport['mailbox'];
+        }
+
+        return $settings->getFromEmail() ?: $this->environmentFromEmail;
     }
 
     public function fromName(?MailSettings $settings = null): string
@@ -104,7 +115,7 @@ final class MailConfigurationService
         $host = strtolower((string) ($parts['host'] ?? ''));
         parse_str((string) ($parts['query'] ?? ''), $query);
 
-        return [
+        $configuration = [
             'enabled' => $this->isEnabled($settings),
             'enabledOrigin' => $this->forceDisabled ? 'Variable d’environnement' : 'Administration',
             'transportType' => $scheme,
@@ -115,7 +126,7 @@ final class MailConfigurationService
             'username' => isset($parts['user']) ? $this->mask((string) $parts['user']) : null,
             'secretConfigured' => isset($parts['pass']) && (string) $parts['pass'] !== '',
             'timeout' => isset($query['timeout']) ? (float) $query['timeout'] : 10.0,
-            'transportOrigin' => 'MAILER_DSN — environnement, prioritaire et non modifiable ici',
+            'transportOrigin' => 'Transport du serveur (MAILER_DSN)',
             'hostAllowed' => $host === '' || in_array($host, array_map('strtolower', $this->allowedHosts), true),
             'fromEmail' => $this->fromEmail($settings),
             'fromEmailOrigin' => $settings->getFromEmail() ? 'Administration' : 'APP_REGISTRATION_FROM_EMAIL',
@@ -123,6 +134,31 @@ final class MailConfigurationService
             'replyToEmail' => $this->replyToEmail($settings),
             'defaultUri' => rtrim($this->defaultUri, '/'),
         ];
+
+        $transport = $settings->getTransportOptions();
+        if ($transport === null) {
+            return $configuration;
+        }
+
+        $graph = $transport['mode'] === ManagedMailTransport::GRAPH;
+
+        return array_replace($configuration, [
+            'transportType' => $graph ? 'Microsoft Graph' : 'SMTP',
+            'transportOrigin' => 'Administration',
+            'host' => $graph ? 'graph.microsoft.com' : $transport['host'],
+            'port' => $graph ? 443 : $transport['port'],
+            'encryption' => $graph ? 'HTTPS' : match ($transport['encryption']) {
+                'tls' => 'TLS implicite',
+                'starttls' => 'STARTTLS obligatoire',
+                default => 'Relais local sans TLS',
+            },
+            'authentication' => isset($transport['credential']),
+            'username' => $graph || empty($transport['username']) ? null : $this->mask((string) $transport['username']),
+            'secretConfigured' => isset($transport['credential']),
+            'timeout' => $transport['timeout'],
+            'hostAllowed' => $graph || in_array($transport['host'], [ManagedMailTransport::OFFICE365_SMTP_HOST, ...array_map('strtolower', $this->allowedHosts)], true),
+            'fromEmailOrigin' => $graph ? 'Boîte d’envoi Microsoft 365' : $configuration['fromEmailOrigin'],
+        ]);
     }
 
     public function mailerDsn(): string

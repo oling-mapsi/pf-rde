@@ -17,7 +17,7 @@
 <div class="mail-admin">
     <div class="mail-admin__intro">
         <div>
-            <p>Configurez les adresses et les notifications du portail. Le transport SMTP et ses secrets restent exclusivement gérés par l’environnement serveur.</p>
+            <p>Configurez le transport, les adresses et les notifications du portail. La file d’envoi est traitée automatiquement par le serveur, sans session utilisateur ouverte.</p>
         </div>
         <div class="mail-admin__summary" aria-label="État de la messagerie">
             <span class="mail-pill {{ effective.enabled ? 'mail-pill--success' : 'mail-pill--warning' }}">{{ effective.enabled ? 'Messagerie activée' : 'Messagerie désactivée' }}</span>
@@ -36,7 +36,7 @@
     <section id="transport" class="mail-card">
         <header class="mail-card__header">
             <span class="mail-card__number">1</span>
-            <div><h2>Configuration du transport</h2><p>Lecture seule : ces valeurs proviennent de l’environnement de production.</p></div>
+            <div><h2>Configuration du transport</h2><p>Choisissez le transport, enregistrez-le et testez la connexion avant l’envoi d’un email de test.</p></div>
         </header>
         <div class="mail-card__body">
             {% if effective.transportType == 'null' %}
@@ -51,10 +51,37 @@
                 <div class="mail-kv__item"><dt>Timeout</dt><dd>{{ effective.timeout }} s</dd></div>
                 <div class="mail-kv__item"><dt>Domaine des liens</dt><dd>{{ effective.defaultUri }}<span class="mail-origin">DEFAULT_URI</span></dd></div>
             </dl>
+            {{ form_start(transportForm, {attr: {class: 'mail-settings-form mail-transport-form'}}) }}
+                <div class="mail-field">{{ form_errors(transportForm) }}</div>
+                <div class="mail-subgrid">
+                    <div class="mail-subcard">
+                        <div class="mail-field">{{ form_row(transportForm.mode) }}</div>
+                        <div class="mail-field">{{ form_row(transportForm.timeout, {help: 'De 1 à 30 secondes.'}) }}</div>
+                        <div class="mail-field">{{ form_row(transportForm.password, {help: 'Le secret n’est jamais réaffiché. Laissez vide pour le conserver si les identifiants sont inchangés.'}) }}</div>
+                    </div>
+                    <div class="mail-subcard">
+                        <h3>Serveur SMTP</h3>
+                        <div class="mail-field">{{ form_row(transportForm.dsn, {help: 'Un DSN saisi remplace les champs SMTP ci-dessous. Le secret qu’il contient est enregistré de manière chiffrée.'}) }}</div>
+                        <div class="mail-field">{{ form_row(transportForm.host, {help: 'Serveurs admis : ' ~ smtpHosts|join(', ') ~ '.'}) }}</div>
+                        <div class="mail-field">{{ form_row(transportForm.port, {help: 'Ports SMTP : 25, 465, 587, 2525. Le port 1025 est également disponible pour les relais locaux.'}) }}</div>
+                        <div class="mail-field">{{ form_row(transportForm.encryption) }}</div>
+                        <div class="mail-field">{{ form_row(transportForm.username) }}</div>
+                    </div>
+                    <div class="mail-subcard">
+                        <h3>Microsoft 365</h3>
+                        <p>Pour les envois automatiques, utilisez une application Entra dédiée et une boîte d’envoi de Routes de Guadeloupe. La connexion SSO au portail ne confère pas de droit d’envoi.</p>
+                        <p>L’administrateur Microsoft 365 peut autoriser l’application à envoyer depuis la boîte choisie avec la <a href="https://learn.microsoft.com/fr-fr/exchange/permissions-exo/application-rbac" target="_blank" rel="noopener noreferrer">gestion des rôles des applications Exchange Online</a>.</p>
+                        <div class="mail-field">{{ form_row(transportForm.tenant) }}</div>
+                        <div class="mail-field">{{ form_row(transportForm.client) }}</div>
+                        <div class="mail-field">{{ form_row(transportForm.mailbox) }}</div>
+                    </div>
+                </div>
+                <div><button class="btn btn-primary" type="submit">Enregistrer le transport</button></div>
+            {{ form_end(transportForm) }}
             <div class="mail-actions">
                 <form method="post" action="{{ path('admin_mail_test_connection') }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('mail_test_connection') }}">
-                    <button class="btn btn-secondary" type="submit">Tester la connexion SMTP</button>
+                    <button class="btn btn-secondary" type="submit">Tester la connexion</button>
                 </form>
                 {% if settingsForm.vars.data.lastConnectionTestAt %}
                     <span class="mail-last-test">Dernier test : {{ settingsForm.vars.data.lastConnectionTestAt|date('d/m/Y H:i:s') }} — {{ settingsForm.vars.data.lastConnectionTestStatus }}{% if settingsForm.vars.data.lastConnectionTestError %} · {{ settingsForm.vars.data.lastConnectionTestError }}{% endif %}</span>
@@ -70,11 +97,11 @@
             <div><h2>Expéditeur et destinataires</h2><p>Définissez l’identité d’envoi et les boîtes destinataires par type de message.</p></div>
         </header>
         <div class="mail-card__body">
-            <div class="mail-toggle mail-toggle--primary">{{ form_row(settingsForm.enabled) }}</div>
+            <div class="mail-toggle mail-toggle--primary">{{ form_row(settingsForm.enabled, {help: 'Désactivez les envois automatiques pour préparer le transport. Le bouton d’envoi de test reste disponible, sauf arrêt forcé par le serveur.'}) }}</div>
             <div class="mail-subgrid">
                 <div class="mail-subcard">
                     <h3>Identité d’expédition</h3>
-                    <div class="mail-field">{{ form_row(settingsForm.fromEmail, {help: 'Vide : valeur APP_REGISTRATION_FROM_EMAIL.'}) }}</div>
+                    <div class="mail-field">{{ form_row(settingsForm.fromEmail, {help: 'Vide : valeur APP_REGISTRATION_FROM_EMAIL. Avec Microsoft Graph, la boîte configurée dans Transport sert d’expéditeur.'}) }}</div>
                     <div class="mail-field">{{ form_row(settingsForm.fromName) }}</div>
                     <div class="mail-field">{{ form_row(settingsForm.replyToEmail) }}</div>
                 </div>
