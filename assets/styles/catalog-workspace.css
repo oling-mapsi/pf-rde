@@ -201,6 +201,13 @@
 }
 
 .catalog-workbench__results {
+    --catalog-control-size: 2.5rem;
+    --catalog-control-radius: .35rem;
+    --catalog-control-border: #d3d8df;
+    --catalog-control-background: #f7f8fa;
+    --catalog-control-hover: #edf0f3;
+    --catalog-control-color: #3d4652;
+    --catalog-control-font: .875rem;
     container: catalog-results / inline-size;
 }
 
@@ -348,12 +355,26 @@
 }
 
 .catalog-toolbar__size {
+    position: relative;
     display: flex;
     align-items: center;
     gap: .5rem;
     margin: 0;
-    color: var(--catalog-muted);
-    font-size: .9rem;
+    color: var(--catalog-control-color);
+    font-size: var(--catalog-control-font);
+}
+
+.catalog-toolbar__size::after {
+    position: absolute;
+    inset-inline-end: .35rem;
+    inset-block-start: 50%;
+    inline-size: .3rem;
+    block-size: .3rem;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+    content: "";
 }
 
 .catalog-toolbar__controls {
@@ -364,22 +385,36 @@
     gap: .55rem 1rem;
 }
 
+.catalog-views,
+.catalog-pagination,
+.catalog-workspace .catalog-toolbar select {
+    block-size: var(--catalog-control-size);
+    min-block-size: 0;
+    border: 1px solid var(--catalog-control-border);
+    border-radius: var(--catalog-control-radius);
+    background: var(--catalog-control-background);
+    color: var(--catalog-control-color);
+    font-size: var(--catalog-control-font);
+}
+
 .catalog-views {
     display: inline-flex;
-    min-width: 0;
-    max-width: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     margin: 0;
     padding: 0;
-    border: 1px solid var(--catalog-line);
-    border-radius: .2rem;
+    overflow: hidden;
 }
 
 .catalog-views label {
+    display: grid;
+    min-inline-size: calc(var(--catalog-control-size) - 2px);
     margin: 0;
 }
 
-.catalog-views label + label {
-    border-inline-start: 1px solid var(--catalog-line);
+.catalog-views label + label,
+.catalog-pagination > * + * {
+    border-inline-start: 1px solid var(--catalog-control-border);
 }
 
 .catalog-views label > span {
@@ -387,41 +422,47 @@
     align-items: center;
     justify-content: center;
     gap: .34rem;
-    min-height: 2.65rem;
-    padding: .3rem clamp(.42rem, 1vw, .75rem);
-    color: var(--catalog-ink);
+    padding-inline: .4rem;
+    color: var(--catalog-control-color);
     cursor: pointer;
-    font-size: .88rem;
     font-weight: 650;
     white-space: nowrap;
 }
 
 .catalog-views svg { flex: 0 0 auto; }
 .catalog-views__label { display: none; }
-.catalog-views label:hover > span { background: #f2f5f8; }
-.catalog-views input:checked + span { color: #fff; background: var(--catalog-ink); }
-.catalog-views input:focus-visible + span { outline: 2px solid #145da4; outline-offset: 2px; }
+.catalog-views label:hover > span,
+.catalog-pagination a:hover,
+.catalog-workspace .catalog-toolbar select:hover { background: var(--catalog-control-hover); }
+.catalog-views input:checked + span { color: #252c35; background: #e0e5eb; }
+.catalog-views input:focus-visible + span { outline: 2px solid #145da4; outline-offset: -2px; }
 
 @media (min-width: 110em) {
     .catalog-views__label { display: inline; }
 }
 
 .catalog-workspace .catalog-toolbar select {
-    width: auto;
-    min-height: 2.65rem;
-    padding: .22rem .4rem;
-    border-radius: .15rem;
-    border-color: #9aafc4;
+    inline-size: var(--catalog-control-size);
+    padding: 0 .7rem 0 .4rem;
+    appearance: none;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
 }
 
 @container catalog-results (max-width: 24rem) {
-    .catalog-toolbar { column-gap: .35rem; }
+    .catalog-toolbar,
+    .catalog-pagination--bottom {
+        --catalog-control-size: 2rem;
+        --catalog-control-font: .75rem;
+    }
+
+    .catalog-toolbar { column-gap: .25rem; }
     .catalog-toolbar h2 { font-size: 1.125rem; }
-    .catalog-toolbar__summary { gap: .35rem; }
-    #catalog-live-status { font-size: .8rem; }
+    .catalog-toolbar__summary { gap: .25rem; }
+    #catalog-live-status { font-size: var(--catalog-control-font); }
     .catalog-toolbar__controls { gap: .5rem; }
-    .catalog-toolbar__size { gap: .25rem; font-size: .82rem; }
-    .catalog-workspace .catalog-toolbar select { padding-inline: .25rem; }
+    .catalog-toolbar__size { gap: .25rem; }
+    .catalog-workspace .catalog-toolbar select { padding-inline-start: .28rem; }
 }
 
 @container catalog-results (min-width: 46rem) {
@@ -666,11 +707,9 @@
 
 .catalog-pagination {
     display: flex;
-    align-items: center;
-    gap: .4rem;
     inline-size: fit-content;
     margin-block: 1rem 0;
-    font-size: .875rem;
+    overflow: hidden;
     white-space: nowrap;
 }
 
@@ -682,30 +721,30 @@
     margin-inline-start: auto;
 }
 
-.catalog-pagination :is(a, [aria-disabled]) {
+.catalog-pagination > * {
     display: inline-grid;
     place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border: 1px solid var(--catalog-line);
-    border-radius: .25rem;
+}
+
+.catalog-pagination :is(a, [aria-disabled]) {
+    inline-size: calc(var(--catalog-control-size) - 2px);
+    color: inherit;
     font-size: 1.25rem;
     line-height: 1;
     text-decoration: none;
 }
 
 .catalog-pagination [aria-disabled] {
-    color: var(--catalog-muted);
-    opacity: .6;
+    color: #747d89;
 }
 
-.catalog-pagination a:hover {
-    background: #edf4fa;
+.catalog-pagination [aria-current] {
+    padding-inline: .55rem;
+    font-variant-numeric: tabular-nums;
 }
 
 @container catalog-results (max-width: 24rem) {
-    .catalog-pagination--top { gap: .25rem; font-size: .75rem; }
-    .catalog-pagination--top :is(a, [aria-disabled]) { inline-size: 1.65rem; }
+    .catalog-pagination [aria-current] { padding-inline: .2rem; }
 }
 
 .catalog-empty { padding-block: 1rem; }
@@ -714,6 +753,11 @@
 .catalog-workspace :is(a, button, select, summary, input, .catalog-pagination [aria-current]):focus-visible {
     outline: 2px solid #145da4;
     outline-offset: 2px;
+}
+
+.catalog-workspace .catalog-pagination :is(a, [aria-current]):focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
 }
 
 @media (min-width: 45em) {
