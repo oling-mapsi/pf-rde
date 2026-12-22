@@ -4,6 +4,7 @@
 
 <div class="home-news-shelf">
     {% for item in items %}
+        {% set isDemo = item.metadata.demo ?? false %}
         {% if loop.first or not hideMiniImages %}
             {% set fallbackImage = loop.first ? 'images/rdg-route-aerienne.webp' : (loop.index is even ? 'images/rdg-travaux-route.jpg' : 'images/rdg-siege.jpg') %}
             {% set imagePath = previewImages[item.slug]|default(item.coverImagePath) ?: fallbackImage %}
@@ -23,7 +24,7 @@
                             <strong class="home-news-lead__tag">À la une</strong>
                         {% endif %}
                         {% if item.publishedAt %}<time datetime="{{ item.publishedAt|date('Y-m-d') }}">{{ item.publishedAt|date('d/m/Y') }}</time>{% else %}<span>Brouillon</span>{% endif %}
-                        <span>Information officielle</span>
+                        <span>{{ isDemo ? 'Démonstration' : 'Information officielle' }}</span>
                     </p>
                     <{{ headingTag }} class="home-news-lead__title"><a href="{{ articleUrl }}">{{ item.title }}</a></{{ headingTag }}>
                     <p class="home-news-lead__excerpt">{{ excerpt }}</p>
@@ -38,7 +39,7 @@
                     </a>
                 {% endif %}
                 <div class="home-news-mini-card__body">
-                    <p class="home-news-mini-card__meta">{{ item.publishedAt ? item.publishedAt|date('d/m/Y') : 'Brouillon' }}</p>
+                    <p class="home-news-mini-card__meta">{{ item.publishedAt ? item.publishedAt|date('d/m/Y') : 'Brouillon' }}{% if isDemo %} · Démonstration{% endif %}</p>
                     <{{ headingTag }} class="home-news-mini-card__title"><a href="{{ articleUrl }}">{{ item.title }}</a></{{ headingTag }}>
                     <p class="home-news-mini-card__excerpt">{{ excerpt }}</p>
                 </div>

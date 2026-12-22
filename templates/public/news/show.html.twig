@@ -18,10 +18,13 @@
             <article class="card rich-content">
                 <p class="card__meta">
                     <span class="badge badge--neutral">{{ article.publishedAt ? article.publishedAt|date('d/m/Y H:i') : 'Brouillon' }}</span>
-                    <span>Communication officielle</span>
+                    <span>{{ (article.metadata.demo ?? false) ? 'Démonstration' : 'Communication officielle' }}</span>
                 </p>
                 <h1>{{ article.title }}</h1>
                 {% if article.summary %}<p><strong>{{ article.summary }}</strong></p>{% endif %}
+                {% if article.coverImagePath %}
+                    <img class="pf-media-full" src="{{ asset(article.coverImagePath) }}" alt="">
+                {% endif %}
                 <div>{{ article.body|nl2br }}</div>
             </article>
         </div>
