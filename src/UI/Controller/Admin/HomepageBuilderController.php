@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UI\Controller\Admin;
 
+use App\Application\Content\Service\CatalogHeroConfigurationService;
 use App\Application\Content\Service\HomepageHeroConfigurationService;
 use App\Application\Content\Service\HomepageQueryService;
 use App\Domain\Content\Entity\HomepageSection;
@@ -32,17 +33,35 @@ final class HomepageBuilderController extends AbstractController
         EntityManagerInterface $entityManager,
         AdminUrlGenerator $adminUrlGenerator,
         HomepageHeroConfigurationService $heroConfiguration,
+        CatalogHeroConfigurationService $catalogHeroConfiguration,
     ): Response {
         if ($request->isMethod('GET') && !$request->query->has('routeName')) {
             return $this->redirect($this->builderUrl($adminUrlGenerator));
         }
 
         $homepage = $homepageContentRepository->findEditableHomepage();
+        $catalogHomepage = $homepageContentRepository->findPublishedHomepage() ?? $homepage;
         $sections = $homepageSectionRepository->findAllOrdered();
         $featuredThemes = $taxonomyTermRepository->findFeaturedMapThemes();
 
         if ($request->isMethod('POST')) {
             $form = (string) $request->request->get('_form', 'hero');
+
+            if ($form === 'catalog_hero') {
+                $this->validateCsrf((string) $request->request->get('_token'), 'catalog_hero');
+                try {
+                    $catalogHeroConfiguration->apply($catalogHomepage, $request->request->all('catalogHero'));
+                    if ($catalogHomepage->getId() === null) {
+                        $entityManager->persist($catalogHomepage);
+                    }
+                    $entityManager->flush();
+                    $this->addFlash('success', 'Le mini-héros Données et cartes a été mis à jour.');
+                } catch (\InvalidArgumentException $exception) {
+                    $this->addFlash('danger', $exception->getMessage());
+                }
+
+                return $this->redirect($this->builderUrl($adminUrlGenerator).'#builder-catalog-hero');
+            }
 
             if ($form === 'section_cards') {
                 $this->validateCsrf((string) $request->request->get('_token'), 'homepage_section_cards');
@@ -109,6 +128,8 @@ final class HomepageBuilderController extends AbstractController
             'heroSettings' => $heroConfiguration->effectiveSettings($homepage),
             'heroComposition' => $heroConfiguration->composition($homepage),
             'panoramaSettings' => $heroConfiguration->panoramaSettings($homepage),
+            'catalogHeroSettings' => $catalogHeroConfiguration->settings($catalogHomepage),
+            'catalogHeroRanges' => CatalogHeroConfigurationService::RANGES,
             'panoramaTitle' => $heroConfiguration->panoramaTitle($homepage),
             'panoramaEyebrow' => $heroConfiguration->panoramaEyebrow($homepage),
             'panoramaPlaceholder' => $homepage->getSearchPlaceholder() ?? HomepageHeroConfigurationService::SEARCH_PLACEHOLDER,

@@ -23,25 +23,26 @@
             <form id="catalog-filters-form" method="get" action="{{ path('app_data_catalog') }}" data-catalog-target="form">
                 <input type="hidden" name="sort" value="{{ criteria.sort ?? '' }}">
                 <input type="hidden" name="direction" value="{{ criteria.sort ? criteria.direction : '' }}">
-                <header class="catalog-hero">
+                <header class="catalog-hero" style="{% for name, value in catalogHero.styles %}{{ name }}: {{ value }}; {% endfor %}">
                     <div class="catalog-hero__content">
-                        <h1>Données et cartes</h1>
-                        <p>Consultez les cartes, téléchargez les données routières et accédez aux services SIG de Routes de Guadeloupe.</p>
+                        <h1>{{ catalogHero.title }}</h1>
+                        <p>{{ catalogHero.introduction }}</p>
                         <div class="catalog-hero__search"
                             data-action="focusout->catalog#dismissSuggestionsOnBlur keydown.esc->catalog#dismissSuggestions">
                             <label class="visually-hidden" for="q">Rechercher dans les données et cartes</label>
                             <div class="catalog-hero__controls">
+                                <span class="catalog-hero__search-icon" aria-hidden="true">{% include 'public/home/_quick_icon.html.twig' with {icon: 'search'} only %}</span>
                                 <input id="q" type="search" name="q" value="{{ criteria.query ?? '' }}" autocomplete="off"
-                                    placeholder="Mot-clé ou commune…"
+                                    placeholder="{{ catalogHero.placeholder }}"
                                     data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
-                                <button type="submit" class="btn btn-primary">Rechercher</button>
+                                <button type="submit" class="btn btn-primary">{{ catalogHero.buttonLabel }}</button>
                             </div>
                             <ul class="catalog-hero__suggestions" id="catalog-search-suggestions" aria-label="Suggestions de recherche"
                                 aria-live="polite" data-catalog-target="suggestions"></ul>
                         </div>
                     </div>
                     <div class="catalog-hero__media">
-                        <img src="{{ asset('images/rdg-travaux-route.jpg') }}" alt="" width="648" height="367">
+                        <img src="{{ asset(catalogHero.image) }}" alt="" width="648" height="367" fetchpriority="high">
                     </div>
                 </header>
 

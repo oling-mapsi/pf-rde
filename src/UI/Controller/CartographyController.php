@@ -7,6 +7,7 @@ namespace App\UI\Controller;
 use App\Application\Access\Service\VisibilityScopeResolver;
 use App\Application\Cartography\DTO\DataCatalogSearchCriteria;
 use App\Application\Cartography\Service\DataCatalogService;
+use App\Application\Content\Service\CatalogHeroConfigurationService;
 use App\Domain\Access\Entity\User;
 use App\Domain\Access\Entity\UserFavorite;
 use App\Domain\Access\VisibilityScope;
@@ -16,6 +17,7 @@ use App\Domain\Cartography\Entity\DataSource;
 use App\Application\Interop\Sig\SigHealthcheckService;
 use App\Infrastructure\Repository\CatalogAttachmentRepository;
 use App\Infrastructure\Repository\DataSourceRepository;
+use App\Infrastructure\Repository\HomepageContentRepository;
 use App\Infrastructure\Repository\InteractiveMapRepository;
 use App\Infrastructure\Repository\StaticMapRepository;
 use App\Infrastructure\Repository\UserFavoriteRepository;
@@ -40,7 +42,12 @@ final class CartographyController extends AbstractController
     #[Route('/donnees-cartes', name: 'app_data_catalog', methods: ['GET'])]
     #[Route('/cartotheque', name: 'app_static_map_catalog', methods: ['GET'])]
     #[Route('/cartes-interactives', name: 'app_interactive_map_catalog', methods: ['GET'])]
-    public function dataCatalog(Request $request, DataCatalogService $catalogService): Response
+    public function dataCatalog(
+        Request $request,
+        DataCatalogService $catalogService,
+        CatalogHeroConfigurationService $heroConfiguration,
+        HomepageContentRepository $homepages,
+    ): Response
     {
         $criteria = DataCatalogSearchCriteria::fromRequest($request);
         $catalog = $catalogService->search(
@@ -92,7 +99,9 @@ final class CartographyController extends AbstractController
             return $this->render('public/catalog/_results.html.twig', $viewData);
         }
 
-        return $this->render('public/catalog/index.html.twig', $viewData);
+        $homepage = $homepages->findPublishedHomepage() ?? $homepages->findEditableHomepage();
+
+        return $this->render('public/catalog/index.html.twig', $viewData + ['catalogHero' => $heroConfiguration->view($homepage)]);
     }
 
     #[Route('/donnees-cartes/source/{slug}', name: 'app_data_source_show', methods: ['GET'])]

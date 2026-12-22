@@ -918,6 +918,7 @@
     <div class="homepage-builder">
         <nav class="homepage-builder__page-nav" aria-label="Navigation du builder">
             <a class="homepage-builder__page-link" href="#builder-hero"><span>1</span>Hero</a>
+            <a class="homepage-builder__page-link" href="#builder-catalog-hero">Mini-héros catalogue</a>
             <a class="homepage-builder__page-link" href="#builder-cards"><span>2</span>Cartes</a>
             <a class="homepage-builder__page-link" href="#builder-themes"><span>3</span>Thèmes</a>
             <a class="homepage-builder__page-link" href="#builder-order"><span>4</span>Ordre</a>
@@ -1249,6 +1250,8 @@
             </div>
             </div>
         </details>
+
+        {% include 'admin/_catalog_hero_fields.html.twig' with {settings: catalogHeroSettings, ranges: catalogHeroRanges} only %}
 
         <details id="builder-cards" class="homepage-builder__panel homepage-builder__accordion">
             <summary class="homepage-builder__accordion-head">
@@ -1705,7 +1708,7 @@
                     refreshColorPreviews();
                 };
 
-                heroForm.querySelectorAll('[data-hero-image-uploader]').forEach((imageUploader) => {
+                document.querySelectorAll('[data-hero-image-uploader]').forEach((imageUploader) => {
                     const imageUploadInput = imageUploader.querySelector('[data-hero-image-upload]');
                     const imageUploadStatus = imageUploader.querySelector('[data-hero-image-upload-status]');
                     const pathInput = document.getElementById(imageUploader.dataset.uploadTarget);
