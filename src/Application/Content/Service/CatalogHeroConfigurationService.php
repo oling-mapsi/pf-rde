@@ -15,6 +15,7 @@ final class CatalogHeroConfigurationService
         'image' => '/images/rdg-travaux-route.jpg',
         'placeholder' => 'Mot-clé ou commune…',
         'buttonLabel' => 'Rechercher',
+        'backgroundMode' => 'transparent',
         'background' => '#F7F6F1',
         'titleColor' => '#0A1F39',
         'textColor' => '#37485E',
@@ -26,7 +27,7 @@ final class CatalogHeroConfigurationService
         'padding' => 51,
         'photoShare' => 42,
         'angle' => 20,
-        'radius' => 20,
+        'radius' => 8,
         'photoX' => 50,
         'photoY' => 58,
         'searchHeight' => 68,
@@ -80,6 +81,10 @@ final class CatalogHeroConfigurationService
             $styles[$name] = $settings[$key].$unit;
         }
 
+        if ($settings['backgroundMode'] === 'transparent') {
+            $styles['--catalog-hero-background'] = 'transparent';
+        }
+
         $homepageStyles = $this->homepageHeroConfiguration->buildPanoramaStyles($homepage);
         $styles['--catalog-hero-button-background'] = $homepageStyles['--panorama-search-button-background'];
         $styles['--catalog-hero-button-color'] = $homepageStyles['--panorama-search-button-color'];
@@ -120,6 +125,12 @@ final class CatalogHeroConfigurationService
             }
             $settings[$field] = $color;
         }
+        $backgroundMode = $input['backgroundMode'] ?? $this->settings($homepage)['backgroundMode'];
+        if (!in_array($backgroundMode, ['transparent', 'color'], true)) {
+            throw new \InvalidArgumentException('Choisissez un fond valide pour le mini-héros.');
+        }
+        $settings['backgroundMode'] = $backgroundMode;
+
         foreach (self::RANGES as $field => [$min, $max]) {
             $value = filter_var($input[$field] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
             if ($value === false) {

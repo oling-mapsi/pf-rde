@@ -35,7 +35,7 @@
 
             {% set groups = [
                 {legend: 'Couleurs', fields: {
-                    background: 'Fond du bandeau', titleColor: 'Titre', textColor: 'Introduction',
+                    backgroundMode: 'Fond du bandeau', background: 'Couleur du fond', titleColor: 'Titre', textColor: 'Introduction',
                     searchBackground: 'Fond de la barre'
                 }},
                 {legend: 'Dimensions et cadrage', fields: {
@@ -54,7 +54,12 @@
                         {% for key, label in group.fields %}
                             <div class="homepage-builder__field">
                                 <label for="catalog-hero-{{ key }}">{{ label }}</label>
-                                {% if ranges[key] is defined %}
+                                {% if key == 'backgroundMode' %}
+                                    <select id="catalog-hero-{{ key }}" name="catalogHero[{{ key }}]">
+                                        <option value="transparent"{% if settings[key] == 'transparent' %} selected{% endif %}>Transparent</option>
+                                        <option value="color"{% if settings[key] == 'color' %} selected{% endif %}>Couleur personnalisée</option>
+                                    </select>
+                                {% elseif ranges[key] is defined %}
                                     <input id="catalog-hero-{{ key }}" type="number" min="{{ ranges[key][0] }}" max="{{ ranges[key][1] }}"
                                         name="catalogHero[{{ key }}]" value="{{ settings[key] }}" required>
                                 {% else %}

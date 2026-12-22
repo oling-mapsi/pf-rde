@@ -27,17 +27,6 @@
     background: var(--catalog-hero-background);
 }
 
-.catalog-hero::before {
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    border-radius: var(--catalog-hero-inner-radius);
-    background: linear-gradient(90deg, var(--rdg-blue), var(--rdg-sky) 11%, var(--rdg-green) 25%, var(--rdg-yellow) 45%, var(--rdg-orange-road) 72%, var(--rdg-blue-deep) 100%)
-        top / 100% clamp(.25rem, .42vw, .53rem) no-repeat;
-    content: "";
-    pointer-events: none;
-}
-
 .catalog-hero__content {
     position: relative;
     z-index: 1;
@@ -800,7 +789,7 @@
         overflow: hidden;
         clip-path: polygon(var(--catalog-hero-cut) 0, 100% 0, 100% 100%, 0 100%);
         border-start-end-radius: var(--catalog-hero-inner-radius);
-        border-end-end-radius: inherit;
+        border-end-end-radius: var(--catalog-hero-inner-radius);
     }
 }
 
