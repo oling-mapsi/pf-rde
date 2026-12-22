@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 275">
+  <linearGradient id="edge" x2="0%" y2="100%">
+    <stop stop-color="white" stop-opacity="0"/>
+    <stop offset="1" stop-color="white" stop-opacity=".4"/>
+  </linearGradient>
+  <g fill="none" stroke="white">
+    <path d="M452 -25C320 24 204 110 137 204C106 242 86 274 69 313" stroke-width="65"/>
+    <path d="M510 -13C376 56 289 142 246 220C226 256 216 284 205 309" stroke="url(#edge)" stroke-width="25"/>
+  </g>
+</svg>

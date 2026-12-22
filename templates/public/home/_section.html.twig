@@ -84,7 +84,9 @@
         {% elseif section.type == 'request_gateway' %}
             <div class="home-service-list">
                 {% for item in section.items %}
-                    <article class="home-service">
+                    {% set serviceAccent = item.accent|default('blue') %}
+                    {% set serviceColor = item.color|default('') %}
+                    <article class="home-service home-service--{{ serviceAccent }}"{% if serviceColor matches '/^#[a-fA-F0-9]{6}$/' %} style="--home-service-icon: {{ serviceColor }};"{% endif %}>
                         <span class="home-service__symbol" aria-hidden="true">
                             {% include 'public/home/_quick_icon.html.twig' with { icon: item.icon|default('map') } only %}
                         </span>

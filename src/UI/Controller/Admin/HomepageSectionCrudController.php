@@ -105,7 +105,7 @@ final class HomepageSectionCrudController extends AbstractCrudController
             ->setFormTypeOption('row_attr.data-section-types', 'latest_news featured_resources quick_links data_highlights');
         yield CodeEditorField::new('filtersConfig', 'Filtres ou présentation (JSON)')->hideOnIndex()
             ->setLanguage('js')
-            ->setHelp('Ressources : {"theme":"Mobilité"} ou {"query":"travaux"}. Services, actualités et blocs institutionnels : {"presentation":{"paddingDesktop":96,"paddingTablet":64,"paddingMobile":44,"maxWidth":1472}}. Couleurs hexadécimales facultatives : backgroundColor, titleColor, textColor, accentColor et iconColor (services).')
+            ->setHelp('Ressources : {"theme":"Mobilité"} ou {"query":"travaux"}. Sous presentation, renseignez paddingDesktop, paddingTablet, paddingMobile, maxWidth et radius (en px). Couleurs hexadécimales : backgroundColor, titleColor, textColor, accentColor, iconColor (services). Motif des services et du bloc Qui sommes-nous : motifEnabled (true/false), motifColor, motifOpacity, motifX et motifY (de 0 à 100).')
             ->setFormTypeOption('row_attr.data-section-types', 'featured_resources request_gateway latest_news message sponsor')
             ->setColumns(12);
         yield CodeEditorField::new('itemsConfig', 'Cartes manuelles JSON')->hideOnIndex()

@@ -255,6 +255,7 @@ final class HomepageQueryService
             'paddingTablet' => ['padding-tablet', 32, 120],
             'paddingMobile' => ['padding-mobile', 24, 96],
             'maxWidth' => ['width', 900, 1600],
+            'radius' => ['radius', 0, 32],
         ] as $key => [$property, $min, $max]) {
             $value = filter_var($presentation[$key] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
             if ($value !== false) {
@@ -268,11 +269,23 @@ final class HomepageQueryService
             'textColor' => 'text-color',
             'accentColor' => 'accent',
             'iconColor' => 'icon-color',
+            'motifColor' => 'motif-color',
         ] as $key => $property) {
             $value = $presentation[$key] ?? null;
             if (\is_string($value) && preg_match('/^#[a-f0-9]{6}$/iD', $value)) {
                 $styles['--home-editorial-'.$property] = $value;
             }
+        }
+
+        foreach (['motifOpacity' => 'motif-opacity', 'motifX' => 'motif-x', 'motifY' => 'motif-y'] as $key => $property) {
+            $value = filter_var($presentation[$key] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 100]]);
+            if ($value !== false) {
+                $styles['--home-editorial-'.$property] = $value.'%';
+            }
+        }
+
+        if (\is_bool($presentation['motifEnabled'] ?? null)) {
+            $styles['--home-editorial-motif-display'] = $presentation['motifEnabled'] ? 'block' : 'none';
         }
 
         return $styles;

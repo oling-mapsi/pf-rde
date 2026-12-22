@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 230">
+  <mask id="lane">
+    <path d="M0 0h520v230H0z" fill="white"/>
+    <path d="M528 -15C397 38 281 111 195 222" fill="none" stroke="black" stroke-width="4" stroke-dasharray="46 13"/>
+  </mask>
+  <g fill="none" stroke="white">
+    <path d="M528 -15C397 38 281 111 195 222" stroke-width="74" mask="url(#lane)"/>
+    <path d="M558 -30C434 56 422 115 452 243" stroke-width="55" opacity=".77"/>
+  </g>
+</svg>
