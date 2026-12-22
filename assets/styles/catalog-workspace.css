@@ -793,15 +793,6 @@
     }
 }
 
-@media (min-width: 92em) {
-    .catalog-workspace__container > .breadcrumb,
-    .catalog-hero {
-        --catalog-hero-wide: max(100%, min(94vw, 124rem));
-        width: var(--catalog-hero-wide);
-        margin-inline: calc((100% - var(--catalog-hero-wide)) / 2);
-    }
-}
-
 /* Resource sheets use the same lines as the result list. */
 .catalog-detail .catalog-resource__panel {
     padding: 0;
