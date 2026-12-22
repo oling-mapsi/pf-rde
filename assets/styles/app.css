@@ -6309,7 +6309,7 @@ tbody tr:hover {
 }
 
 .footer-col__logo {
-    width: 7rem;
+    width: 3.75rem;
     max-width: 100%;
     height: auto;
     border: 1px solid rgba(var(--rdg-bg-rgb), 0.24);
