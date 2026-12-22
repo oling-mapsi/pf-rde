@@ -372,6 +372,45 @@
         });
     };
 
+    const configurePageViewport = (editor, textarea) => {
+        const container = editor.getContainer();
+        const canvas = editor.getContentAreaContainer();
+        const label = document.createElement('label');
+        label.className = 'rich-text-viewport';
+        label.textContent = 'Affichage public';
+        const select = document.createElement('select');
+        select.className = 'form-select form-select-sm';
+        select.add(new Option('Ordinateur (1 280 px)', '1280'));
+        select.add(new Option('Tablette (768 px)', '768'));
+        select.add(new Option('Mobile (390 px)', '390'));
+        select.value = window.innerWidth < 600 ? '390' : window.innerWidth < 1024 ? '768' : '1280';
+        label.append(select);
+        container.before(label);
+        container.classList.add('rich-text-public-editor');
+
+        const root = editor.getDoc().documentElement;
+        for (const [name, value] of Object.entries(JSON.parse(textarea.dataset.richTextPublicDesign || '{}'))) {
+            root.style.setProperty(name, value);
+        }
+
+        const center = () => {
+            canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
+        };
+        const resize = () => {
+            container.style.setProperty('--rich-text-viewport-width', `${select.value}px`);
+            center();
+        };
+
+        select.addEventListener('change', resize);
+        const observer = new ResizeObserver(center);
+        observer.observe(canvas);
+        editor.on('remove', () => {
+            observer.disconnect();
+            label.remove();
+        });
+        resize();
+    };
+
     const initEditor = (textarea) => {
         if (textarea.dataset.richTextReady === 'true' || !window.tinymce) {
             return;
@@ -380,6 +419,9 @@
         textarea.dataset.richTextReady = 'true';
 
         const hasLibrary = Boolean(textarea.dataset.richTextLibraryUrl);
+        const publicCss = textarea.dataset.richTextPublicCss;
+        const plugins = 'advlist anchor autoresize charmap code fullscreen help image insertdatetime link lists media preview quickbars searchreplace table visualblocks wordcount';
+        const toolbar = 'alignleft aligncenter alignright alignjustify | outdent indent | media link table | hr charmap blockquote | code visualblocks fullscreen preview help';
 
         window.tinymce.init({
             target: textarea,
@@ -390,8 +432,10 @@
             height: 720,
             min_height: 560,
             menubar: 'file edit view insert format table tools help',
-            plugins: 'advlist anchor autoresize charmap code fullscreen help image insertdatetime link lists media preview quickbars searchreplace table template visualblocks wordcount',
-            toolbar: (hasLibrary ? 'rdgimagelibrary | ' : '') + 'undo redo | blocks styles | bold italic underline forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | image media link table template | hr charmap blockquote | code visualblocks fullscreen preview help',
+            plugins: publicCss ? plugins : plugins + ' template',
+            toolbar: publicCss
+                ? 'rdgimagelibrary image | bullist numlist | blocks styles | undo redo | bold italic underline forecolor backcolor | rdgtemplates | ' + toolbar
+                : (hasLibrary ? 'rdgimagelibrary | ' : '') + 'undo redo | blocks styles | bold italic underline forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | image media link table template | hr charmap blockquote | code visualblocks fullscreen preview help',
             toolbar_sticky: true,
             contextmenu: 'link image table',
             object_resizing: 'img,table',
@@ -422,7 +466,7 @@
             link_context_toolbar: true,
             block_formats: 'Paragraphe=p;Titre de section=h2;Sous-titre=h3;Intertitre=h4',
             style_formats: styleFormats,
-            templates,
+            ...(!publicCss ? { templates } : {}),
             table_default_attributes: {
                 class: 'pf-table',
             },
@@ -434,8 +478,10 @@
             table_toolbar: 'tableprops tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol | tablecellprops tablemergecells tablesplitcells',
             quickbars_selection_toolbar: 'bold italic | quicklink blockquote | alignleft aligncenter alignright',
             quickbars_insert_toolbar: 'image table hr',
-            content_css: editorContentCss,
-            content_style: 'body{padding:24px;background:var(--color-bg-default);}',
+            ...(publicCss ? { autoresize_overflow_padding: 0 } : {}),
+            content_css: publicCss || editorContentCss,
+            body_class: publicCss ? 'public-page container container--content rich-content page-editorial__body' : '',
+            content_style: publicCss ? 'body { min-height: 0; }' : 'body{padding:24px;background:var(--color-bg-default);}',
             setup: (editor) => {
                 if (hasLibrary) {
                     editor.ui.registry.addButton('rdgimagelibrary', {
@@ -452,8 +498,23 @@
                     });
                 }
 
+                if (publicCss) {
+                    editor.ui.registry.addMenuButton('rdgtemplates', {
+                        text: 'Blocs',
+                        fetch: (callback) => callback(templates.map(({ title, content }) => ({
+                            type: 'menuitem',
+                            text: title,
+                            onAction: () => editor.insertContent(content),
+                        }))),
+                    });
+                }
+
                 editor.on('init', () => {
-                    applyEditorColors(editor);
+                    if (publicCss) {
+                        configurePageViewport(editor, textarea);
+                    } else {
+                        applyEditorColors(editor);
+                    }
                     textarea.form?.addEventListener('submit', () => editor.save(), { once: false });
                 });
 
@@ -478,7 +539,7 @@
             skin.href = `/vendor/tinymce/skins/ui/${name}/skin.min.css`;
             for (const field of fields) {
                 const editor = window.tinymce.get(field.id);
-                if (editor?.initialized) {
+                if (editor?.initialized && !field.dataset.richTextPublicCss) {
                     applyEditorColors(editor);
                 }
             }

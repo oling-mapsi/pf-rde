@@ -5534,6 +5534,41 @@ tbody tr:hover {
     height: 1rem;
 }
 
+/* The same content rules also apply inside the page editor. */
+.page-editorial__body {
+    display: flow-root;
+    overflow-wrap: break-word;
+}
+
+.page-editorial__body :is(ul, ol) :is(ul, ol) {
+    margin-block: 0.3rem 0.6rem;
+}
+
+.page-editorial__body figure.image {
+    width: fit-content;
+    max-width: 100%;
+    margin: var(--spacing-2) 0;
+}
+
+.page-editorial__body figure.image > img {
+    display: block;
+}
+
+.page-editorial__body figure.image > img:is(.pf-media-left, .pf-media-right, .pf-media-center, .pf-media-full) {
+    float: none;
+    margin: 0;
+}
+
+.page-editorial__body figure.image > img:is(.pf-media-left, .pf-media-right, .pf-media-full) {
+    width: 100%;
+}
+
+.page-editorial__body figure.image > figcaption {
+    margin-top: 0.35rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
 /* Legal and long-form content */
 .legal-content,
 .rich-content {
@@ -5713,7 +5748,8 @@ tbody tr:hover {
 .rich-content img.pf-media-left,
 .rich-content figure.pf-media-left,
 .legal-content img.pf-media-left,
-.legal-content figure.pf-media-left {
+.legal-content figure.pf-media-left,
+.page-editorial__body figure.image:has(> img.pf-media-left) {
     float: left;
     width: min(44%, 22rem);
     margin: 0.35rem 1.25rem 1rem 0;
@@ -5722,7 +5758,8 @@ tbody tr:hover {
 .rich-content img.pf-media-right,
 .rich-content figure.pf-media-right,
 .legal-content img.pf-media-right,
-.legal-content figure.pf-media-right {
+.legal-content figure.pf-media-right,
+.page-editorial__body figure.image:has(> img.pf-media-right) {
     float: right;
     width: min(44%, 22rem);
     margin: 0.35rem 0 1rem 1.25rem;
@@ -5731,7 +5768,8 @@ tbody tr:hover {
 .rich-content img.pf-media-center,
 .rich-content figure.pf-media-center,
 .legal-content img.pf-media-center,
-.legal-content figure.pf-media-center {
+.legal-content figure.pf-media-center,
+.page-editorial__body figure.image:has(> img.pf-media-center) {
     display: block;
     margin: 1rem auto;
 }
@@ -5739,7 +5777,8 @@ tbody tr:hover {
 .rich-content img.pf-media-full,
 .rich-content figure.pf-media-full,
 .legal-content img.pf-media-full,
-.legal-content figure.pf-media-full {
+.legal-content figure.pf-media-full,
+.page-editorial__body figure.image:has(> img.pf-media-full) {
     display: block;
     width: 100%;
     margin: 1rem 0;
@@ -5771,7 +5810,8 @@ tbody tr:hover {
     .legal-content img.pf-media-left,
     .legal-content figure.pf-media-left,
     .legal-content img.pf-media-right,
-    .legal-content figure.pf-media-right {
+    .legal-content figure.pf-media-right,
+    .page-editorial__body figure.image:has(> img:is(.pf-media-left, .pf-media-right)) {
         float: none;
         width: 100%;
         margin: 1rem 0;

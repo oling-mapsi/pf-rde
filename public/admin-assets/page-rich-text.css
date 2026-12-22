@@ -225,3 +225,31 @@
         height: 4.5rem;
     }
 }
+
+.rich-text-viewport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+    margin-bottom: .6rem;
+    color: var(--rdg-admin-label);
+    font-weight: 600;
+}
+
+.rich-text-viewport .form-select {
+    width: auto;
+}
+
+.tox.rich-text-public-editor .tox-edit-area {
+    display: block;
+    overflow: auto hidden;
+    background: var(--rdg-admin-soft);
+}
+
+.tox.rich-text-public-editor .tox-edit-area__iframe {
+    position: relative;
+    display: block;
+    width: var(--rich-text-viewport-width, 1280px);
+    max-width: none;
+    margin-inline: auto;
+}

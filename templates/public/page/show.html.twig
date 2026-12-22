@@ -40,7 +40,7 @@
                 {% if not compactTitle %}<h1>{{ resolvedTitle }}</h1>{% endif %}
                 {% if page %}
                     {% if page.summary %}<p><strong>{{ page.summary }}</strong></p>{% endif %}
-                    <div>{{ page.content|raw }}</div>
+                    <div class="page-editorial__body">{{ page.content|raw }}</div>
                 {% else %}
                     <p>Cette page n’est pas encore configurée.</p>
                 {% endif %}
