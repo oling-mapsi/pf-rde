@@ -17,6 +17,7 @@
     --catalog-hero-inset: clamp(1.15rem, calc(var(--catalog-hero-padding) - (128rem - 100vw) * .03), var(--catalog-hero-padding));
     --catalog-hero-band-height: clamp(15rem, calc(var(--catalog-hero-height) - (128rem - 100vw) * .12), var(--catalog-hero-height));
     --catalog-hero-search-size: clamp(2.85rem, calc(var(--catalog-hero-search-height) - (128rem - 100vw) * .015), var(--catalog-hero-search-height));
+    --catalog-hero-inner-radius: max(0px, calc(var(--catalog-hero-radius) - 1px));
     position: relative;
     isolation: isolate;
     display: grid;
@@ -29,11 +30,10 @@
 .catalog-hero::before {
     position: absolute;
     z-index: 2;
-    inset: 0 0 auto;
-    height: clamp(.25rem, .42vw, .53rem);
-    border-start-start-radius: inherit;
-    border-start-end-radius: inherit;
-    background: linear-gradient(90deg, var(--rdg-blue), var(--rdg-sky) 11%, var(--rdg-green) 25%, var(--rdg-yellow) 45%, var(--rdg-orange-road) 72%, var(--rdg-blue-deep) 100%);
+    inset: 0;
+    border-radius: var(--catalog-hero-inner-radius);
+    background: linear-gradient(90deg, var(--rdg-blue), var(--rdg-sky) 11%, var(--rdg-green) 25%, var(--rdg-yellow) 45%, var(--rdg-orange-road) 72%, var(--rdg-blue-deep) 100%)
+        top / 100% clamp(.25rem, .42vw, .53rem) no-repeat;
     content: "";
     pointer-events: none;
 }
@@ -674,7 +674,7 @@
         position: absolute;
         inset: 0 0 0 calc(100% - var(--catalog-hero-photo-share) - var(--catalog-hero-cut) / 2);
         clip-path: polygon(var(--catalog-hero-cut) 0, 100% 0, 100% 100%, 0 100%);
-        border-start-end-radius: inherit;
+        border-start-end-radius: var(--catalog-hero-inner-radius);
         border-end-start-radius: 0;
     }
 }
