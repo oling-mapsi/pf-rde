@@ -157,7 +157,7 @@
 }
 
 .news-index__article--featured .news-index__excerpt {
-    color: var(--news-description);
+    color: inherit;
     font-size: 1rem;
     line-height: 1.45;
 }
