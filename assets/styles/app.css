@@ -5589,6 +5589,45 @@ tbody tr:hover {
     color: var(--color-text-heading);
 }
 
+.page-editorial__body :is(h2, h3, h4) {
+    display: flow-root;
+    overflow-wrap: anywhere;
+}
+
+.page-editorial__body h2 {
+    margin: clamp(1.75rem, 3vw, 2.5rem) 0 .85rem;
+    padding-inline-start: .7rem;
+    border-inline-start: .22rem solid var(--rdg-orange-road);
+    color: var(--rdg-blue-deep);
+    font-size: clamp(1.5rem, 1.15rem + 1.25vw, 2.15rem);
+    font-weight: 750;
+    line-height: 1.18;
+}
+
+.page-editorial__body h3 {
+    margin: 1.55rem 0 .65rem;
+    padding-block-end: .38rem;
+    border-block-end: 1px solid var(--color-border-default);
+    color: var(--color-text-default);
+    font-size: clamp(1.12rem, 1rem + .55vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.28;
+}
+
+.page-editorial__body h4 {
+    margin: 1.15rem 0 .42rem;
+    color: var(--color-text-muted);
+    font-size: .875rem;
+    font-weight: 750;
+    line-height: 1.45;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+}
+
+.page-editorial__body > :is(h2, h3, h4):first-child {
+    margin-block-start: 0;
+}
+
 .rich-content table,
 .legal-content table,
 .rich-content .pf-table,
