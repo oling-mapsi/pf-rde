@@ -182,9 +182,9 @@
         <footer class="site-footer" role="contentinfo">
             <div class="site-footer__inner">
                 <div class="footer-grid">
-                    <section class="footer-col">
+                    <section class="footer-col footer-col--brand">
                         <h2 class="footer-col__title">Routes de Guadeloupe</h2>
-                        <p><img class="footer-col__logo" src="{{ asset('images/logo-rdg.jpg') }}" alt="Logo Routes de Guadeloupe"></p>
+                        <img class="footer-col__logo" src="{{ asset('images/logo-rdg.jpg') }}" alt="Logo Routes de Guadeloupe">
                         <p>Plateforme institutionnelle dédiée aux données, cartes et services SIG du territoire.</p>
                         <p>Usage grand public, partenaires, collectivités et agents.</p>
                     </section>
@@ -193,10 +193,9 @@
                         <h2 class="footer-col__title">Portail</h2>
                         <ul class="footer-links">
                             <li><a href="{{ path('app_data_catalog') }}">Catalogue</a></li>
-                            <li><a href="{{ path('app_content_themes') }}">Thématiques</a></li>
                             <li><a href="{{ path('app_content_page_show', { slug: 'presentation-portail' }) }}">Nous sommes Routes de Guadeloupe</a></li>
                             <li><a href="{{ path('app_content_news_index') }}">Actualités</a></li>
-                            <li><a href="{{ path('app_content_partners') }}">Partenaires et financeurs</a></li>
+                            <li><a href="{{ path('app_content_partners_hub') }}">Partenaires et financeurs</a></li>
                         </ul>
                     </section>
 
