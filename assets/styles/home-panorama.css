@@ -455,8 +455,6 @@ body.rdg-home--panorama.rdg-home--immersive .site-header.is-at-top :is(.brand, .
 }
 
 body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { background: rgb(255 255 255 / .35); }
-body.rdg-home--immersive .main-nav__catalog-icon--search { display: grid; place-items: center; }
-body.rdg-home--immersive .main-nav__catalog-icon--search svg { width: 85%; height: 85%; }
 
 @media (min-width: 64em) {
     .rdg-home--immersive .site-header.is-at-top .site-header__inner { min-height: 5.125rem; }
