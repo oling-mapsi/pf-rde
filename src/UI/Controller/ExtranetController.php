@@ -7,11 +7,13 @@ namespace App\UI\Controller;
 use App\Application\Access\Service\CatalogResourceLocator;
 use App\Application\Access\Service\GodModeService;
 use App\Application\Access\Service\VisibilityScopeResolver;
+use App\Application\Content\Service\CatalogHeroConfigurationService;
 use App\Domain\Access\Entity\User;
 use App\Domain\Access\Entity\UserFavorite;
 use App\Domain\Agent\Entity\AgentRequest;
 use App\Infrastructure\Repository\AgentRequestRepository;
 use App\Infrastructure\Repository\ExternalResourceRequestRepository;
+use App\Infrastructure\Repository\HomepageContentRepository;
 use App\Infrastructure\Repository\UserFavoriteRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -35,6 +37,8 @@ final class ExtranetController extends AbstractController
         CatalogResourceLocator $catalogResourceLocator,
         VisibilityScopeResolver $visibilityScopeResolver,
         GodModeService $godModeService,
+        CatalogHeroConfigurationService $heroConfiguration,
+        HomepageContentRepository $homepages,
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
@@ -52,8 +56,10 @@ final class ExtranetController extends AbstractController
             fn (UserFavorite $favorite): array => $this->buildFavoriteCard($favorite, $catalogResourceLocator, $allowedScopes),
             $favoriteRepository->findLatestForUser($user),
         );
+        $homepage = $homepages->findPublishedHomepage() ?? $homepages->findEditableHomepage();
 
         return $this->render('extranet/dashboard.html.twig', [
+            'heroStyles' => $heroConfiguration->view($homepage)['styles'],
             'isAgentExtranet' => $isAgentExtranet,
             'extranetTitle' => $isAgentExtranet
                 ? 'Espace agent'

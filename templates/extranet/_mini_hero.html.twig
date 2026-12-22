@@ -1,6 +1,7 @@
 {% set illustration = illustration|default(null) %}
-{% set heroClass = illustration ? 'extranet-hero' : 'private-mini-hero' %}
-<section class="{{ heroClass }}{{ illustration ? '' : ' private-mini-hero--extranet' }}" aria-label="Recherche extranet">
+{% set heroClass = illustration ? 'catalog-hero' : 'private-mini-hero' %}
+<section class="{{ heroClass }} {{ illustration ? 'extranet-hero' : 'private-mini-hero--extranet' }}" aria-label="Recherche extranet"
+    {% if illustration %}style="{% for name, value in heroStyles %}{{ name }}: {{ value }}; {% endfor %}"{% endif %}>
     <div class="{{ heroClass }}__content">
         <div class="{{ heroClass }}__intro">
             {% if kicker is not empty %}
@@ -23,25 +24,31 @@
             </p>
         </div>
 
-        {% if illustration %}
-            <div class="extranet-hero__visual" aria-hidden="true">
-                <img src="{{ asset(illustration) }}" alt="" width="1000" height="560" fetchpriority="high">
-            </div>
-        {% endif %}
-
-        <section class="{{ heroClass }}__search-wrap" aria-label="Recherche extranet rapide">
-            <form class="search-bar {{ heroClass }}__search{{ illustration ? '' : ' search-bar--extranet' }}" role="search" action="{{ path('app_data_catalog') }}" method="get" aria-label="Recherche dans les données et cartes">
+        <section class="{{ illustration ? 'catalog-hero__search' : 'private-mini-hero__search-wrap' }}" aria-label="Recherche extranet rapide">
+            <form class="{{ illustration ? 'catalog-hero__controls' : 'search-bar private-mini-hero__search search-bar--extranet' }}" role="search" action="{{ path('app_data_catalog') }}" method="get" aria-label="Recherche dans les données et cartes">
                 <label class="visually-hidden" for="{{ searchInputId|default('private-search-input') }}">Rechercher une ressource</label>
+                {% if illustration %}
+                    <span class="catalog-hero__search-icon" aria-hidden="true">{% include 'public/home/_quick_icon.html.twig' with {icon: 'search'} only %}</span>
+                {% endif %}
                 <input
                     id="{{ searchInputId|default('private-search-input') }}"
-                    class="search-bar__input"
+                    {% if not illustration %}class="search-bar__input"{% endif %}
                     type="search"
                     name="q"
                     placeholder="{{ placeholder|default('Rechercher une donnée, une carte, un service SIG...') }}"
                     aria-label="Rechercher une donnée, une carte, un service SIG"
                 >
-                <button class="btn btn-primary {{ heroClass }}__submit" type="submit">Rechercher</button>
+                {% if illustration %}
+                    {% include 'shared/_hero_search_button.html.twig' with {label: 'Rechercher'} only %}
+                {% else %}
+                    <button class="btn btn-primary private-mini-hero__submit" type="submit">Rechercher</button>
+                {% endif %}
             </form>
         </section>
     </div>
+    {% if illustration %}
+        <div class="catalog-hero__media" aria-hidden="true">
+            <img src="{{ asset(illustration) }}" alt="" width="1000" height="560" fetchpriority="high">
+        </div>
+    {% endif %}
 </section>

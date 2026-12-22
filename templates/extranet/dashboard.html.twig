@@ -3,6 +3,11 @@
 {% block title %}{{ extranetTitle }}{% endblock %}
 {% block body_class %}private-page extranet-page{% endblock %}
 
+{% block javascripts %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/catalog-workspace.css') }}">
+{% endblock %}
+
 {% block body %}
     <style>
         body.extranet-page .page-shell--extranet-home .favorite-catalog-list--extranet {
@@ -38,6 +43,7 @@
             {% include 'extranet/_mini_hero.html.twig' with {
                 kicker: '',
                 illustration: 'images/extranet-route-catalogue.webp',
+                heroStyles: heroStyles,
                 title: extranetTitle,
                 lead: isAgentExtranet ? 'Point d’accès' : 'Point d’accès unique pour consulter vos ressources, retrouver vos favoris et suivre vos demandes sans friction.',
                 description: isAgentExtranet ? 'Consulter vos données, retrouver vos favoris et suivre vos demandes.' : null,
