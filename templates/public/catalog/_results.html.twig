@@ -35,6 +35,8 @@
         <a href="{{ path('app_data_catalog', {view: view}|merge(sortQuery)) }}">Réinitialiser les filtres</a>
     </div>
 {% else %}
+    {% include 'public/catalog/_pagination.html.twig' with {catalog: catalog, query: query, position: 'top'} only %}
+
     {% if view == 'table' %}
         {% set columns = constant('App\\Application\\Cartography\\DTO\\DataCatalogSearchCriteria::SORT_COLUMNS') %}
         <details class="catalog-table-sort">
@@ -139,15 +141,5 @@
         </ul>
     {% endif %}
 
-    {% if catalog.totalPages > 1 %}
-        <nav class="catalog-pagination" aria-label="Pagination du catalogue">
-            {% if catalog.page > 1 %}
-                <a data-page-link rel="prev" href="{{ path('app_data_catalog', query|merge({page: catalog.page - 1})) }}">Page précédente</a>
-            {% endif %}
-            <span aria-current="page">Page {{ catalog.page }} sur {{ catalog.totalPages }}</span>
-            {% if catalog.page < catalog.totalPages %}
-                <a data-page-link rel="next" href="{{ path('app_data_catalog', query|merge({page: catalog.page + 1})) }}">Page suivante</a>
-            {% endif %}
-        </nav>
-    {% endif %}
+    {% include 'public/catalog/_pagination.html.twig' with {catalog: catalog, query: query, position: 'bottom'} only %}
 {% endif %}

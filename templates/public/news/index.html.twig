@@ -1,23 +1,13 @@
 {% extends 'base.html.twig' %}
-{% set breadcrumbHomePath = path('app_home') %}
-{% set breadcrumbHomeLabel = app.user ? 'Extranet' : 'Accueil' %}
+{% set pageTitle = 'Actualités' %}
 
-{% block title %}Actualités{% endblock %}
+{% block title %}{{ pageTitle }}{% endblock %}
 
 {% block body %}
     <section class="page-shell">
         <div class="container">
-            <nav class="breadcrumb" aria-label="Fil d'Ariane">
-                <ol>
-                    <li><a href="{{ breadcrumbHomePath }}">{{ breadcrumbHomeLabel }}</a></li>
-                    <li aria-current="page">Actualités</li>
-                </ol>
-            </nav>
-
-            <header class="page-header">
-                <h1 class="page-header__title">Actualités et communiqués</h1>
-                <p class="page-header__lead">Informations officielles sur les services, publications et évolutions du portail SIG.</p>
-            </header>
+            {% include 'public/page/_breadcrumb.html.twig' with {title: pageTitle, heading: true} only %}
+            <p class="page-header__lead">Informations officielles sur les services, publications et évolutions du portail SIG.</p>
 
             {% if news is empty %}
                 <div class="empty-state">

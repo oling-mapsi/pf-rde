@@ -1,0 +1,12 @@
+<nav class="breadcrumb" aria-label="Fil d’Ariane">
+    <ol>
+        <li><a href="{{ path('app_home') }}">{{ app.user ? 'Extranet' : 'Accueil' }}</a></li>
+        <li aria-current="page">
+            {% if heading %}
+                <h1 class="breadcrumb__title">{{ title }}</h1>
+            {% else %}
+                {{ title }}
+            {% endif %}
+        </li>
+    </ol>
+</nav>

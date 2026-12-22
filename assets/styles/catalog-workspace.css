@@ -526,19 +526,27 @@
     flex-wrap: wrap;
     align-items: center;
     gap: .5rem 1rem;
-    padding-top: 1rem;
+    margin-block: 1rem 0;
 }
 
-.catalog-pagination a {
+.catalog-pagination--top {
+    margin-block: 0 1rem;
+}
+
+.catalog-pagination :is(a, [aria-disabled]) {
     display: inline-flex;
     align-items: center;
     min-height: 2.5rem;
 }
 
+.catalog-pagination [aria-disabled] {
+    color: var(--catalog-muted);
+}
+
 .catalog-empty { padding-block: 1rem; }
 .catalog-empty h3 { margin-bottom: .3rem; }
 
-.catalog-workspace :is(a, button, select, summary, input):focus-visible {
+.catalog-workspace :is(a, button, select, summary, input, .catalog-pagination [aria-current]):focus-visible {
     outline: 2px solid #145da4;
     outline-offset: 2px;
 }

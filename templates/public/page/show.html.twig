@@ -2,8 +2,8 @@
 
 {% set resolvedTitle = page ? page.title : (fallbackTitle ?? 'Page') %}
 {% set isLegal = (page and page.systemPage) or fallbackTitle is defined %}
-{% set breadcrumbHomePath = path('app_home') %}
-{% set breadcrumbHomeLabel = app.user ? 'Extranet' : 'Accueil' %}
+{% set compactTitle = (page.slug ?? '') in ['presentation-portail', 'sig-innova', 'partenaires']
+    or app.current_route in ['app_content_sig_innova', 'app_content_partners_hub'] %}
 
 {% block title %}{{ resolvedTitle }}{% endblock %}
 {% block metadata %}
@@ -34,15 +34,10 @@
 {% block body %}
     <section class="page-shell">
         <div class="container container--content">
-            <nav class="breadcrumb" aria-label="Fil d'Ariane">
-                <ol>
-                    <li><a href="{{ breadcrumbHomePath }}">{{ breadcrumbHomeLabel }}</a></li>
-                    <li aria-current="page">{{ resolvedTitle }}</li>
-                </ol>
-            </nav>
+            {% include 'public/page/_breadcrumb.html.twig' with {title: resolvedTitle, heading: compactTitle} only %}
 
             <article class="{{ isLegal ? 'legal-content' : 'rich-content' }}">
-                <h1>{{ resolvedTitle }}</h1>
+                {% if not compactTitle %}<h1>{{ resolvedTitle }}</h1>{% endif %}
                 {% if page %}
                     {% if page.summary %}<p><strong>{{ page.summary }}</strong></p>{% endif %}
                     <div>{{ page.content|raw }}</div>

@@ -338,7 +338,7 @@
                 }
             };
 
-            const refreshFromUrl = async (url, pushState = true, sortLink = null) => {
+            const refreshFromUrl = async (url, pushState = true, trigger = null) => {
                 const fetchUrl = new URL(url.toString());
                 fetchUrl.searchParams.set('partial', '1');
                 fetchUrl.searchParams.set('ajax', '1');
@@ -367,19 +367,24 @@
                     }
 
                     const html = typeof payload?.html === 'string' ? payload.html : '';
-                    const restoreSortFocus = sortLink === document.activeElement;
-                    const mobileSort = sortLink?.closest('.catalog-table-sort');
+                    const restoreFocus = trigger === document.activeElement;
+                    const mobileSort = trigger?.closest('.catalog-table-sort');
+                    const pagination = trigger?.closest('[data-catalog-pagination]')?.dataset.catalogPagination;
                     results.innerHTML = html;
-                    if (restoreSortFocus) {
-                        const focusTarget = mobileSort
-                            ? results.querySelector('.catalog-table-sort summary')
-                            : results.querySelector(`.catalog-table [data-sort-link="${CSS.escape(sortLink.dataset.sortLink)}"]`);
-                        focusTarget?.focus({preventScroll: true});
-                    }
                     updateFacetCounts('type', payload?.typeCounters || {});
                     updateFacetCounts('category', payload?.categoryCounters || {});
                     updateFacetCounts('theme', payload?.themeCounters || {});
                     setLoadingState(false, formatResultCount(payload?.total ?? 0, payload?.page ?? 1, payload?.totalPages ?? 1));
+                    if (restoreFocus) {
+                        if (pagination) {
+                            results.querySelector(`[data-catalog-pagination="${pagination}"] [aria-current="page"]`)?.focus();
+                        } else {
+                            const focusTarget = mobileSort
+                                ? results.querySelector('.catalog-table-sort summary')
+                                : results.querySelector(`.catalog-table [data-sort-link="${CSS.escape(trigger.dataset.sortLink)}"]`);
+                            focusTarget?.focus({preventScroll: true});
+                        }
+                    }
                     syncActiveFilters();
 
                     if (pushState) {
@@ -518,12 +523,12 @@
                 }
 
                 const pageLink = event.target.closest('[data-page-link]');
-                if (!(pageLink instanceof HTMLAnchorElement)) {
+                if (!(pageLink instanceof HTMLAnchorElement) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
                     return;
                 }
 
                 event.preventDefault();
-                refreshFromUrl(new URL(pageLink.href), true);
+                refreshFromUrl(new URL(pageLink.href), true, pageLink);
             });
         })();
     </script>
