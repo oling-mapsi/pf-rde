@@ -125,7 +125,7 @@ final class RegistrationController extends AbstractController
                         ->setOrganizationName($isProfessional ? $data->organizationName : null)
                         ->setCompanySiret($normalizedSiret)
                         ->setWebsiteUrl($isProfessional ? $data->websiteUrl : null)
-                        ->setPostalAddress($data->postalAddress)
+                        ->setPostalAddress($isProfessional ? $data->postalAddress : $data->postalCode)
                         ->setAccountRequestReason($data->accountRequestReason)
                         ->setPrivacyNoticeAcceptedAt(new \DateTimeImmutable())
                         ->setPrivacyNoticeVersion(self::PRIVACY_NOTICE_VERSION)

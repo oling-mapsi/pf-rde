@@ -1,0 +1,29 @@
+{% macro step(title, content, profile = '') %}
+    <section class="form-steps__step" data-form-steps-target="step" data-step-profile="{{ profile }}">
+        <h2 class="form-steps__title" tabindex="-1" data-step-heading>{{ title }}</h2>
+        {{ content }}
+    </section>
+{% endmacro %}
+
+<section class="card form-panel form-steps">
+    {{ form_start(form, {attr: {
+        class: 'public-form',
+        'data-controller': 'public-form form-steps submission-protection ' ~ controller,
+        'data-action': 'input->public-form#refresh change->public-form#refresh change->form-steps#refresh keydown.enter->form-steps#enter submit->submission-protection#submit form:invalid->form-steps#showError',
+    }|merge(attributes|default({}))}) }}
+        <nav class="form-steps__progress" aria-label="Étapes du formulaire" data-form-steps-target="progress" hidden>
+            <p data-form-steps-target="position"></p>
+            <ol data-form-steps-target="markers"></ol>
+        </nav>
+        {% include 'public/_form_feedback.html.twig' with {form: form} only %}
+        {{ form_errors(form) }}
+        <div class="form-steps__panels">
+            {% block steps %}{% endblock %}
+        </div>
+        <div class="form-steps__actions">
+            <button type="button" class="btn btn-outline" data-form-steps-target="previous" data-action="form-steps#back" hidden>Précédent</button>
+            <button type="button" class="btn btn-primary" data-form-steps-target="next" data-action="form-steps#advance" hidden>Continuer</button>
+            <button type="submit" class="btn btn-primary" data-form-steps-target="submit">{{ submitLabel }}</button>
+        </div>
+    {{ form_end(form) }}
+</section>

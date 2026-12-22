@@ -35,7 +35,7 @@ final class AgentRequestRichSubmissionType extends AbstractType
     {
         $builder
             ->add('structureType', ChoiceType::class, [
-                'label' => 'Type du demandeur',
+                'label' => 'Type de structure',
                 'choices' => [
                     'Centre Routier' => 'Centre Routier',
                     'Direction Territoriale' => 'Direction Territoriale',
@@ -60,21 +60,25 @@ final class AgentRequestRichSubmissionType extends AbstractType
                 ],
             ])
             ->add('lastName', TextType::class, [
+                'disabled' => $options['data'] instanceof AgentRequestSubmissionData && $options['data']->lastName !== '',
                 'label' => 'Nom',
                 'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 120)],
             ])
             ->add('firstName', TextType::class, [
+                'disabled' => $options['data'] instanceof AgentRequestSubmissionData && $options['data']->firstName !== '',
                 'label' => 'Prénom',
                 'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 120)],
             ])
             ->add('email', EmailType::class, [
+                'disabled' => $options['data'] instanceof AgentRequestSubmissionData && $options['data']->email !== '',
                 'label' => 'Courriel professionnel',
                 'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Email()],
             ])
             ->add('emailConfirmation', EmailType::class, [
+                'disabled' => $options['data'] instanceof AgentRequestSubmissionData && $options['data']->emailConfirmation !== '',
                 'label' => 'Confirmation du courriel',
                 'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Email()],
@@ -130,6 +134,7 @@ final class AgentRequestRichSubmissionType extends AbstractType
                     'data-agent-request-submission-target' => 'requestKindInput',
                     'data-action' => 'agent-request-submission#refresh',
                 ],
+                'row_attr' => ['data-public-required-group' => 'Sélectionnez au moins un type de demande.'],
             ])
             ->add('networkTypes', ChoiceType::class, [
                 'label' => 'Type de réseau',
@@ -141,6 +146,7 @@ final class AgentRequestRichSubmissionType extends AbstractType
                 'expanded' => true,
                 'multiple' => true,
                 'constraints' => [new Assert\Count(min: 1, minMessage: 'Sélectionnez au moins un type de réseau.')],
+                'row_attr' => ['data-public-required-group' => 'Sélectionnez au moins un type de réseau.'],
             ])
             ->add('routeDetails', TextType::class, [
                 'label' => 'Type de route (précision)',
@@ -157,7 +163,7 @@ final class AgentRequestRichSubmissionType extends AbstractType
                 'label' => 'Description de la demande',
                 'empty_data' => '',
                 'constraints' => [new Assert\NotBlank(), new Assert\Length(min: 10, max: 5000)],
-                'attr' => ['rows' => 7],
+                'attr' => ['minlength' => 10, 'rows' => 7],
             ])
             ->add('additionalInformation', TextareaType::class, [
                 'label' => 'Information complémentaire',
@@ -191,6 +197,7 @@ final class AgentRequestRichSubmissionType extends AbstractType
                 'multiple' => true,
                 'required' => false,
                 'row_attr' => [
+                    'data-public-required-group' => 'Sélectionnez au moins un format de données.',
                     'data-agent-request-submission-target' => 'dataSection',
                 ],
             ])
@@ -220,6 +227,7 @@ final class AgentRequestRichSubmissionType extends AbstractType
                 'multiple' => true,
                 'required' => false,
                 'row_attr' => [
+                    'data-public-required-group' => 'Sélectionnez au moins un format de carte.',
                     'data-agent-request-submission-target' => 'mapSection',
                 ],
             ])

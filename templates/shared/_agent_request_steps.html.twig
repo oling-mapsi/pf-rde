@@ -1,0 +1,64 @@
+{% form_theme form 'form/rdg_public_form_theme.html.twig' %}
+
+{% embed 'shared/_form_steps.html.twig' with {controller: 'agent-request-submission', submitLabel: 'Envoyer ma demande'} %}
+    {% block steps %}
+        {% import 'shared/_form_steps.html.twig' as steps %}
+        {% set context %}
+            <div class="form-steps__known">
+                <p><strong>{{ requester.displayName }}</strong> · {{ requester.email }}</p>
+            </div>
+            <div class="request-form-grid">
+                {% for key in ['firstName', 'lastName', 'email', 'emailConfirmation'] %}
+                    {% if form[key].vars.disabled %}
+                        {% do form[key].setRendered %}
+                    {% else %}
+                        {{ form_row(form[key]) }}
+                    {% endif %}
+                {% endfor %}
+                {{ form_row(form.structureType) }}
+                {{ form_row(form.directionService) }}
+                {{ form_row(form.center) }}
+                {{ form_row(form.orderReference) }}
+                {{ form_row(form.phoneNumber) }}
+            </div>
+        {% endset %}
+        {{ steps.step('Contexte de la demande', context) }}
+        {% set request %}
+            <div class="request-form-grid">
+                {{ form_row(form.subject, {row_attr: {class: 'request-form-grid__full'}}) }}
+                {{ form_row(form.requestKinds) }}
+                {{ form_row(form.networkTypes) }}
+                {{ form_row(form.routeDetails) }}
+                {{ form_row(form.geographicArea) }}
+                {{ form_row(form.description, {row_attr: {class: 'request-form-grid__full'}}) }}
+                {{ form_row(form.additionalInformation, {row_attr: {class: 'request-form-grid__full'}}) }}
+                {{ form_row(form.urgencyLevel, {help: 'Délais indicatifs : normal 1 à 2 semaines, urgent moins de 5 jours ouvrés, très urgent moins de 48 h sous réserve.'}) }}
+                {{ form_row(form.urgencyJustification) }}
+            </div>
+            <section class="request-form-section">
+                <h3 class="request-form-section__title">Livrables</h3>
+                <div class="request-form-grid">
+                    {{ form_row(form.hasProvidedData) }}
+                    {{ form_row(form.deliveryDestination) }}
+                    {{ form_row(form.dataFormats) }}
+                    {{ form_row(form.projectionSystem) }}
+                    {{ form_row(form.mapFormats) }}
+                    {{ form_row(form.mapScale) }}
+                </div>
+            </section>
+            <section class="request-form-section">
+                <h3 class="request-form-section__title">Pièces jointes</h3>
+                {% if form.attachment.vars.data and not form.vars.valid %}
+                    <p>Sélectionnez à nouveau la pièce jointe avant l’envoi.</p>
+                {% endif %}
+                <div class="request-form-grid">
+                    {{ form_row(form.attachment) }}
+                    {{ form_row(form.attachmentDescription) }}
+                </div>
+            </section>
+            {% include 'shared/_request_review.html.twig' only %}
+            {% if form.captcha is defined %}<div data-review-exclude>{{ form_row(form.captcha) }}</div>{% endif %}
+        {% endset %}
+        {{ steps.step('Votre besoin', request) }}
+    {% endblock %}
+{% endembed %}

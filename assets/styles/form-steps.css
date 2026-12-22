@@ -1,0 +1,140 @@
+.form-steps [hidden] {
+    display: none !important;
+}
+
+.form-steps__access {
+    margin: 0 0 1.25rem;
+}
+
+.form-steps__access p,
+.form-steps__known p {
+    margin: 0;
+}
+
+.form-steps__progress {
+    margin-bottom: 1.25rem;
+}
+
+.form-steps__progress p {
+    margin: 0 0 .45rem;
+    color: var(--color-text-heading);
+    font-weight: 700;
+}
+
+.form-steps__progress ol {
+    display: flex;
+    gap: .35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.form-steps__progress li {
+    flex: 1 1 0;
+    padding-top: .5rem;
+    border-top: 3px solid var(--color-border-default);
+    color: var(--color-text-muted);
+    font-size: .85rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.form-steps__progress li.is-complete {
+    border-color: var(--color-text-heading);
+}
+
+.form-steps__progress li[aria-current] {
+    border-color: var(--color-brand-primary);
+    color: var(--color-text-heading);
+    font-weight: 700;
+}
+
+.form-steps__title {
+    margin: 0 0 1.15rem;
+    color: var(--rdg-blue-deep);
+    font-size: clamp(1.3rem, 3vw, 1.65rem);
+    scroll-margin-top: calc(var(--site-header-height) + 1rem);
+}
+
+.form-steps__step + .form-steps__step:not([hidden]),
+.form-steps__step .request-form-section,
+.form-steps__edit .request-form-grid {
+    margin-top: 1.2rem;
+}
+
+.form-steps__known,
+.form-steps__edit,
+.form-steps__review {
+    padding: .8rem 1rem;
+    border: 1px solid var(--color-border-default);
+    border-radius: .55rem;
+    overflow-wrap: anywhere;
+}
+
+.form-steps__known,
+.form-steps__edit {
+    margin-bottom: 1.1rem;
+}
+
+.form-steps__review {
+    margin-top: 1.25rem;
+}
+
+.form-steps__edit summary,
+.form-steps__review summary {
+    color: var(--color-text-heading);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.form-steps__review dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: .4rem 1rem;
+    margin-bottom: 0;
+}
+
+.form-steps__review dt { font-weight: 600; }
+.form-steps__review dd { margin: 0; white-space: pre-wrap; }
+
+.form-steps__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: 1.5rem;
+}
+
+.form-steps__actions .btn-primary { margin-inline-start: auto; }
+
+.form-steps .registration-account-type > label { display: none; }
+
+.form-steps .registration-account-type .form-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+}
+
+.form-steps .registration-account-type .form-choice input + label {
+    width: 100%;
+    min-height: 4rem;
+    font-weight: 700;
+}
+
+@media (max-width: 520px) {
+    .form-steps__progress li:not([aria-current]) {
+        font-size: 0;
+    }
+
+    .form-steps__progress li[aria-current] {
+        flex-grow: 3;
+    }
+
+    .form-steps__review dl {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .2rem;
+    }
+
+    .form-steps__review dd { margin-bottom: .45rem; }
+    .form-steps .registration-account-type .form-choices { grid-template-columns: minmax(0, 1fr); }
+}

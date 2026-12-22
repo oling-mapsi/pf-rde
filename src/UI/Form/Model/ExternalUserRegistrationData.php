@@ -15,6 +15,7 @@ final class ExternalUserRegistrationData
     public string $organizationName = '';
     public string $companySiret = '';
     public string $email = '';
+    public string $postalCode = '';
     public string $postalAddress = '';
     public string $accountRequestReason = '';
     public ?string $websiteUrl = null;

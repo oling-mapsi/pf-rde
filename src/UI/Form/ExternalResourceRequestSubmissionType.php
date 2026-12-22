@@ -31,13 +31,14 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
                 'label' => 'Type de demandeur',
                 'empty_data' => '',
                 'choices' => [
-                    'Professionnel' => ExternalResourceRequest::REQUESTER_TYPE_PROFESSIONAL,
                     'Usager' => ExternalResourceRequest::REQUESTER_TYPE_USAGER,
+                    'Professionnel' => ExternalResourceRequest::REQUESTER_TYPE_PROFESSIONAL,
                 ],
                 'expanded' => true,
                 'placeholder' => false,
                 'row_attr' => [
                     'class' => 'registration-account-type',
+                    'data-public-required-group' => 'Sélectionnez un profil.',
                 ],
                 'constraints' => [
                     new Assert\NotBlank(message: 'Choisissez Usager ou Professionnel.'),
@@ -90,44 +91,49 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
             ]);
         }
 
+        if ($showRequesterType || $options['requester_type'] === ExternalResourceRequest::REQUESTER_TYPE_PROFESSIONAL) {
+            $builder
+                ->add('phoneNumber', TextType::class, [
+                    'label' => 'Téléphone',
+                    'required' => false,
+                    'empty_data' => '',
+                    'attr' => [
+                        'data-optional-for-professional' => '',
+                    ],
+                    'constraints' => [
+                        new Assert\Length(max: 32, maxMessage: 'Le numéro ne doit pas dépasser {{ limit }} caractères.'),
+                    ],
+                    'row_attr' => [
+                        'data-request-submission-target' => 'professionalField',
+                    ],
+                ])
+                ->add('organizationName', TextType::class, [
+                    'label' => "Nom de l'organisme",
+                    'required' => false,
+                    'empty_data' => '',
+                    'constraints' => [
+                        new Assert\Length(max: 180, maxMessage: 'Le nom ne doit pas dépasser {{ limit }} caractères.'),
+                    ],
+                    'row_attr' => [
+                        'data-request-submission-target' => 'professionalField',
+                    ],
+                ])
+                ->add('companySiret', TextType::class, [
+                    'label' => 'Numéro SIRET',
+                    'disabled' => $options['known_siret'],
+                    'required' => false,
+                    'attr' => [
+                        'inputmode' => 'numeric',
+                        'maxlength' => 14,
+                        'pattern' => '\\d{14}',
+                    ],
+                    'row_attr' => [
+                        'data-request-submission-target' => 'professionalField',
+                    ],
+                ]);
+        }
+
         $builder
-            ->add('phoneNumber', TextType::class, [
-                'label' => 'Téléphone',
-                'required' => false,
-                'empty_data' => '',
-                'attr' => [
-                    'data-optional-for-professional' => '',
-                ],
-                'constraints' => [
-                    new Assert\Length(max: 32, maxMessage: 'Le numéro ne doit pas dépasser {{ limit }} caractères.'),
-                ],
-                'row_attr' => [
-                    'data-request-submission-target' => 'professionalField',
-                ],
-            ])
-            ->add('organizationName', TextType::class, [
-                'label' => "Nom de l'organisme",
-                'required' => false,
-                'empty_data' => '',
-                'constraints' => [
-                    new Assert\Length(max: 180, maxMessage: 'Le nom ne doit pas dépasser {{ limit }} caractères.'),
-                ],
-                'row_attr' => [
-                    'data-request-submission-target' => 'professionalField',
-                ],
-            ])
-            ->add('companySiret', TextType::class, [
-                'label' => 'Numéro SIRET',
-                'required' => false,
-                'attr' => [
-                    'inputmode' => 'numeric',
-                    'maxlength' => 14,
-                    'pattern' => '\\d{14}',
-                ],
-                'row_attr' => [
-                    'data-request-submission-target' => 'professionalField',
-                ],
-            ])
             ->add('postalCode', TextType::class, [
                 'label' => 'Code postal',
                 'empty_data' => '',
@@ -317,7 +323,7 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
             }
 
             $normalizedSiret = preg_replace('/\D+/', '', (string) $data->companySiret);
-            if ($normalizedSiret !== '' && !preg_match('/^\d{14}$/', $normalizedSiret)) {
+            if ($isProfessional && $normalizedSiret !== '' && !preg_match('/^\d{14}$/', $normalizedSiret)) {
                 $form->get('companySiret')->addError(new FormError('Le SIRET doit contenir exactement 14 chiffres.'));
             }
 
@@ -342,6 +348,8 @@ final class ExternalResourceRequestSubmissionType extends AbstractType
             'csrf_protection' => true,
             'submission_context' => 'public',
             'show_requester_type' => true,
+            'requester_type' => ExternalResourceRequest::REQUESTER_TYPE_USAGER,
+            'known_siret' => false,
         ]);
 
         $resolver->setAllowedValues('submission_context', ['public', 'professional']);

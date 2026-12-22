@@ -56,7 +56,7 @@ final class ResourceRequestController extends AbstractController
 
             return $this->handleExternalRequest(
                 request: $request,
-                data: $this->createPrefilledProfessionalData($user),
+                data: $this->createPrefilledExternalData($user),
                 requester: $user,
                 entityManager: $entityManager,
                 auditLogger: $auditLogger,
@@ -110,7 +110,7 @@ final class ResourceRequestController extends AbstractController
 
         return $this->handleExternalRequest(
             request: $request,
-            data: $this->createPrefilledProfessionalData($user),
+            data: $this->createPrefilledExternalData($user),
             requester: $user,
             entityManager: $entityManager,
             auditLogger: $auditLogger,
@@ -147,6 +147,8 @@ final class ResourceRequestController extends AbstractController
         $form = $this->createForm(ExternalResourceRequestSubmissionType::class, $data, [
             'submission_context' => $context,
             'show_requester_type' => $showRequesterType,
+            'requester_type' => $data->requesterType,
+            'known_siret' => $requester !== null && preg_match('/^[0-9]{14}$/D', (string) $data->companySiret) === 1,
             'action' => $this->generateUrl($actionRoute),
         ]);
         $form->handleRequest($request);
@@ -208,6 +210,7 @@ final class ResourceRequestController extends AbstractController
             'form' => $form,
             'isPublicRequest' => $requestMode === 'public',
             'requestMode' => $requestMode,
+            'requester' => $requester,
             'confirmation' => $confirmationStore->get($request, $scope),
         ]);
     }
@@ -241,7 +244,7 @@ final class ResourceRequestController extends AbstractController
                     /** @var UploadedFile|null $file */
                     $file = $form->get('attachment')->getData();
                     $reference = $submissionService->submit($data, $file, $user, $request)->getRequestNumber();
-                    $confirmation = $this->requestConfirmation($reference, 'app_resource_request_public', 'extranet_dashboard');
+                    $confirmation = $this->requestConfirmation($reference, 'app_resource_request_public', 'extranet_dashboard', true);
                     $confirmationStore->put($request, $scope, $confirmation);
                     $submissionGuard->complete($scope, $token, $reference);
                 } catch (\Throwable $exception) {
@@ -252,7 +255,7 @@ final class ResourceRequestController extends AbstractController
                 $confirmationStore->put(
                     $request,
                     $scope,
-                    $this->requestConfirmation($reference, 'app_resource_request_public', 'extranet_dashboard')
+                    $this->requestConfirmation($reference, 'app_resource_request_public', 'extranet_dashboard', true)
                 );
             }
 
@@ -263,19 +266,29 @@ final class ResourceRequestController extends AbstractController
             'form' => $form,
             'isPublicRequest' => false,
             'requestMode' => 'agent',
+            'requester' => $user,
             'confirmation' => $confirmationStore->get($request, $scope),
         ]);
     }
 
-    private function createPrefilledProfessionalData(User $user): ResourceRequestSubmissionData
+    private function createPrefilledExternalData(User $user): ResourceRequestSubmissionData
     {
         $data = new ResourceRequestSubmissionData();
-        $data->requesterType = ExternalResourceRequest::REQUESTER_TYPE_PROFESSIONAL;
+        $data->requesterType = $user->getUserType() === User::TYPE_EXTERNAL_USAGER
+            ? ExternalResourceRequest::REQUESTER_TYPE_USAGER
+            : ExternalResourceRequest::REQUESTER_TYPE_PROFESSIONAL;
         $data->lastName = $user->getLastName() ?? '';
         $data->firstName = $user->getFirstName() ?? '';
         $data->email = $user->getEmail();
-        $data->organizationName = $user->getOrganizationName();
-        $data->companySiret = $user->getCompanySiret();
+        if ($data->requesterType === ExternalResourceRequest::REQUESTER_TYPE_PROFESSIONAL) {
+            $data->organizationName = $user->getOrganizationName();
+            $data->companySiret = $user->getCompanySiret();
+        }
+        // The account stores a free-text address, or just a postcode for new usagers.
+        if (preg_match('/\b([0-9]{5})(?:[ \t]+([^\r\n]+))?\s*$/u', (string) $user->getPostalAddress(), $location)) {
+            $data->postalCode = $location[1];
+            $data->city = trim($location[2] ?? '');
+        }
         $data->privacyConsent = true;
 
         return $data;
@@ -324,7 +337,7 @@ final class ResourceRequestController extends AbstractController
     }
 
     /** @return array<string, string|null> */
-    private function requestConfirmation(?string $reference, string $newRoute, string $returnRoute): array
+    private function requestConfirmation(?string $reference, string $newRoute, string $returnRoute, bool $isAgent = false): array
     {
         return [
             'title' => 'Votre demande a bien été enregistrée',
@@ -333,6 +346,9 @@ final class ResourceRequestController extends AbstractController
             'nextStep' => $returnRoute === 'extranet_dashboard'
                 ? 'Vous pouvez suivre son traitement depuis votre espace.'
                 : 'Conservez cette référence pour vos échanges avec le service.',
+            'followUrl' => $returnRoute === 'extranet_dashboard'
+                ? $this->generateUrl($returnRoute, ['_fragment' => $reference ? 'demande-'.$reference : ($isAgent ? 'demandes-internes' : 'demandes-externes')])
+                : null,
             'returnUrl' => $this->generateUrl($returnRoute),
             'returnLabel' => $returnRoute === 'extranet_dashboard' ? 'Retour à mon espace' : 'Retour à l’accueil',
             'newUrl' => $this->generateUrl($newRoute, ['new' => 1]),

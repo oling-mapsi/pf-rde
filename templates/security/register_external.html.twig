@@ -13,65 +13,61 @@
                 </ol>
             </nav>
 
-            {% if confirmation %}
-                {% include 'shared/_submission_confirmation.html.twig' with { confirmation: confirmation } only %}
-            {% else %}
             <header class="page-header">
                 <h1 class="page-header__title">Créer un compte externe</h1>
-                <p class="page-header__lead">Choisissez d’abord votre profil. Les informations de société ne sont demandées qu’aux professionnels.</p>
             </header>
-            <section class="card form-panel">
-                {{ form_start(form, {
-                    attr: {
-                        'class': 'public-form',
-                        'data-controller': 'external-registration public-form submission-protection',
-                        'data-action': 'input->public-form#refresh change->public-form#refresh submit->submission-protection#submit',
-                        'data-external-registration-lookup-url-value': path('app_register_external_siret_lookup')
-                    }
-                }) }}
-                    {% include 'public/_form_feedback.html.twig' with { form: form } only %}
-                    {{ form_row(form.accountType) }}
-                    <section class="request-form-section registration-professional-fields" data-external-registration-target="professionalField" hidden>
-                        <h2 class="request-form-section__title">Informations de la structure</h2>
-                        <div class="request-form-grid">
-                            <div>
-                                {{ form_row(form.companySiret) }}
-                                <p class="registration-siret-status" data-external-registration-target="siretStatus" aria-live="polite"></p>
-                            </div>
-                            {{ form_row(form.organizationName) }}
-                            {{ form_row(form.websiteUrl) }}
-                        </div>
-                    </section>
-                    <section class="request-form-section">
-                        <h2 class="request-form-section__title">Vos coordonnées</h2>
-                        <div class="request-form-grid">
-                            {{ form_row(form.firstName, {attr: {autocomplete: 'given-name'}}) }}
-                            {{ form_row(form.lastName, {attr: {autocomplete: 'family-name'}}) }}
-                            {{ form_row(form.email, {row_attr: {class: 'request-form-grid__full'}, attr: {autocomplete: 'email'}}) }}
-                            {{ form_row(form.postalAddress, {row_attr: {class: 'request-form-grid__full'}, attr: {autocomplete: 'street-address', rows: 3}}) }}
-                            {{ form_row(form.accountRequestReason, {row_attr: {class: 'request-form-grid__full'}}) }}
-                        </div>
-                    </section>
-                    <section class="request-form-section">
-                        <h2 class="request-form-section__title">Votre mot de passe</h2>
-                        <div class="request-form-grid">
-                            {{ form_row(form.password.first, {attr: {autocomplete: 'new-password'}, help: '12 caractères minimum.'}) }}
-                            {{ form_row(form.password.second, {attr: {autocomplete: 'new-password'}}) }}
-                        </div>
-                    </section>
-                    <section class="request-form-section request-form-section--consent registration-privacy-notice">
-                        <div class="request-form-grid">
-                            <div class="request-form-grid__full">{{ form_row(form.privacyNoticeAccepted) }}</div>
-                        </div>
-                    </section>
-                    {{ form_row(form.captcha) }}
-                    <div class="request-form-shell__actions">
-                        <button type="submit" class="btn btn-primary">Créer mon compte</button>
-                    </div>
-                {{ form_end(form) }}
+            {% if confirmation %}
+                {% include 'shared/_submission_confirmation.html.twig' with {confirmation: confirmation} only %}
+            {% else %}
+                {% embed 'shared/_form_steps.html.twig' with {
+                    controller: 'external-registration',
+                    attributes: {'data-external-registration-lookup-url-value': path('app_register_external_siret_lookup')},
+                    submitLabel: 'Créer mon compte',
+                } %}
+                    {% block steps %}
+                        {% import 'shared/_form_steps.html.twig' as steps %}
+                        {% set profile %}{{ form_row(form.accountType) }}{% endset %}
+                        {{ steps.step('Vous êtes ?', profile) }}
 
+                        {% set structure %}
+                            <div class="request-form-grid" data-external-registration-target="professionalField">
+                                <div>
+                                    {{ form_row(form.companySiret) }}
+                                    <p class="registration-siret-status" data-external-registration-target="siretStatus" aria-live="polite"></p>
+                                </div>
+                                {{ form_row(form.organizationName) }}
+                                {{ form_row(form.postalAddress, {row_attr: {class: 'request-form-grid__full'}, attr: {autocomplete: 'street-address', rows: 3}}) }}
+                                {{ form_row(form.websiteUrl, {row_attr: {class: 'request-form-grid__full'}}) }}
+                            </div>
+                        {% endset %}
+                        {{ steps.step('Votre structure', structure, 'professional') }}
+
+                        {% set coordinates %}
+                            <div class="request-form-grid">
+                                {{ form_row(form.firstName, {attr: {autocomplete: 'given-name'}}) }}
+                                {{ form_row(form.lastName, {attr: {autocomplete: 'family-name'}}) }}
+                                {{ form_row(form.email, {attr: {autocomplete: 'email'}}) }}
+                                {{ form_row(form.postalCode, {row_attr: {'data-external-registration-target': 'usagerField'}}) }}
+                                {{ form_row(form.accountRequestReason, {row_attr: {class: 'request-form-grid__full'}}) }}
+                            </div>
+                        {% endset %}
+                        {{ steps.step('Vos coordonnées', coordinates) }}
+
+                        {% set security %}
+                            <div class="request-form-grid">
+                                {{ form_row(form.password.first, {attr: {autocomplete: 'new-password'}, help: '12 caractères minimum.'}) }}
+                                {{ form_row(form.password.second, {attr: {autocomplete: 'new-password'}}) }}
+                                <div class="request-form-grid__full">{{ form_errors(form.password) }}</div>
+                            </div>
+                            <div class="request-form-section request-form-section--consent">
+                                {{ form_row(form.privacyNoticeAccepted) }}
+                                {% if form.captcha is defined %}{{ form_row(form.captcha) }}{% endif %}
+                            </div>
+                        {% endset %}
+                        {{ steps.step('Sécuriser votre compte', security) }}
+                    {% endblock %}
+                {% endembed %}
                 <p class="mt-3">Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>
-            </section>
             {% endif %}
         </div>
     </section>

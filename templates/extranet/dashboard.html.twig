@@ -141,7 +141,7 @@
                     </section>
 
                     {% if not isAgentExtranet %}
-                        <section class="card mt-4">
+                        <section class="card mt-4" id="demandes-externes">
                             <div class="extranet-section-header">
                                 <h2 class="h4 extranet-section-heading">
                                     <span>Mes demandes externes cartes et données</span>
@@ -166,7 +166,7 @@
                                         </thead>
                                         <tbody>
                                             {% for item in resourceRequests %}
-                                                <tr>
+                                                <tr id="demande-{{ item.requestNumber }}">
                                                     <td data-label="Numéro"><strong>{{ item.requestNumber }}</strong></td>
                                                     <td data-label="Objet">{{ item.subject }}</td>
                                                     <td data-label="Type">{{ item.requestKindLabel }}</td>
@@ -194,7 +194,7 @@
                     {% endif %}
 
                     {% if isAgentExtranet %}
-                        <section class="card mt-4">
+                        <section class="card mt-4" id="demandes-internes">
                             <div class="extranet-section-header">
                                 <h2 class="h4 extranet-section-heading">
                                     <span>Mes demandes internes SIG</span>
@@ -221,7 +221,7 @@
                                         </thead>
                                         <tbody>
                                             {% for item in agentRequests %}
-                                                <tr>
+                                                <tr id="demande-{{ item.requestNumber }}">
                                                     <td data-label="Numéro"><strong>{{ item.requestNumber }}</strong></td>
                                                     <td data-label="Objet">{{ item.title }}</td>
                                                     <td data-label="Nature">{{ item.requestKindLabel }}</td>

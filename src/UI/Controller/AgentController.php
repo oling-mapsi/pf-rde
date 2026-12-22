@@ -87,6 +87,8 @@ final class AgentController extends AbstractController
 
         return $this->render('agent/request_new.html.twig', [
             'form' => $form,
+            'requester' => $user,
+            'requestMode' => 'agent',
             'confirmation' => $confirmationStore->get($request, $scope),
         ]);
     }
@@ -99,6 +101,7 @@ final class AgentController extends AbstractController
             'message' => 'Le service SIG peut désormais instruire votre demande.',
             'reference' => $reference,
             'nextStep' => 'Vous pouvez suivre son traitement depuis votre espace.',
+            'followUrl' => $this->generateUrl($returnRoute, ['_fragment' => $reference ? 'demande-'.$reference : 'demandes-internes']),
             'returnUrl' => $this->generateUrl($returnRoute),
             'returnLabel' => 'Retour à mon espace',
             'newUrl' => $this->generateUrl($newRoute, ['new' => 1]),

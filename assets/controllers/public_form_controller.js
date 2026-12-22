@@ -22,18 +22,29 @@ export default class extends Controller {
     }
 
     validate(event) {
-        this.clearClientErrors();
-        this.applyMatchRules();
-        this.applyGroupRules();
-
-        if (this.element.checkValidity()) {
-            return;
-        }
+        const invalid = this.validateFields();
+        if (invalid.length === 0) return;
 
         event.preventDefault();
         event.stopImmediatePropagation();
-        this.renderClientErrors();
-        this.showErrorSummary();
+        const handled = !this.element.dispatchEvent(new CustomEvent('form:invalid', {
+            detail: {field: invalid[0]},
+            cancelable: true,
+        }));
+        this.showErrorSummary(!handled);
+    }
+
+    validateFields(scope = this.element) {
+        this.clearClientErrors();
+        this.applyMatchRules(scope);
+        this.applyGroupRules(scope);
+
+        const invalid = [...this.element.elements].filter((field) =>
+            scope.contains(field) && field.willValidate && !field.validity.valid
+        );
+        this.renderClientErrors(invalid);
+
+        return invalid;
     }
 
     refresh(event) {
@@ -55,18 +66,20 @@ export default class extends Controller {
         }
     }
 
-    applyMatchRules() {
-        this.element.querySelectorAll('[data-match-name]').forEach((field) => {
+    applyMatchRules(scope) {
+        scope.querySelectorAll('[data-match-name]').forEach((field) => {
             const sourceName = field.name.replace(/\[[^\]]+\]$/, `[${field.dataset.matchName}]`);
             const source = this.element.elements.namedItem(sourceName);
-            field.setCustomValidity(source && field.value !== source.value
+            field.setCustomValidity(source && (field.type === 'email'
+                ? field.value.trim().toLowerCase() !== source.value.trim().toLowerCase()
+                : field.value !== source.value)
                 ? (field.dataset.matchMessage || 'Les deux valeurs doivent être identiques.')
                 : '');
         });
     }
 
-    applyGroupRules() {
-        this.element.querySelectorAll('[data-public-required-group]').forEach((row) => {
+    applyGroupRules(scope) {
+        scope.querySelectorAll('[data-public-required-group]').forEach((row) => {
             const fields = [...row.querySelectorAll('input[type="checkbox"], input[type="radio"]')];
             fields.forEach((field) => field.setCustomValidity(''));
 
@@ -78,10 +91,10 @@ export default class extends Controller {
         });
     }
 
-    renderClientErrors() {
+    renderClientErrors(fields) {
         const renderedNames = new Set();
-        [...this.element.elements].forEach((field) => {
-            if (!field.willValidate || field.validity.valid || renderedNames.has(field.name)) {
+        fields.forEach((field) => {
+            if (renderedNames.has(field.name)) {
                 return;
             }
 
@@ -148,7 +161,7 @@ export default class extends Controller {
         });
     }
 
-    showErrorSummary() {
+    showErrorSummary(focus = true) {
         if (!this.hasSummaryTarget) {
             return;
         }
@@ -156,10 +169,11 @@ export default class extends Controller {
         this.summaryTarget.className = 'public-form-feedback public-form-feedback--error';
         this.summaryTarget.innerHTML = '<strong>Le formulaire contient des erreurs.</strong><span>Vérifiez les champs signalés en rouge.</span>';
         this.summaryTarget.hidden = false;
-        this.summaryTarget.focus();
+        if (focus) this.summaryTarget.focus();
     }
 
     isVisible(element) {
-        return !element.hidden && !element.closest('[hidden]');
+        return !element.closest('[hidden]:not([data-form-steps-target="step"])')
+            && !element.closest('[data-step-profile][data-step-inactive]');
     }
 }

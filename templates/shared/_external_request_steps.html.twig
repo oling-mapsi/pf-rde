@@ -1,0 +1,76 @@
+{% form_theme form 'form/rdg_public_form_theme.html.twig' %}
+{% set isAnonymous = requester is null %}
+{% set hasStructure = form.organizationName is defined %}
+
+{% embed 'shared/_form_steps.html.twig' with {controller: 'request-submission', submitLabel: 'Envoyer ma demande'} %}
+    {% block steps %}
+        {% import 'shared/_form_steps.html.twig' as steps %}
+        {% if form.requesterType is defined %}
+            {% set profile %}{{ form_row(form.requesterType) }}{% endset %}
+            {{ steps.step('Vous êtes ?', profile) }}
+        {% endif %}
+
+        {% set coordinates %}
+            {% if requester %}
+                <div class="form-steps__known">
+                    <p><strong>{{ requester.displayName }}</strong> · {{ requester.email }}</p>
+                    {% if hasStructure and (requester.organizationName or form.companySiret.vars.disabled) %}
+                        <p>{{ requester.organizationName }}{% if form.companySiret.vars.disabled %}{{ requester.organizationName ? " · " : "" }}SIRET {{ requester.companySiret }}{% endif %}</p>
+                    {% endif %}
+                    {% if requester.postalAddress %}<p>{{ requester.postalAddress }}</p>{% endif %}
+                </div>
+            {% endif %}
+            {% set editable %}
+                {% for key in ['firstName', 'lastName', 'email', 'organizationName', 'postalCode', 'city'] %}
+                    {% if form[key] is defined and not isAnonymous and form[key].vars.data %}
+                        {{ form_row(form[key]) }}
+                    {% endif %}
+                {% endfor %}
+            {% endset %}
+            {% if editable|trim %}
+                <details class="form-steps__edit" {% if not form.vars.valid %}open{% endif %}>
+                    <summary>Corriger les informations pour cette demande</summary>
+                    <div class="request-form-grid">{{ editable }}</div>
+                </details>
+            {% endif %}
+            <div class="request-form-grid">
+                {% for key in ['firstName', 'lastName', 'email', 'emailConfirmation', 'phoneNumber', 'postalCode', 'city', 'organizationName', 'companySiret'] %}
+                    {% if form[key] is defined and not form[key].isRendered %}
+                        {% if form[key].vars.disabled %}
+                            {% do form[key].setRendered %}
+                        {% else %}
+                            {{ form_row(form[key]) }}
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endset %}
+        {{ steps.step(not isAnonymous and hasStructure ? 'Votre structure et vos coordonnées' : 'Vos coordonnées', coordinates) }}
+
+        {% set request %}
+            <div class="request-form-grid">
+                {{ form_row(form.subject, {row_attr: {class: 'request-form-grid__full'}}) }}
+                {{ form_row(form.requestKinds) }}
+                {{ form_row(form.networkTypes) }}
+                {{ form_row(form.message, {row_attr: {class: 'request-form-grid__full'}}) }}
+                {{ form_row(form.additionalInformation, {row_attr: {class: 'request-form-grid__full'}}) }}
+            </div>
+            <section class="request-form-section">
+                <h3 class="request-form-section__title">Livrable attendu</h3>
+                <div class="request-form-grid">
+                    {{ form_row(form.deliveryDestination, {row_attr: {class: 'request-form-grid__full'}}) }}
+                    {{ form_row(form.dataFormats) }}
+                    {{ form_row(form.projectionSystem) }}
+                    {{ form_row(form.mapFormats) }}
+                    {{ form_row(form.mapScale) }}
+                </div>
+            </section>
+            {% include 'shared/_request_review.html.twig' only %}
+            <div data-review-exclude class="request-form-section request-form-section--consent">
+                {{ form_row(form.privacyConsent) }}
+                {% if form.captcha is defined %}{{ form_row(form.captcha) }}{% endif %}
+            </div>
+        {% endset %}
+        {{ steps.step('Votre demande', request) }}
+    {% endblock %}
+{% endembed %}

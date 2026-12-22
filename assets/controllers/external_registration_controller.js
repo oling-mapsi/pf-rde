@@ -4,6 +4,7 @@ export default class extends Controller {
     static targets = [
         'accountType',
         'professionalField',
+        'usagerField',
         'siret',
         'siretStatus',
         'organizationName',
@@ -35,11 +36,24 @@ export default class extends Controller {
             });
         });
 
+        this.usagerFieldTargets.forEach((section) => {
+            section.hidden = isProfessional;
+            section.querySelectorAll('input').forEach((field) => {
+                field.disabled = isProfessional;
+                field.required = !isProfessional;
+            });
+        });
+
+        if (this.hasPostalAddressTarget) {
+            this.postalAddressTarget.required = isProfessional;
+        }
+
         if (this.hasSiretTarget) {
             this.siretTarget.required = isProfessional;
         }
 
         if (!isProfessional) {
+            window.clearTimeout(this.lookupTimer);
             this.lookupAbortController?.abort();
             this.setStatus('');
             return;

@@ -29,13 +29,14 @@ final class ExternalUserRegistrationType extends AbstractType
                 'label' => 'Vous créez ce compte en tant que',
                 'empty_data' => '',
                 'choices' => [
-                    'Professionnel' => ExternalUserRegistrationData::ACCOUNT_TYPE_PROFESSIONAL,
                     'Usager' => ExternalUserRegistrationData::ACCOUNT_TYPE_USAGER,
+                    'Professionnel' => ExternalUserRegistrationData::ACCOUNT_TYPE_PROFESSIONAL,
                 ],
                 'expanded' => true,
                 'placeholder' => false,
                 'row_attr' => [
                     'class' => 'registration-account-type',
+                    'data-public-required-group' => 'Sélectionnez un profil.',
                 ],
                 'choice_attr' => static fn (): array => [
                     'data-external-registration-target' => 'accountType',
@@ -104,15 +105,21 @@ final class ExternalUserRegistrationType extends AbstractType
                 ],
             ])
             ->add('postalAddress', TextareaType::class, [
-                'label' => 'Adresse',
+                'label' => 'Adresse professionnelle',
+                'required' => false,
                 'empty_data' => '',
                 'constraints' => [
-                    new Assert\NotBlank(message: 'Ce champ est obligatoire.'),
                     new Assert\Length(max: 255, maxMessage: "L’adresse ne doit pas dépasser {{ limit }} caractères."),
                 ],
                 'attr' => [
                     'data-external-registration-target' => 'postalAddress',
                 ],
+            ])
+            ->add('postalCode', TextType::class, [
+                'label' => 'Code postal',
+                'required' => false,
+                'empty_data' => '',
+                'attr' => ['inputmode' => 'numeric', 'autocomplete' => 'postal-code', 'maxlength' => 5, 'pattern' => '[0-9]{5}'],
             ])
             ->add('accountRequestReason', TextareaType::class, [
                 'label' => 'Pourquoi souhaitez-vous créer ce compte ?',
@@ -161,7 +168,7 @@ final class ExternalUserRegistrationType extends AbstractType
             ])
             ->add('privacyNoticeAccepted', CheckboxType::class, [
                 'label' => "J’ai pris connaissance des informations relatives au traitement de mes données personnelles.",
-                'help' => "Finalité : créer, activer, administrer et sécuriser votre compte externe et vous permettre d’accéder aux services privés du portail.<br>Données traitées : identité, coordonnées, adresse, motif de création, données de connexion et, pour un professionnel uniquement, organisme et SIRET.<br>Durée de conservation : pendant la durée d’utilisation du compte, puis au maximum 3 ans après sa fermeture ou sa désactivation, sous réserve des obligations légales applicables.<br>Destinataires : seuls les services et agents habilités de Routes de Guadeloupe ainsi que les prestataires techniques autorisés, dans la limite de leurs missions.<br>Droits : accès, rectification, effacement, limitation, opposition et réclamation auprès de la CNIL, dans les conditions prévues par la réglementation applicable.<br>Contact DPO : via le <a href=\"/contact\">formulaire de contact</a> en précisant « DPO » dans l’objet, et informations complémentaires dans la <a href=\"/politique-confidentialite\">politique de confidentialité</a>.",
+                'help' => "Finalité : créer, activer, administrer et sécuriser votre compte externe et vous permettre d’accéder aux services privés du portail.<br>Données traitées : identité, coordonnées, motif de création, données de connexion, code postal pour un usager ou adresse, organisme et SIRET pour un professionnel.<br>Durée de conservation : pendant la durée d’utilisation du compte, puis au maximum 3 ans après sa fermeture ou sa désactivation, sous réserve des obligations légales applicables.<br>Destinataires : seuls les services et agents habilités de Routes de Guadeloupe ainsi que les prestataires techniques autorisés, dans la limite de leurs missions.<br>Droits : accès, rectification, effacement, limitation, opposition et réclamation auprès de la CNIL, dans les conditions prévues par la réglementation applicable.<br>Contact DPO : via le <a href=\"/contact\">formulaire de contact</a> en précisant « DPO » dans l’objet, et informations complémentaires dans la <a href=\"/politique-confidentialite\">politique de confidentialité</a>.",
                 'help_html' => true,
                 'row_attr' => [
                     'class' => 'form-row--consent',
@@ -175,9 +182,24 @@ final class ExternalUserRegistrationType extends AbstractType
             $data = $event->getData();
             $form = $event->getForm();
 
-            if (!$data instanceof ExternalUserRegistrationData
-                || $data->accountType !== ExternalUserRegistrationData::ACCOUNT_TYPE_PROFESSIONAL) {
+            if (!$data instanceof ExternalUserRegistrationData) {
                 return;
+            }
+
+            if ($data->accountType === ExternalUserRegistrationData::ACCOUNT_TYPE_USAGER) {
+                if (!preg_match('/^[0-9]{5}$/D', $data->postalCode)) {
+                    $form->get('postalCode')->addError(new FormError('Saisissez un code postal à 5 chiffres.'));
+                }
+
+                return;
+            }
+
+            if ($data->accountType !== ExternalUserRegistrationData::ACCOUNT_TYPE_PROFESSIONAL) {
+                return;
+            }
+
+            if (trim($data->postalAddress) === '') {
+                $form->get('postalAddress')->addError(new FormError('Ce champ est obligatoire.'));
             }
 
             $normalizedSiret = preg_replace('/\D+/', '', $data->companySiret) ?? '';
