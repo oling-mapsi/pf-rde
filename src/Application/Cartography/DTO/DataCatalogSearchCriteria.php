@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 final class DataCatalogSearchCriteria
 {
-    public const VIEWS = ['cards' => 'Cartes', 'list' => 'Liste', 'table' => 'Tableau'];
+    public const VIEWS = ['cards' => 'Grille', 'list' => 'Liste', 'table' => 'Tableau'];
     public const SORT_COLUMNS = [
         'title' => 'Ressource',
         'type' => 'Type',

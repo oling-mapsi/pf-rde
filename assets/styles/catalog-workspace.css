@@ -204,6 +204,15 @@
     container: catalog-results / inline-size;
 }
 
+.catalog-workbench__facets {
+    display: grid;
+}
+
+#catalog-facets,
+#catalog-reset-link {
+    grid-area: 1 / 1;
+}
+
 .catalog-workbench__facets summary {
     cursor: pointer;
     color: var(--catalog-ink);
@@ -211,9 +220,33 @@
 }
 
 #catalog-facets > summary {
-    padding: .65rem 0;
+    min-height: 3rem;
+    padding: .65rem 3rem .65rem 0;
     font-size: 1.2rem;
     border-block-end: 1px solid var(--catalog-line);
+}
+
+.catalog-filter-count {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-inline-start: .25rem;
+    padding-inline: .3rem;
+    border: 1px solid var(--catalog-line);
+    border-radius: 999px;
+    background: #fff;
+    color: #141414;
+    font-size: .78rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+}
+
+.catalog-filter-count--total {
+    border-color: #141414;
+    background: #141414;
+    color: #fff;
 }
 
 .catalog-facets__content {
@@ -266,15 +299,26 @@
 }
 
 #catalog-reset-link {
-    justify-self: start;
-    margin-top: .55rem;
+    position: relative;
+    display: grid;
+    place-items: center;
+    place-self: start end;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    margin-block-start: .25rem;
+    border: 1px solid var(--catalog-line);
+    border-radius: .25rem;
+    color: var(--catalog-ink);
+}
+
+#catalog-reset-link:hover {
+    background: #edf4fa;
 }
 
 .catalog-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: end;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
     gap: .65rem 1rem;
     padding: .5rem 0 .8rem;
     border-block-end: 1px solid var(--catalog-line);
@@ -294,12 +338,13 @@
 
 .catalog-toolbar__summary {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: .65rem;
 }
 
 #catalog-top-pagination {
-    display: contents;
+    grid-area: 1 / -2;
+    justify-self: end;
 }
 
 .catalog-toolbar__size {
@@ -312,6 +357,7 @@
 }
 
 .catalog-toolbar__controls {
+    grid-area: 2 / 1 / 3 / -1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -336,7 +382,7 @@
     border-inline-start: 1px solid var(--catalog-line);
 }
 
-.catalog-views label span {
+.catalog-views label > span {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -351,9 +397,14 @@
 }
 
 .catalog-views svg { flex: 0 0 auto; }
-.catalog-views label:hover span { background: #f2f5f8; }
+.catalog-views__label { display: none; }
+.catalog-views label:hover > span { background: #f2f5f8; }
 .catalog-views input:checked + span { color: #fff; background: var(--catalog-ink); }
 .catalog-views input:focus-visible + span { outline: 2px solid #145da4; outline-offset: 2px; }
+
+@media (min-width: 110em) {
+    .catalog-views__label { display: inline; }
+}
 
 .catalog-workspace .catalog-toolbar select {
     width: auto;
@@ -364,9 +415,18 @@
 }
 
 @container catalog-results (max-width: 24rem) {
+    .catalog-toolbar { column-gap: .35rem; }
+    .catalog-toolbar h2 { font-size: 1.125rem; }
+    .catalog-toolbar__summary { gap: .35rem; }
+    #catalog-live-status { font-size: .8rem; }
     .catalog-toolbar__controls { gap: .5rem; }
     .catalog-toolbar__size { gap: .25rem; font-size: .82rem; }
     .catalog-workspace .catalog-toolbar select { padding-inline: .25rem; }
+}
+
+@container catalog-results (min-width: 46rem) {
+    .catalog-toolbar { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .catalog-toolbar__controls { grid-area: 1 / 2; }
 }
 
 .catalog-toolbar__active:has(.filter-chip) {
@@ -615,7 +675,11 @@
 }
 
 .catalog-pagination--top {
-    margin: .18rem 0 0;
+    margin: 0;
+}
+
+.catalog-pagination--bottom {
+    margin-inline-start: auto;
 }
 
 .catalog-pagination :is(a, [aria-disabled]) {
@@ -637,6 +701,11 @@
 
 .catalog-pagination a:hover {
     background: #edf4fa;
+}
+
+@container catalog-results (max-width: 24rem) {
+    .catalog-pagination--top { gap: .25rem; font-size: .75rem; }
+    .catalog-pagination--top :is(a, [aria-disabled]) { inline-size: 1.65rem; }
 }
 
 .catalog-empty { padding-block: 1rem; }

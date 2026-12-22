@@ -48,11 +48,14 @@
 
                 <div id="catalog-panel" class="catalog-workbench">
                     <aside class="catalog-workbench__facets" aria-label="Filtres du catalogue">
+                        {% set themeCount = catalog.themes|filter(theme => theme in criteria.themes)|length %}
+                        {% set categoryCount = catalog.categories|filter(category => category.slug in criteria.categories)|length %}
+                        {% set typeCount = criteria.types|length %}
                         <details id="catalog-facets" open>
-                            <summary>Filtres</summary>
+                            <summary>Filtres <span class="catalog-filter-count catalog-filter-count--total" data-selected-filters="total">{{ themeCount + categoryCount + typeCount }}</span></summary>
                             <div class="catalog-facets__content">
                                 <details class="catalog-facets__group" open>
-                                    <summary>Thématiques</summary>
+                                    <summary>Thématiques <span class="catalog-filter-count" data-selected-filters="theme">{{ themeCount }}</span></summary>
                                     <fieldset>
                                         <legend class="visually-hidden">Thématiques</legend>
                                         {% for theme in catalog.themes %}
@@ -75,7 +78,7 @@
                                     </fieldset>
                                 </details>
                                 <details class="catalog-facets__group">
-                                    <summary>Catégories</summary>
+                                    <summary>Catégories <span class="catalog-filter-count" data-selected-filters="category">{{ categoryCount }}</span></summary>
                                     <fieldset>
                                         <legend class="visually-hidden">Catégories</legend>
                                         {% for category in catalog.categories %}
@@ -90,7 +93,7 @@
                                     </fieldset>
                                 </details>
                                 <details class="catalog-facets__group">
-                                    <summary>Type de ressource</summary>
+                                    <summary>Type de ressource <span class="catalog-filter-count" data-selected-filters="type">{{ typeCount }}</span></summary>
                                     <fieldset>
                                         <legend class="visually-hidden">Type de ressource</legend>
                                         {% for typeValue, typeLabel in catalog.typeLabels %}
@@ -102,23 +105,24 @@
                                         {% endfor %}
                                     </fieldset>
                                 </details>
-                                {% set resetQuery = criteria.sort ? {view: criteria.view, sort: criteria.sort, direction: criteria.direction} : {view: criteria.view} %}
-                                <a id="catalog-reset-link" href="{{ path('app_data_catalog', resetQuery) }}" data-action="catalog#dismissSuggestions">Réinitialiser les filtres</a>
                                 <noscript><button type="submit" class="btn btn-outline">Appliquer les filtres</button></noscript>
                             </div>
                         </details>
+                        {% set resetQuery = criteria.sort ? {view: criteria.view, sort: criteria.sort, direction: criteria.direction} : {view: criteria.view} %}
+                        <a id="catalog-reset-link" href="{{ path('app_data_catalog', resetQuery) }}" data-action="catalog#dismissSuggestions"
+                            aria-label="Réinitialiser les filtres" title="Réinitialiser les filtres">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 4v5h5M4.6 9a8 8 0 1 1-.2 5"/>
+                            </svg>
+                        </a>
                     </aside>
 
                     <section class="catalog-workbench__results" aria-labelledby="catalog-results-title">
                         <div class="catalog-toolbar">
-                            <div>
-                                <div class="catalog-toolbar__summary">
-                                    <h2 id="catalog-results-title">Résultats</h2>
-                                    <p id="catalog-live-status" role="status">{{ catalog.total }} source{{ catalog.total > 1 ? 's' : '' }}</p>
-                                </div>
-                                <div id="catalog-top-pagination">
-                                    {% include 'public/catalog/_pagination.html.twig' with {catalog: catalog, query: query, position: 'top'} only %}
-                                </div>
+                            <div class="catalog-toolbar__summary">
+                                <h2 id="catalog-results-title">Résultats</h2>
+                                <p id="catalog-live-status" role="status">{{ catalog.total }} source{{ catalog.total > 1 ? 's' : '' }}</p>
                             </div>
                             <div class="catalog-toolbar__controls">
                                 <fieldset class="catalog-views">
@@ -129,13 +133,13 @@
                                         table: 'M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11 M15 9v11'
                                     } %}
                                     {% for value, label in constant('App\\Application\\Cartography\\DTO\\DataCatalogSearchCriteria::VIEWS') %}
-                                        <label>
-                                            <input class="visually-hidden" type="radio" name="view" value="{{ value }}"{% if criteria.view == value %} checked{% endif %}>
-                                            <span>
+                                        <label title="{{ label }}">
+                                            <input class="visually-hidden" type="radio" name="view" value="{{ value }}" aria-label="{{ label }}"{% if criteria.view == value %} checked{% endif %}>
+                                            <span aria-hidden="true">
                                                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d="{{ viewIcons[value] }}"/>
                                                 </svg>
-                                                {{ label }}
+                                                <span class="catalog-views__label">{{ label }}</span>
                                             </span>
                                         </label>
                                     {% endfor %}
@@ -149,6 +153,9 @@
                                     </select>
                                 </label>
                                 <noscript><button type="submit" class="btn btn-outline">Appliquer</button></noscript>
+                            </div>
+                            <div id="catalog-top-pagination">
+                                {% include 'public/catalog/_pagination.html.twig' with {catalog: catalog, query: query, position: 'top'} only %}
                             </div>
                         </div>
                         <div class="catalog-toolbar__active" id="catalog-active-filters">
@@ -213,6 +220,7 @@
             const resetLink = document.getElementById('catalog-reset-link');
             const searchInput = document.getElementById('q');
             const activeFilters = document.getElementById('catalog-active-filters');
+            const filterBadges = form?.querySelectorAll('[data-selected-filters]');
             const suggestions = document.getElementById('catalog-search-suggestions');
 
             if (!form || !results || !status || !topPagination) {
@@ -290,6 +298,14 @@
                 if (themeValues.length > 0) {
                     chips.push(`<span class="filter-chip"><span class="filter-chip__key">Thèmes cartothèque:</span> ${themeValues.map((value) => escapeHtml(value)).join(', ')}</span>`);
                 }
+
+                const counts = {
+                    theme: themeValues.length,
+                    category: categoryValues.length,
+                    type: typeValues.length,
+                    total: themeValues.length + categoryValues.length + typeValues.length,
+                };
+                filterBadges.forEach((badge) => { badge.textContent = counts[badge.dataset.selectedFilters]; });
 
                 const perPage = form.querySelector('[name="per_page"]')?.value || '9';
                 if (perPage !== '9') {
@@ -432,6 +448,7 @@
             form.querySelectorAll('input[type="checkbox"], input[name="view"], select').forEach((field) => {
                 field.addEventListener('change', () => {
                     clearTimeout(debounceHandle);
+                    if (field.type === 'checkbox') syncActiveFilters();
                     const url = buildUrlFromForm();
                     const page = new URLSearchParams(window.location.search).get('page');
                     if (field.name === 'view' && page) {
@@ -461,6 +478,7 @@
                     const perPage = form.elements.namedItem('per_page');
                     if (perPage) perPage.value = '9';
                     if (suggestions) suggestions.replaceChildren();
+                    syncActiveFilters();
                     refreshFromForm();
                 });
             }
