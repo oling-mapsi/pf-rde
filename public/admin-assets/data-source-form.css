@@ -68,3 +68,35 @@
 .ds-icon-option--placeholder {
     color: var(--color-text-muted);
 }
+
+.ds-icon-option__glyph svg,
+.ds-icon-item__glyph svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.ds-theme-preview {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-sizing: border-box;
+    width: min(100%, 17.5rem);
+    min-height: 5.875rem;
+    margin-block: .65rem;
+    padding: .8rem 1rem;
+    border-radius: .875rem;
+    background: #edf1ef;
+    color: #10191e;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ds-theme-preview__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 4.125rem;
+    height: 3.75rem;
+    border-radius: 1rem;
+}
+
+.ds-theme-preview__icon svg { width: 2rem; height: 2rem; }

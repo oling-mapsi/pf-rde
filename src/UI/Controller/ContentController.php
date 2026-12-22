@@ -7,6 +7,7 @@ namespace App\UI\Controller;
 use App\Domain\Content\Entity\News;
 use App\Infrastructure\Repository\NewsRepository;
 use App\Infrastructure\Repository\PageRepository;
+use App\Infrastructure\Repository\TaxonomyTermRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -52,9 +53,9 @@ final class ContentController extends AbstractController
     }
 
     #[Route('/thematiques', name: 'themes', methods: ['GET'])]
-    public function themes(): Response
+    public function themes(TaxonomyTermRepository $taxonomy): Response
     {
-        return $this->render('public/page/themes.html.twig');
+        return $this->render('public/page/themes.html.twig', ['themes' => $taxonomy->findActiveMapThemes()]);
     }
 
     #[Route('/sig-innova', name: 'sig_innova', methods: ['GET'])]

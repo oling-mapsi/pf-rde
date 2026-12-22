@@ -85,7 +85,15 @@
                                         {% for theme in catalog.themes %}
                                             <label class="catalog-facet">
                                                 <input type="checkbox" name="theme[]" value="{{ theme }}" data-label="{{ theme }}" {% if theme in criteria.themes %}checked{% endif %}>
-                                                <span>{{ theme }}</span>
+                                                <span class="catalog-facet__theme">
+                                                    {% set themeStyle = catalog.themeStyles[theme] ?? null %}
+                                                    {% if themeStyle %}
+                                                        <span class="catalog-facet__theme-icon" aria-hidden="true" style="--theme-color: {{ themeStyle.color }}; --theme-ink: {{ theme_icon_ink(themeStyle.color) }};">
+                                                            {% include 'public/home/_quick_icon.html.twig' with {icon: themeStyle.icon} only %}
+                                                        </span>
+                                                    {% endif %}
+                                                    {{ theme }}
+                                                </span>
                                                 <span class="catalog-facet__count" data-facet-count="theme" data-value="{{ theme }}">{{ catalog.themeCounters[theme] ?? 0 }}</span>
                                             </label>
                                         {% else %}

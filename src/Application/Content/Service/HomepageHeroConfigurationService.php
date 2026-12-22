@@ -12,6 +12,8 @@ final class HomepageHeroConfigurationService
     public const SEARCH_PLACEHOLDER = 'Rechercher une thématique, une carte ou un jeu de données';
 
     private const PANORAMA_DEFAULTS = [
+        'layout' => 'split',
+        'eyebrowVisible' => true,
         'primaryImage' => '/images/rdg-travaux-route.jpg',
         'secondaryImage' => '/images/home-hero-route-urbaine.webp',
         'primaryAlt' => '',
@@ -42,6 +44,7 @@ final class HomepageHeroConfigurationService
         'baselineColor' => '#17264b',
         'baselineSize' => 'clamp(1.05rem, 1.3vw, 1.4rem)',
         'baselineWeight' => '400',
+        'baselineLineHeight' => '1.31',
         'editorialWidth' => '42vw',
         'editorialAlign' => 'left',
         'editorialGap' => 'clamp(1.15rem, 1.4vw, 1.55rem)',
@@ -62,6 +65,10 @@ final class HomepageHeroConfigurationService
         'searchShadow' => 'light',
         'searchUnderline' => '#0075c9',
         'themesEnabled' => true,
+        'themeWidth' => '90%',
+        'federWidth' => 'clamp(6.75rem, 11.45vw, 13rem)',
+        'federTop' => 'clamp(1rem, 1.75vw, 2rem)',
+        'federRight' => 'clamp(1rem, 1.9vw, 2rem)',
         'themeColumns' => 4,
         'themeColumnsTablet' => 3,
         'themeColumnsMobile' => 2,
@@ -182,7 +189,7 @@ final class HomepageHeroConfigurationService
     {
         $styles = [];
         foreach ($this->panoramaSettings($homepage) as $key => $value) {
-            if (\in_array($key, ['primaryImage', 'secondaryImage', 'primaryAlt', 'secondaryAlt', 'mobileImages', 'searchEnabled', 'themesEnabled'], true)) {
+            if (\in_array($key, ['layout', 'eyebrowVisible', 'primaryImage', 'secondaryImage', 'primaryAlt', 'secondaryAlt', 'mobileImages', 'searchEnabled', 'themesEnabled'], true)) {
                 continue;
             }
             $cssName = strtolower(preg_replace('/[A-Z]/', '-$0', $key));
@@ -197,6 +204,8 @@ final class HomepageHeroConfigurationService
                 default => (string) $value,
             };
         }
+        $styles['--panorama-search-button-background'] = $this->normalizeColor($homepage?->getHeroSearchButtonBackgroundColor()) ?? '#09553d';
+        $styles['--panorama-search-button-color'] = $this->normalizeColor($homepage?->getHeroSearchButtonColor()) ?? '#fff';
 
         return $styles;
     }
@@ -222,6 +231,14 @@ final class HomepageHeroConfigurationService
                 $this->panoramaSettings($homepage),
                 \is_array($input['panorama'] ?? null) ? $input['panorama'] : [],
             ));
+            if ($config['panorama']['layout'] === 'immersive') {
+                $homepage
+                    ->setHeroSearchButtonBackgroundColor($this->normalizeColor($input['heroSearchButtonBackgroundColor'] ?? $homepage->getHeroSearchButtonBackgroundColor()))
+                    ->setHeroSearchButtonColor($this->normalizeColor($input['heroSearchButtonColor'] ?? $homepage->getHeroSearchButtonColor()))
+                    ->setPrimaryCtaLabel($this->optionalText($input['primaryCtaLabel'] ?? $homepage->getPrimaryCtaLabel(), 180))
+                    ->setPrimaryCtaUrl($this->normalizeUrl($input['primaryCtaUrl'] ?? $homepage->getPrimaryCtaUrl()));
+                $config['ctaEnabled'] = $this->normalizeBoolean($input['panoramaCtaEnabled'] ?? $config['ctaEnabled'] ?? false);
+            }
         } else {
             $config = array_replace($config, $this->applyHistoricalSettings($homepage, $input));
         }
@@ -288,6 +305,7 @@ final class HomepageHeroConfigurationService
         foreach (self::PANORAMA_DEFAULTS as $key => $default) {
             $value = $input[$key];
             $settings[$key] = match ($key) {
+                'layout' => $this->normalizeChoice($value, ['split', 'immersive'], $key),
                 'primaryImage', 'secondaryImage' => $this->normalizeImagePath($value) ?? $default,
                 'primaryAlt', 'secondaryAlt' => $this->optionalText($value, 255) ?? '',
                 'primaryPosition', 'secondaryPosition', 'primaryPositionMobile', 'secondaryPositionMobile' => $this->normalizeSizeRequired($value, true, $key),
@@ -305,7 +323,7 @@ final class HomepageHeroConfigurationService
                 'editorialAlign' => $this->normalizeChoice($value, ['left', 'center', 'right'], $key),
                 'searchAlign' => $this->normalizeChoice($value, ['start', 'center', 'end'], $key),
                 'searchShadow' => $this->normalizeChoice($value, ['none', 'light', 'medium'], $key),
-                'searchEnabled', 'themesEnabled' => $this->normalizeBoolean($value),
+                'searchEnabled', 'themesEnabled', 'eyebrowVisible' => $this->normalizeBoolean($value),
                 'themeColumns', 'themeColumnsTablet' => $this->normalizeInteger($value, 1, 6),
                 'themeColumnsMobile' => $this->normalizeInteger($value, 1, 2),
                 default => $this->normalizeSizeRequired($value, true, $key),

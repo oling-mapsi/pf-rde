@@ -1,4 +1,4 @@
-<section class="home-panorama home-panorama--mobile-{{ homepageHero.mobileImages }}"
+<section class="home-panorama home-panorama--mobile-{{ homepageHero.mobileImages }}{{ homepageHero.immersive ? ' home-panorama--immersive' : '' }}"
     aria-labelledby="home-title"
     style="{% for name, value in homepageHero.styles %}{{ name }}: {{ value }}; {% endfor %}">
     <div class="home-panorama__banner">
@@ -8,14 +8,17 @@
                 {% for line in homepageHero.titleLines %}<span>{{ line }}</span>{{ not loop.last ? ' ' : '' }}{% endfor %}
             </h1>
             <p class="home-panorama__baseline">{{ homepageHero.baseline }}</p>
+            {% if homepageHero.ctaEnabled and homepageHero.primaryCtaLabel and homepageHero.primaryCtaUrl %}
+                <a class="btn btn-primary home-panorama__cta" href="{{ homepageHero.primaryCtaUrl }}">{{ homepageHero.primaryCtaLabel }}</a>
+            {% endif %}
         </div>
         <div class="home-panorama__photos">
             <div class="home-panorama__photo home-panorama__photo--primary">
                 <img src="{{ asset(homepageHero.primaryImage) }}" alt="{{ homepageHero.primaryAlt }}" fetchpriority="high">
             </div>
-            <div class="home-panorama__photo home-panorama__photo--secondary">
+            {% if not homepageHero.immersive %}<div class="home-panorama__photo home-panorama__photo--secondary">
                 <img src="{{ asset(homepageHero.secondaryImage) }}" alt="{{ homepageHero.secondaryAlt }}">
-            </div>
+            </div>{% endif %}
         </div>
         <div class="home-panorama__feder">
             <img src="{{ asset('images/logo-feder-gp-clean-v2.png') }}" width="794" height="584"
@@ -29,6 +32,7 @@
             data-catalog-autocomplete-url-value="{{ path('api_catalog_autocomplete') }}"
             data-action="focusout->catalog#dismissSuggestionsOnBlur keydown.esc->catalog#dismissSuggestions">
             <form role="search" aria-label="Recherche principale" action="{{ path('app_data_catalog') }}" method="get" data-catalog-target="form">
+                {% if homepageHero.immersive %}<span class="home-panorama__search-leading" aria-hidden="true">{% include 'public/home/_quick_icon.html.twig' with {icon: 'search'} only %}</span>{% endif %}
                 <label class="visually-hidden" for="home-search-input">Recherche dans la cartothèque</label>
                 <input id="home-search-input" type="search" name="q" placeholder="{{ homepageHero.searchPlaceholder }}"
                     autocomplete="off" data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
@@ -45,7 +49,7 @@
     {% if homepageHero.themesEnabled and homeHeroThemes is not empty %}
         <nav class="home-panorama__themes" aria-label="Thématiques du catalogue">
             {% for theme in homeHeroThemes %}
-                <a class="home-panorama__theme" href="{{ theme.url }}" style="--theme-color: {{ theme.color }};">
+                <a class="home-panorama__theme" href="{{ theme.url }}" style="--theme-color: {{ theme.color }}; --theme-ink: {{ theme_icon_ink(theme.color) }};">
                     <span class="home-panorama__icon" aria-hidden="true">{% include 'public/home/_quick_icon.html.twig' with { icon: theme.icon|default('map') } only %}</span>
                     <span>{{ theme.title }}</span>
                 </a>

@@ -25,11 +25,16 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\SlugField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
+use Symfony\Component\Validator\Constraints\Regex;
+use Twig\Environment;
 use Twig\Markup;
 
 final class MapThemeCrudController extends AbstractCrudController
 {
-    public function __construct(private readonly LogoPaletteService $logoPaletteService)
+    public function __construct(
+        private readonly LogoPaletteService $logoPaletteService,
+        private readonly Environment $twig,
+    )
     {
     }
 
@@ -71,7 +76,10 @@ final class MapThemeCrudController extends AbstractCrudController
             ->setChoices(TaxonomyTerm::ICON_CHOICES)
             ->setFormTypeOption('placeholder', 'Choisir une icône')
             ->setFormTypeOption('attr.data-icon-selector', 'true')
-            ->setHelp('<div class="ds-icon-preview" data-icon-preview aria-live="polite">Sélectionnez une icône pour prévisualiser.</div>');
+            ->setHelp($pageName === Crud::PAGE_INDEX ? '' : $this->twig->render('admin/_map_theme_icon_preview.html.twig', [
+                'icons' => TaxonomyTerm::ICON_CHOICES,
+                'palette' => $this->logoPaletteService->getThemePalette(),
+            ]));
         yield TextField::new('colorHex', 'Couleur')
             ->onlyOnIndex()
             ->formatValue(function ($value, ?TaxonomyTerm $theme): Markup {
@@ -85,10 +93,13 @@ final class MapThemeCrudController extends AbstractCrudController
                     htmlspecialchars($color, \ENT_QUOTES)
                 ), 'UTF-8');
             });
-        yield ChoiceField::new('colorHex', 'Couleur')
+        yield TextField::new('colorHex', 'Couleur de fond')
             ->onlyOnForms()
-            ->setChoices($this->logoPaletteService->getAdminChoices())
-            ->setFormTypeOption('placeholder', 'Couleur auto issue du logo');
+            ->setRequired(false)
+            ->setFormTypeOption('getter', static fn (TaxonomyTerm $theme): ?string => $theme->getStoredColorHex())
+            ->setFormTypeOption('attr', ['data-theme-color' => '', 'list' => 'map-theme-palette', 'placeholder' => '#1F8A5B'])
+            ->setFormTypeOption('constraints', [new Regex('/^#[0-9a-f]{6}$/i', 'Saisissez une couleur hexadécimale comme #1F8A5B.')])
+            ->setHelp('Choisissez une couleur de la palette ou saisissez un code hexadécimal.');
         yield IntegerField::new('position', 'Ordre');
         yield BooleanField::new('featuredOnHomepage', 'Mise en avant sous le héros');
 

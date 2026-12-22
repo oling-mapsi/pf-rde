@@ -23,7 +23,7 @@ class TaxonomyTerm
 
     public const ICON_CHOICES = [
         'Map - Cartographie' => 'map',
-        'Layers - Couches' => 'layers',
+        'Couches · référentiels croisés, superposition' => 'layers',
         'Database - Donnees' => 'database',
         'Chart - Indicateurs' => 'chart',
         'Business - Activite' => 'business',
@@ -37,23 +37,40 @@ class TaxonomyTerm
         'Cloud - Cloud' => 'cloud',
         'Server - Serveur' => 'server',
         'Code - Developpement' => 'code',
-        'Route - Reseau routier' => 'route',
+        'Route · chaussée, accotement, réseau routier' => 'route',
         'Roadwork - Travaux' => 'roadwork',
         'Transport - Mobilite' => 'transport',
         'Truck - Camion' => 'truck',
         'Car - Voiture' => 'car',
         'Bus - Bus' => 'bus',
-        'Traffic - Trafic' => 'traffic',
-        'Bridge - Ouvrage' => 'bridge',
+        'Feux tricolores · circulation, trafic' => 'traffic',
+        'Pont · ouvrages d’art, viaduc' => 'bridge',
         'Cone - Signalisation' => 'cone',
         'Map Pin - Localisation' => 'map-pin',
         'Satellite - Imagerie' => 'satellite',
         'Compass - Orientation' => 'compass',
-        'Clipboard - Reporting' => 'clipboard',
+        'Presse-papiers · inventaire, patrimoine' => 'clipboard',
         'Wrench - Maintenance' => 'wrench',
         'Globe - Territoire' => 'globe',
         'Search - Recherche' => 'search',
-        'Download - Telechargement' => 'download',
+        'Download - Téléchargement' => 'download',
+        'Barrière · glissière, protection, équipement, signalisation' => 'barrier',
+        'Feuille · végétation, paysage, espaces verts' => 'leaf',
+        'Arbres · forêt, environnement, biodiversité' => 'trees',
+        'Triangle d’alerte · danger, sécurité, prévention' => 'alert',
+        'Eau · goutte, assainissement, drainage, hydraulique' => 'water',
+        'Cours d’eau · rivière, inondation, littoral' => 'wave',
+        'Buse · canalisation, fossé, réseau pluvial' => 'culvert',
+        'Vélo · cyclable, mobilité douce' => 'bike',
+        'Piéton · marche, traversée, accessibilité' => 'pedestrian',
+        'Panneaux directionnels · signalisation, orientation' => 'signpost',
+        'Casque · chantier, travaux, maintenance' => 'helmet',
+        'Lampadaire · éclairage, équipements, réseau' => 'streetlight',
+        'Monument · patrimoine, inventaire historique' => 'heritage',
+        'Grille · maillage, tableau, données, référentiels' => 'grid',
+        'Document · rapport, mesures, statistiques' => 'file-chart',
+        'Mégaphone · information, concertation' => 'megaphone',
+        'Bouclier · protection, sécurité' => 'shield',
     ];
 
     use IdentifierTrait;
@@ -190,7 +207,7 @@ class TaxonomyTerm
     {
         $color = strtoupper(trim((string) $colorHex));
         if ($color === '') {
-            $color = '#3CB4DF';
+            return $this->writeMetadataValue('colorHex', null);
         }
         if (!str_starts_with($color, '#')) {
             $color = '#'.$color;

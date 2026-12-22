@@ -214,7 +214,7 @@ body.rdg-home--panorama .site-header.is-at-top .main-nav__catalog-icon {
 .home-panorama__feder {
     position: absolute;
     inset: clamp(1rem, 1.75vw, 2rem) clamp(1rem, 1.9vw, 2rem) auto auto;
-    width: clamp(6.75rem, 11.45vw, 13rem);
+    width: var(--panorama-feder-width, clamp(6.75rem, 11.45vw, 13rem));
     padding: clamp(.35rem, .45vw, .65rem);
     border-radius: .75rem;
     background: #f4f9ff;
@@ -432,4 +432,158 @@ body.rdg-home--panorama .site-header.is-at-top .main-nav__catalog-icon {
 
 @media (max-width: 22em) {
     .home-panorama__themes { grid-template-columns: minmax(0, 1fr); }
+}
+
+.home-panorama__icon { color: var(--theme-ink, #fff); }
+
+body.rdg-home--immersive .site-header,
+body.rdg-home--immersive .site-header.is-at-top {
+    background: #032924;
+    border-bottom-color: transparent;
+    backdrop-filter: none;
+    color: #fff;
+}
+
+body.rdg-home--immersive .site-header.is-at-top::after {
+    height: .3rem;
+    background: linear-gradient(90deg, #0089d5, #1bc4c2 19%, #4fb94b 28%, #ffe013 44%, #ff8a24 65%, #e7550d 83%, #009bd8);
+}
+
+body.rdg-home--immersive .site-header :is(.brand, .brand__title, .brand__subtitle, .main-nav__link, .main-nav__icon-link, .main-nav__account-toggle, .main-nav-toggle),
+body.rdg-home--panorama.rdg-home--immersive .site-header.is-at-top :is(.brand, .brand__title, .brand__subtitle, .main-nav__link, .main-nav__icon-link, .main-nav__account-toggle, .main-nav-toggle) {
+    color: #fff;
+}
+
+body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { background: rgb(255 255 255 / .35); }
+body.rdg-home--immersive .main-nav__catalog-icon--search { display: grid; place-items: center; }
+body.rdg-home--immersive .main-nav__catalog-icon--search svg { width: 85%; height: 85%; }
+
+@media (min-width: 64em) {
+    .rdg-home--immersive .site-header.is-at-top .site-header__inner { min-height: 5.125rem; }
+}
+
+@media (min-width: 80em) {
+    .rdg-home--immersive .site-header.is-at-top .brand { gap: .95rem; }
+    .rdg-home--immersive .site-header.is-at-top .brand__logo { width: clamp(3.75rem, 5.05vw, 5.3rem); }
+    .rdg-home--immersive .site-header.is-at-top .brand__title { font-size: clamp(1.25rem, 1.58vw, 1.65rem); }
+    .rdg-home--immersive .site-header.is-at-top .main-nav { gap: clamp(.55rem, 1.4vw, 1.45rem); }
+}
+
+.home-panorama--immersive {
+    position: relative;
+    isolation: isolate;
+    align-content: start;
+    min-height: var(--panorama-min-height);
+    padding-block-end: clamp(2.5rem, 3.3vw, 3.8rem);
+    background: var(--panorama-background-color);
+}
+
+.home-panorama--immersive .home-panorama__banner {
+    position: static;
+    isolation: auto;
+    min-height: 0;
+    background: transparent;
+}
+
+.home-panorama--immersive .home-panorama__banner::after { display: none; }
+
+.home-panorama--immersive .home-panorama__photos {
+    position: absolute;
+    height: auto;
+    overflow: hidden;
+}
+
+.home-panorama--immersive .home-panorama__photo--primary {
+    inset: 0;
+    clip-path: none;
+}
+
+.home-panorama--immersive .home-panorama__photo--primary::after {
+    display: block;
+    background: linear-gradient(90deg,
+        var(--panorama-background-color),
+        color-mix(in srgb, var(--panorama-background-color) 80%, transparent) 31%,
+        transparent calc(40% + var(--panorama-transition-width)));
+}
+
+.home-panorama--immersive .home-panorama__editorial::before {
+    content: "";
+    width: 4.25rem;
+    height: .4rem;
+    border-radius: 999px;
+    background: #fbd002;
+}
+
+.home-panorama--immersive .home-panorama__eyebrow::after { display: none; }
+.home-panorama--immersive .home-panorama__editorial h1 { text-wrap: balance; }
+.home-panorama--immersive .home-panorama__baseline {
+    max-width: 100%;
+    line-height: var(--panorama-baseline-line-height);
+    text-wrap: pretty;
+}
+.home-panorama__cta { justify-self: start; }
+
+.home-panorama--immersive .home-panorama__feder {
+    inset: var(--panorama-feder-top) var(--panorama-feder-right) auto auto;
+    width: var(--panorama-feder-width);
+    border-radius: 1.15rem;
+    background: #f4f6f5;
+}
+
+.home-panorama--immersive .home-panorama__search form {
+    align-items: center;
+    border-bottom: 1px solid var(--panorama-search-border);
+    padding: .38rem .72rem;
+}
+
+.home-panorama--immersive .home-panorama__search { margin-block-start: 0; }
+.home-panorama__search-leading {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    margin-inline-start: clamp(.25rem, 1.25vw, 1.35rem);
+    color: #555f63;
+}
+
+.home-panorama__search-leading svg { width: 1.75rem; height: 1.75rem; }
+.home-panorama--immersive .home-panorama__search input[type="search"] { padding-inline: .7rem; }
+.home-panorama--immersive .home-panorama__search button {
+    min-height: 2.85rem;
+    min-width: clamp(3rem, 5vw, 5.25rem);
+    padding: .35rem;
+    color: var(--panorama-search-button-color);
+    background: var(--panorama-search-button-background);
+}
+
+.home-panorama--immersive .home-panorama__themes {
+    width: min(var(--panorama-theme-width), calc(100% - 2 * var(--panorama-padding-inline)));
+    margin-inline: var(--panorama-padding-inline) auto;
+}
+
+.home-panorama--immersive .home-panorama__icon {
+    height: calc(var(--panorama-icon-size) * .91);
+}
+.home-panorama--immersive .home-panorama__icon svg { width: 55%; height: 62%; }
+.home-panorama--immersive :is(a, button, input):focus-visible {
+    outline-color: #b66300;
+}
+
+@media (max-width: 63.99em) {
+    body.rdg-home--immersive .site-header .main-nav { background: #032924; }
+    .home-panorama--immersive { min-height: 0; }
+    .home-panorama--immersive .home-panorama__editorial { padding-bottom: var(--panorama-padding-bottom); }
+    .home-panorama--immersive .home-panorama__feder { width: min(var(--panorama-feder-width), 8rem); }
+    .home-panorama--immersive .home-panorama__theme { padding-inline: .75rem; }
+}
+
+@media (max-width: 47.99em) {
+    .home-panorama--immersive .home-panorama__feder { width: min(var(--panorama-feder-width), 6.5rem); }
+    .home-panorama--immersive .home-panorama__editorial { padding-top: max(var(--panorama-padding-top), 5.5rem); }
+    .home-panorama--immersive .home-panorama__themes { width: calc(100% - 2 * var(--panorama-padding-inline)); }
+    .home-panorama--immersive .home-panorama__photo--primary::after {
+        background: linear-gradient(90deg, var(--panorama-background-color), color-mix(in srgb, var(--panorama-background-color) 76%, transparent) 66%, transparent);
+    }
+    .home-panorama--immersive .home-panorama__icon {
+        height: min(2.3rem, calc(var(--panorama-icon-size) * .91));
+    }
 }

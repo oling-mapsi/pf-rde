@@ -1,0 +1,7 @@
+<div class="ds-theme-preview" data-icon-preview aria-live="polite"></div>
+<datalist id="map-theme-palette">
+    {% for color in palette %}<option value="{{ color }}">{% endfor %}
+</datalist>
+{% for icon in icons %}
+    <template data-icon-silhouette="{{ icon }}">{% include 'public/home/_quick_icon.html.twig' with {icon: icon} only %}</template>
+{% endfor %}

@@ -9,7 +9,7 @@
     {% endif %}
 {% endblock %}
 
-{% block body_class %}home-page rdg-home{{ homepageHero.composition == 'panorama' ? ' rdg-home--panorama' : '' }}{% endblock %}
+{% block body_class %}home-page rdg-home{{ homepageHero.composition == 'panorama' ? ' rdg-home--panorama' : '' }}{{ homepageHero.immersive|default(false) ? ' rdg-home--immersive' : '' }}{% endblock %}
 
 {% block body %}
     {% include 'public/home/_hero.html.twig' with { homepageHero: homepageHero, homeHeroThemes: homeHeroThemes, showLoader: true } only %}

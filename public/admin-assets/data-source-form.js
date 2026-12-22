@@ -3,6 +3,9 @@
     const iconSelect = document.querySelector('[data-icon-selector], [data-icon-selector="true"]');
     const guideBox = document.querySelector('[data-source-guide]');
     const iconPreview = document.querySelector('[data-icon-preview]');
+    const themeColor = document.querySelector('[data-theme-color]');
+    const themeLabel = document.getElementById('TaxonomyTerm_label');
+    const silhouettes = new Map(Array.from(document.querySelectorAll('template[data-icon-silhouette]'), node => [node.dataset.iconSilhouette, node.innerHTML]));
     const fieldRows = Array.from(document.querySelectorAll('[data-source-types]'));
 
     const guides = {
@@ -93,6 +96,10 @@
         return iconMap[iconKey] || 'fa-circle';
     }
 
+    function renderIcon(iconKey) {
+        return silhouettes.get(iconKey) || `<i class="fa ${escapeHtml(resolveIconClass(iconKey))}" aria-hidden="true"></i>`;
+    }
+
     function escapeHtml(value) {
         return value
             .replaceAll('&', '&amp;')
@@ -107,8 +114,7 @@
             return `<div class="ds-icon-option ds-icon-option--placeholder"><span class="ds-icon-option__label">${escape(data.text || 'Choisir une icone')}</span></div>`;
         }
 
-        const iconClass = resolveIconClass(String(data.value));
-        return `<div class="ds-icon-option"><span class="ds-icon-option__glyph"><i class="fa ${escape(iconClass)}" aria-hidden="true"></i></span><span class="ds-icon-option__label">${escape(data.text || data.value)}</span></div>`;
+        return `<div class="ds-icon-option"><span class="ds-icon-option__glyph">${renderIcon(String(data.value))}</span><span class="ds-icon-option__label">${escape(data.text || data.value)}</span></div>`;
     }
 
     function renderIconItem(data, escape) {
@@ -116,8 +122,7 @@
             return `<div>${escape(data.text || '')}</div>`;
         }
 
-        const iconClass = resolveIconClass(String(data.value));
-        return `<div class="ds-icon-item"><span class="ds-icon-item__glyph"><i class="fa ${escape(iconClass)}" aria-hidden="true"></i></span><span class="ds-icon-item__label">${escape(data.text || data.value)}</span></div>`;
+        return `<div class="ds-icon-item"><span class="ds-icon-item__glyph">${renderIcon(String(data.value))}</span><span class="ds-icon-item__label">${escape(data.text || data.value)}</span></div>`;
     }
 
     function decorateNativeOptions() {
@@ -227,6 +232,16 @@
         }
 
         const iconKey = iconSelect.value;
+        if (themeColor) {
+            const color = /^#[0-9a-f]{6}$/i.test(themeColor.value) ? themeColor.value : '#3CB4DF';
+            const channels = color.slice(1).match(/../g).map(hex => {
+                const channel = parseInt(hex, 16) / 255;
+                return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+            });
+            const ink = channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722 >= .179 ? '#000' : '#fff';
+            iconPreview.innerHTML = `<span class="ds-theme-preview__icon" aria-hidden="true" style="background:${color};color:${ink}">${renderIcon(iconKey || 'map')}</span><span>${escapeHtml(themeLabel?.value || 'Nom de la thématique')}</span>`;
+            return;
+        }
         if (!iconKey) {
             iconPreview.innerHTML = 'Sélectionnez une icône pour prévisualiser.';
             return;
@@ -254,8 +269,14 @@
     }
     if (iconSelect instanceof HTMLSelectElement) {
         iconSelect.addEventListener('change', updateIconPreview);
-        enhanceIconSelector();
+        if (document.readyState === 'complete' || iconSelect.tomselect) {
+            enhanceIconSelector();
+        } else {
+            window.addEventListener('load', enhanceIconSelector, {once: true});
+        }
     }
+    themeColor?.addEventListener('input', updateIconPreview);
+    themeLabel?.addEventListener('input', updateIconPreview);
 
     refresh();
 })();

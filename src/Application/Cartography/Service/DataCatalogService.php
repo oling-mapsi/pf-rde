@@ -10,6 +10,7 @@ use App\Domain\Cartography\Entity\DataCategory;
 use App\Domain\Cartography\Entity\DataSource;
 use App\Infrastructure\Repository\DataCategoryRepository;
 use App\Infrastructure\Repository\DataSourceRepository;
+use App\Infrastructure\Repository\TaxonomyTermRepository;
 
 final class DataCatalogService
 {
@@ -17,6 +18,7 @@ final class DataCatalogService
         private readonly DataSourceRepository $dataSourceRepository,
         private readonly DataCategoryRepository $dataCategoryRepository,
         private readonly LogoPaletteService $logoPaletteService,
+        private readonly TaxonomyTermRepository $taxonomyTermRepository,
     ) {
     }
 
@@ -30,6 +32,7 @@ final class DataCatalogService
      *   perPage: int,
      *   totalPages: int,
      *   themes: list<string>,
+     *   themeStyles: array<string, array{icon: string, color: string}>,
      *   categories: list<array{slug: string, name: string, iconKey: string, colorHex: string}>,
      *   typeLabels: array<string, string>,
      *   categoryCounters: array<string, int>,
@@ -65,6 +68,13 @@ final class DataCatalogService
 
         $categories = $this->findAvailableCategories($allowedScopes);
         $themes = $this->findAvailableThemes($allowedScopes);
+        $themeStyles = [];
+        foreach ($this->taxonomyTermRepository->findActiveMapThemes() as $theme) {
+            $themeStyles[$theme->getLabel()] = [
+                'icon' => $theme->getIconKey(),
+                'color' => $theme->getColorHex(),
+            ];
+        }
 
         $entries = $this->filterEntries(
             $allEntries,
@@ -110,6 +120,7 @@ final class DataCatalogService
             'perPage' => $criteria->perPage,
             'totalPages' => $totalPages,
             'themes' => $themes,
+            'themeStyles' => $themeStyles,
             'categories' => $categories,
             'typeLabels' => DataSource::TYPE_LABELS,
             'categoryCounters' => $categoryCounters,

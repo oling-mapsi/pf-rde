@@ -1,5 +1,6 @@
 {% set groups = [
     { title: 'Photographies et découpes', fields: {
+        layout: 'Présentation',
         primaryImage: 'Image principale',
         secondaryImage: 'Image secondaire',
         primaryAlt: 'Alternative de l’image principale, si informative',
@@ -23,6 +24,7 @@
     } },
     { title: 'Zone éditoriale', fields: {
         backgroundColor: 'Couleur du fond',
+        eyebrowVisible: 'Afficher le surtitre',
         eyebrowColor: 'Couleur du surtitre',
         eyebrowSize: 'Taille du surtitre',
         eyebrowWeight: 'Graisse du surtitre',
@@ -32,13 +34,17 @@
         baselineColor: 'Couleur de l’introduction',
         baselineSize: 'Taille de l’introduction',
         baselineWeight: 'Graisse de l’introduction',
+        baselineLineHeight: 'Interligne de l’introduction',
         editorialWidth: 'Largeur du texte sur ordinateur',
         editorialAlign: 'Alignement du texte',
         editorialGap: 'Espacement des textes',
         paddingInline: 'Marge latérale du héros',
         paddingTop: 'Marge haute du texte',
         paddingBottom: 'Marge basse du texte sur ordinateur',
-        minHeight: 'Hauteur minimale sur ordinateur'
+        minHeight: 'Hauteur minimale sur ordinateur',
+        federWidth: 'Largeur du bloc FEDER',
+        federTop: 'Position haute du bloc FEDER (immersif)',
+        federRight: 'Position à droite du bloc FEDER (immersif)'
     } },
     { title: 'Recherche', fields: {
         searchEnabled: 'Afficher la recherche',
@@ -56,6 +62,7 @@
     } },
     { title: 'Thématiques', fields: {
         themesEnabled: 'Afficher les thématiques',
+        themeWidth: 'Largeur de la grille (immersif)',
         themeColumns: 'Colonnes sur ordinateur (1 à 6)',
         themeColumnsTablet: 'Colonnes sur tablette (1 à 6)',
         themeColumnsMobile: 'Colonnes sur mobile (1 à 2)',
@@ -78,13 +85,16 @@
 {% set weights = {'400': '400', '500': '500', '600': '600', '700': '700', '800': '800', '900': '900'} %}
 {% set yesNo = {1: 'Oui', 0: 'Non'} %}
 {% set choices = {
+    layout: {split: 'Deux photographies', immersive: 'Photo immersive RDG'},
     mobileImages: {both: 'Deux images', primary: 'Image principale seule'},
     editorialAlign: {left: 'Gauche', center: 'Centre', right: 'Droite'},
     searchAlign: {start: 'Gauche', center: 'Centre', end: 'Droite'},
     searchShadow: {none: 'Aucune', light: 'Légère', medium: 'Moyenne'},
     eyebrowWeight: weights, titleWeight: weights, baselineWeight: weights,
-    searchEnabled: yesNo, themesEnabled: yesNo
+    searchEnabled: yesNo, themesEnabled: yesNo, eyebrowVisible: yesNo
 } %}
+{% set splitOnly = ['secondaryImage', 'secondaryAlt', 'secondaryPosition', 'secondaryPositionMobile', 'secondaryZoom', 'mobileImages', 'mobilePhotoHeight', 'editorialShare', 'secondaryShare', 'cutAngle', 'dividerWidth', 'dividerFrom', 'dividerTo', 'searchOverlap', 'searchUnderline'] %}
+{% set immersiveOnly = ['themeWidth', 'federTop', 'federRight'] %}
 {% for group in groups %}
     <details class="homepage-builder__panorama-group" {{ loop.first ? 'open' : '' }}>
         <summary>{{ group.title }}</summary>
@@ -92,7 +102,8 @@
             {% for key, label in group.fields %}
                 {% set id = 'homepage-panorama-' ~ key %}
                 {% set isImage = key in ['primaryImage', 'secondaryImage'] %}
-                <div class="homepage-builder__field {{ isImage ? 'homepage-builder__field--wide' : '' }}">
+                <div class="homepage-builder__field {{ isImage ? 'homepage-builder__field--wide' : '' }}"
+                    {% if key in splitOnly %}data-panorama-layout="split"{% elseif key in immersiveOnly %}data-panorama-layout="immersive"{% endif %}>
                     <label for="{{ id }}">{{ label }}</label>
                     {% if isImage %}
                         {% include 'admin/_homepage_image_upload.html.twig' with { target: id } only %}
@@ -111,3 +122,27 @@
         </div>
     </details>
 {% endfor %}
+
+<details class="homepage-builder__panorama-group" data-panorama-layout="immersive">
+    <summary>Boutons du héros immersif</summary>
+    <div class="homepage-builder__grid">
+        {% for name, field in {
+            heroSearchButtonBackgroundColor: { label: 'Fond du bouton de recherche', value: homepage.heroSearchButtonBackgroundColor ?? '#09553d' },
+            heroSearchButtonColor: { label: 'Couleur de la loupe du bouton', value: homepage.heroSearchButtonColor ?? '#ffffff' },
+            primaryCtaLabel: { label: 'Libellé du bouton principal', value: homepage.primaryCtaLabel },
+            primaryCtaUrl: { label: 'Adresse du bouton principal', value: homepage.primaryCtaUrl }
+        } %}
+            <div class="homepage-builder__field">
+                <label for="immersive-{{ name }}">{{ field.label }}</label>
+                <input id="immersive-{{ name }}" name="{{ name }}" value="{{ field.value }}">
+            </div>
+        {% endfor %}
+        <div class="homepage-builder__field">
+            <label for="immersive-cta-enabled">Afficher le bouton principal</label>
+            <select id="immersive-cta-enabled" name="panoramaCtaEnabled">
+                <option value="0" {{ not ctaEnabled ? 'selected' : '' }}>Non</option>
+                <option value="1" {{ ctaEnabled ? 'selected' : '' }}>Oui</option>
+            </select>
+        </div>
+    </div>
+</details>

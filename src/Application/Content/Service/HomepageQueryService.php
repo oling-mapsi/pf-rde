@@ -74,8 +74,9 @@ final class HomepageQueryService
 
             return [
                 'composition' => 'panorama',
+                'immersive' => $panorama['layout'] === 'immersive',
                 'titleLines' => $this->splitHeroTitle($this->heroConfiguration->panoramaTitle($homepage)),
-                'eyebrow' => $this->heroConfiguration->panoramaEyebrow($homepage),
+                'eyebrow' => $panorama['eyebrowVisible'] ? $this->heroConfiguration->panoramaEyebrow($homepage) : null,
                 'baseline' => $baseline,
                 'searchPlaceholder' => $homepage?->getSearchPlaceholder() ?: HomepageHeroConfigurationService::SEARCH_PLACEHOLDER,
                 'searchEnabled' => $panorama['searchEnabled'],
@@ -85,6 +86,9 @@ final class HomepageQueryService
                 'secondaryImage' => $this->heroConfiguration->panoramaImageUrl($panorama['secondaryImage']),
                 'primaryAlt' => $panorama['primaryAlt'],
                 'secondaryAlt' => $panorama['secondaryAlt'],
+                'primaryCtaLabel' => $homepage?->getPrimaryCtaLabel(),
+                'primaryCtaUrl' => $homepage?->getPrimaryCtaUrl(),
+                'ctaEnabled' => $panorama['layout'] === 'immersive' && ($homepage?->getHeroStyleConfig()['ctaEnabled'] ?? false),
                 'styles' => $this->heroConfiguration->buildPanoramaStyles($homepage),
             ];
         }
@@ -307,7 +311,7 @@ final class HomepageQueryService
                 'url' => '/donnees-cartes?theme%5B0%5D='.rawurlencode($themeName),
                 'label' => sprintf('Filtrer le catalogue sur le thème %s', $themeName),
                 'icon' => $theme->getIconKey(),
-                'color' => $theme->getStoredColorHex() ?? $fallbackColors[$index % \count($fallbackColors)],
+                'color' => $theme->getColorHex(),
                 'accent' => $fallbackAccents[$index % \count($fallbackAccents)],
             ];
         }

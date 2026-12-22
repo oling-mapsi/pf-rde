@@ -620,3 +620,21 @@
 .catalog-detail .catalog-resource__preview img { border-radius: .2rem; }
 .catalog-detail .catalog-resource__details { border-radius: 0; }
 .catalog-detail__downloads { margin: .75rem 0 0; padding-inline-start: 1.15rem; }
+
+.catalog-facet__theme {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.catalog-facet__theme-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 1.5rem;
+    height: 1.4rem;
+    border-radius: .26rem;
+    color: var(--theme-ink);
+    background: var(--theme-color);
+}
+
+.catalog-facet__theme-icon svg { width: .98rem; height: .98rem; }
