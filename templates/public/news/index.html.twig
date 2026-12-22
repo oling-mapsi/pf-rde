@@ -3,11 +3,17 @@
 
 {% block title %}{{ pageTitle }}{% endblock %}
 
+{% block javascripts %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/news-index.css') }}">
+{% endblock %}
+
 {% block body %}
-    <section class="page-shell">
+    <section class="page-shell news-index">
         <div class="container container--content">
-            {% include 'public/page/_breadcrumb.html.twig' with {title: pageTitle, heading: true} only %}
-            <p class="page-header__lead">Informations officielles sur les services, publications et évolutions du portail SIG.</p>
+            {% include 'public/page/_breadcrumb.html.twig' with {title: pageTitle, heading: false} only %}
+            <h1 class="news-index__heading">{{ pageTitle }}</h1>
+            <p class="page-header__lead news-index__intro">Informations officielles sur les services, publications et évolutions du portail SIG.</p>
 
             {% if news is empty %}
                 <div class="empty-state">
@@ -15,17 +21,33 @@
                     <p>Les prochaines communications seront publiées dans cette rubrique.</p>
                 </div>
             {% else %}
-                <div class="news-index-grid">
-                    {% for group in news|batch(3) %}
-                        {% include 'public/news/_shelf.html.twig' with {
-                            items: group,
-                            previewImages: newsPreviewImages,
-                            headingTag: 'h2',
-                            hideMiniImages: true,
-                            showFeaturedLabel: loop.first
-                        } only %}
-                    {% endfor %}
+                {% set briefs = news|slice(1, 4) %}
+                {% set more = news|slice(5) %}
+                <div class="news-index__top{{ briefs ? ' news-index__top--with-briefs' }}">
+                    {% include 'public/news/_index_article.html.twig' with {
+                        item: news|first,
+                        variant: 'featured',
+                        previewImages: newsPreviewImages
+                    } only %}
+                    {% if briefs %}
+                        <div class="news-index__briefs">
+                            {% for item in briefs %}
+                                {% include 'public/news/_index_article.html.twig' with {item: item, variant: 'brief'} only %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
                 </div>
+                {% if more %}
+                    <div class="news-index__more">
+                        {% for item in more %}
+                            {% include 'public/news/_index_article.html.twig' with {
+                                item: item,
+                                variant: 'card',
+                                previewImages: newsPreviewImages
+                            } only %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
             {% endif %}
         </div>
     </section>
