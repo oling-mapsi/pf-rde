@@ -264,6 +264,11 @@ body.rdg-home--panorama .site-header.is-at-top .main-nav__catalog-icon {
     font-size: clamp(1rem, 1.12vw, 1.25rem);
 }
 
+.home-panorama__search input[type="search"]:focus {
+    outline: none;
+    box-shadow: none;
+}
+
 .home-panorama__search input::placeholder {
     color: inherit;
     opacity: 1;
@@ -357,7 +362,8 @@ body.rdg-home--panorama .site-header.is-at-top .main-nav__catalog-icon {
     height: 56%;
 }
 
-.home-panorama :is(a, button, input):focus-visible {
+.home-panorama :is(a, button, input):focus-visible,
+.home-panorama__search form:focus-within {
     outline: .17rem solid #0e5aa7;
     outline-offset: .13rem;
 }
@@ -570,7 +576,8 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     height: calc(var(--panorama-icon-size) * .91);
 }
 .home-panorama--immersive .home-panorama__icon svg { width: 55%; height: 62%; }
-.home-panorama--immersive :is(a, button, input):focus-visible {
+.home-panorama--immersive :is(a, button, input):focus-visible,
+.home-panorama--immersive .home-panorama__search form:focus-within {
     outline-color: #b66300;
 }
 
