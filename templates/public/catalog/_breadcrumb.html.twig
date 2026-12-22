@@ -1,0 +1,14 @@
+<nav class="breadcrumb" aria-label="Fil d’Ariane">
+    <ol>
+        <li><a href="{{ path('app_home') }}">Accueil</a></li>
+        {% if app.user and not app_god_mode.isPublicSimulation(app.user) %}
+            <li><a href="{{ path('extranet_dashboard') }}">Mon espace</a></li>
+        {% endif %}
+        {% if resourceTitle is defined %}
+            <li><a href="{{ path('app_data_catalog') }}">Données et cartes</a></li>
+            <li aria-current="page">{{ resourceTitle }}</li>
+        {% else %}
+            <li aria-current="page">Données et cartes</li>
+        {% endif %}
+    </ol>
+</nav>

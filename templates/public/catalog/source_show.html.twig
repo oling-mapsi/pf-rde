@@ -49,13 +49,7 @@
 
     <section class="page-shell page-shell--catalog catalog-resource catalog-detail">
         <div class="container container--content">
-            <nav class="breadcrumb" aria-label="Fil d'Ariane">
-                <ol>
-                    <li><a href="{{ path('app_home') }}">Accueil</a></li>
-                    <li><a href="{{ path('app_data_catalog') }}">Données et cartes</a></li>
-                    <li aria-current="page">{{ source.title }}</li>
-                </ol>
-            </nav>
+            {% include 'public/catalog/_breadcrumb.html.twig' with {resourceTitle: source.title} only %}
 
             <article class="catalog-resource__panel">
                 {% if preview %}
