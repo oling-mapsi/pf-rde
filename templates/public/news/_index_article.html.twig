@@ -3,11 +3,14 @@
 {% set isDemo = item.metadata.demo ?? false %}
 {% set articleUrl = path('app_content_news_show', {slug: item.slug}) %}
 {% set imagePath = isBrief ? null : previewImages[item.slug]|default(item.coverImagePath) %}
+{% if isFeatured and not imagePath %}
+    {% set imagePath = 'images/rdg-route-aerienne.webp' %}
+{% endif %}
 {% set excerptLength = isFeatured ? 260 : 120 %}
 {% set bodyText = item.body|striptags %}
 {% set excerpt = item.summary ?: (bodyText|length > excerptLength ? bodyText|slice(0, excerptLength) ~ '…' : bodyText) %}
 
-<article class="news-index__article news-index__article--{{ variant }}{{ imagePath ? ' news-index__article--has-image' }}">
+<article class="news-index__article news-index__article--{{ variant }}">
     {% if imagePath %}
         {% set imageUrl = imagePath starts with '/' or imagePath starts with 'http://' or imagePath starts with 'https://' ? imagePath : asset(imagePath) %}
         <img class="news-index__image" src="{{ imageUrl }}" alt=""{% if not isFeatured %} loading="lazy"{% endif %}>
