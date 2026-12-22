@@ -463,8 +463,8 @@ body.rdg-home--immersive .main-nav__catalog-icon--search svg { width: 85%; heigh
 }
 
 @media (min-width: 80em) {
-    .rdg-home--immersive .site-header.is-at-top .brand { gap: .95rem; }
-    .rdg-home--immersive .site-header.is-at-top .brand__logo { width: clamp(3.75rem, 5.05vw, 5.3rem); }
+    .rdg-home--immersive .site-header.is-at-top .brand { gap: 1.45rem; }
+    .rdg-home--immersive .site-header.is-at-top .brand__logo { width: clamp(3.55rem, 4.52vw, 4.75rem); }
     .rdg-home--immersive .site-header.is-at-top .brand__title { font-size: clamp(1.25rem, 1.58vw, 1.65rem); }
     .rdg-home--immersive .site-header.is-at-top .main-nav { gap: clamp(.55rem, 1.4vw, 1.45rem); }
 }
@@ -524,8 +524,12 @@ body.rdg-home--immersive .main-nav__catalog-icon--search svg { width: 85%; heigh
 .home-panorama__cta { justify-self: start; }
 
 .home-panorama--immersive .home-panorama__feder {
+    --feder-inset: clamp(.42rem, .7vw, .85rem);
     inset: var(--panorama-feder-top) var(--panorama-feder-right) auto auto;
     width: var(--panorama-feder-width);
+    padding-block: var(--feder-inset);
+    /* La pointe du logo Région dépasse à gauche du corps du bloc-marque. */
+    padding-inline: calc(var(--feder-inset) * .78) calc(var(--feder-inset) * 2.15);
     border-radius: 1.15rem;
     background: #f4f6f5;
 }
