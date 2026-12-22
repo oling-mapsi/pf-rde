@@ -1,0 +1,44 @@
+{% set headingTag = headingTag|default('h3') %}
+{% set previewImages = previewImages|default({}) %}
+
+<div class="home-news-shelf">
+    {% for item in items %}
+        {% set fallbackImage = loop.first ? 'images/rdg-route-aerienne.webp' : (loop.index is even ? 'images/rdg-travaux-route.jpg' : 'images/rdg-siege.jpg') %}
+        {% set imagePath = previewImages[item.slug]|default(item.coverImagePath) ?: fallbackImage %}
+        {% set imageUrl = imagePath starts with '/' or imagePath starts with 'http://' or imagePath starts with 'https://' ? imagePath : asset(imagePath) %}
+        {% set articleUrl = path('app_content_news_show', {slug: item.slug}) %}
+        {% set excerptLength = loop.first ? 260 : 120 %}
+        {% set bodyText = item.body|striptags %}
+        {% set excerpt = item.summary ?: (bodyText|length > excerptLength ? bodyText|slice(0, excerptLength) ~ '…' : bodyText) %}
+
+        {% if loop.first %}
+            <article class="home-news-lead">
+                <img class="home-news-lead__image" src="{{ imageUrl }}" alt="">
+                <div class="home-news-lead__body">
+                    <p class="home-news-lead__meta">
+                        {% if showFeaturedLabel is not defined or showFeaturedLabel %}
+                            <strong class="home-news-lead__tag">À la une</strong>
+                        {% endif %}
+                        {% if item.publishedAt %}<time datetime="{{ item.publishedAt|date('Y-m-d') }}">{{ item.publishedAt|date('d/m/Y') }}</time>{% else %}<span>Brouillon</span>{% endif %}
+                        <span>Information officielle</span>
+                    </p>
+                    <{{ headingTag }} class="home-news-lead__title"><a href="{{ articleUrl }}">{{ item.title }}</a></{{ headingTag }}>
+                    <p class="home-news-lead__excerpt">{{ excerpt }}</p>
+                </div>
+            </article>
+            {% if not loop.last %}<div class="home-news-rail">{% endif %}
+        {% else %}
+            <article class="home-news-mini-card">
+                <a class="home-news-mini-card__media" href="{{ articleUrl }}" aria-hidden="true" tabindex="-1">
+                    <img class="home-news-mini-card__image" src="{{ imageUrl }}" alt="">
+                </a>
+                <div class="home-news-mini-card__body">
+                    <p class="home-news-mini-card__meta">{{ item.publishedAt ? item.publishedAt|date('d/m/Y') : 'Brouillon' }}</p>
+                    <{{ headingTag }} class="home-news-mini-card__title"><a href="{{ articleUrl }}">{{ item.title }}</a></{{ headingTag }}>
+                    <p class="home-news-mini-card__excerpt">{{ excerpt }}</p>
+                </div>
+            </article>
+            {% if loop.last %}</div>{% endif %}
+        {% endif %}
+    {% endfor %}
+</div>
