@@ -76,11 +76,7 @@
 }
 
 .catalog-hero__media {
-    position: relative;
-    min-height: clamp(7rem, 29vw, 11rem);
-    overflow: hidden;
-    border-end-start-radius: inherit;
-    border-end-end-radius: inherit;
+    display: none;
 }
 
 .catalog-hero__media img {
@@ -678,9 +674,11 @@
     .catalog-hero__media {
         position: absolute;
         inset: 0 0 0 calc(100% - var(--catalog-hero-photo-share) - var(--catalog-hero-cut) / 2);
+        display: block;
+        overflow: hidden;
         clip-path: polygon(var(--catalog-hero-cut) 0, 100% 0, 100% 100%, 0 100%);
         border-start-end-radius: var(--catalog-hero-inner-radius);
-        border-end-start-radius: 0;
+        border-end-end-radius: inherit;
     }
 }
 
