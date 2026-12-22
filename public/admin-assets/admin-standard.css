@@ -10,14 +10,45 @@
     --rdg-admin-shadow: 0 6px 20px rgba(31, 42, 68, .055);
 }
 
+.main-header .navbar {
+    padding-inline: 0;
+}
+
+.main-header #header-logo .rdg-admin-brand {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding-block: 12px;
+}
+
 .rdg-admin-brand img {
-    width: 44px;
+    display: block;
+    width: 104px;
     max-width: 100%;
     height: auto;
 }
 
+.ea-sidebar-width-compact #header-logo .rdg-admin-brand img {
+    width: 36px;
+}
+
+.responsive-header {
+    position: relative;
+    min-height: 66px;
+}
+
+.responsive-header #responsive-header-logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.responsive-header .rdg-admin-brand {
+    display: block;
+}
+
 .responsive-header .rdg-admin-brand img {
-    width: 38px;
+    width: 54px;
 }
 
 .content-wrapper,
