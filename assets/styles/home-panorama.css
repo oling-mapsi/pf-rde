@@ -486,6 +486,8 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 }
 
 .home-panorama--immersive {
+    /* L’agrandissement progressif se limite aux largeurs intermédiaires. */
+    --panorama-type-boost: max(0px, min(calc((100vw - 40rem) * .028), calc((94rem - 100vw) * .023)));
     position: relative;
     isolation: isolate;
     align-content: start;
@@ -535,9 +537,13 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 }
 
 .home-panorama--immersive .home-panorama__eyebrow::after { display: none; }
-.home-panorama--immersive .home-panorama__editorial h1 { text-wrap: balance; }
+.home-panorama--immersive .home-panorama__editorial h1 {
+    font-size: calc(var(--panorama-title-size) + var(--panorama-type-boost));
+    text-wrap: balance;
+}
 .home-panorama--immersive .home-panorama__baseline {
     max-width: 100%;
+    font-size: calc(var(--panorama-baseline-size) + var(--panorama-type-boost) * .4);
     line-height: var(--panorama-baseline-line-height);
     text-wrap: pretty;
 }
