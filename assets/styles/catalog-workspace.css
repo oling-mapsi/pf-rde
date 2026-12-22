@@ -525,12 +525,32 @@
 
 .favorite-actions { justify-content: flex-end; }
 
-.favorites-table__actions { width: 7rem; }
+.favorite-actions .favorite-catalog-card__link {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.extranet-favorites .catalog-views__label { display: inline; }
+
+.extranet-favorites .catalog-result-list--cards .catalog-result {
+    grid-template-rows: auto 1fr auto;
+}
+
+.extranet-favorites .catalog-result-list--cards .favorite-actions {
+    padding: .55rem .9rem .75rem;
+}
+
+.favorites-table__actions { width: 8rem; }
 
 @container catalog-results (max-width: 24rem) {
     .extranet-favorites .catalog-toolbar__count { font-size: var(--catalog-control-font); }
-    .favorites-table__actions { width: 3.25rem; }
-    .extranet-favorites .catalog-table .favorite-catalog-card__link { display: none; }
+    .favorites-table__actions { width: 5.25rem; }
+
+    .extranet-favorites .catalog-table .favorite-actions {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: .3rem;
+    }
 }
 
 .catalog-toolbar__active .filter-chip {

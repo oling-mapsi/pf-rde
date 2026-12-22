@@ -11,11 +11,11 @@
     </button>
 {% endmacro %}
 
-{% macro sort_link(column, label, query, criteria) %}
+{% macro sort_link(column, label, query, criteria, route = 'app_data_catalog') %}
     {% set active = criteria.sort == column %}
     {% set descending = active ? criteria.direction == 'asc' : column == 'published' %}
     <a class="catalog-table-sort__link" data-sort-link="{{ column }}"
-        href="{{ path('app_data_catalog', query|merge({sort: column, direction: descending ? 'desc' : 'asc'})) }}">
+        href="{{ path(route, query|merge({sort: column, direction: descending ? 'desc' : 'asc'})) }}">
         <span>{{ label }}</span>
         <span aria-hidden="true">{{ active ? (criteria.direction == 'asc' ? '↑' : '↓') : '↕' }}</span>
         <span class="visually-hidden">Trier par ordre {{ descending ? 'décroissant' : 'croissant' }}</span>

@@ -13,8 +13,13 @@
 {% endmacro %}
 
 {% from _self import actions %}
+{% from 'public/catalog/_results.html.twig' import sort_link %}
 {% set query = {view: favorites.view, per_page: favorites.perPage, _fragment: 'mes-favoris'} %}
-{% set views = constant('App\\Application\\Cartography\\DTO\\DataCatalogSearchCriteria::VIEWS')|filter((label, value) => value != 'cards') %}
+{% if favorites.sort %}
+    {% set query = query|merge({sort: favorites.sort, direction: favorites.direction}) %}
+{% endif %}
+{% set columns = {title: 'Source', type: 'Type'} %}
+{% set views = constant('App\\Application\\Cartography\\DTO\\DataCatalogSearchCriteria::VIEWS') %}
 
 <section id="mes-favoris" class="card mt-4 catalog-workbench__results extranet-favorites" aria-labelledby="mes-favoris-title">
     <div class="catalog-toolbar">
@@ -35,6 +40,10 @@
                     {% endfor %}
                 </select>
             </label>
+            {% if favorites.sort %}
+                <input type="hidden" name="sort" value="{{ favorites.sort }}">
+                <input type="hidden" name="direction" value="{{ favorites.direction }}">
+            {% endif %}
             <noscript><button type="submit" class="btn btn-outline">Appliquer</button></noscript>
         </form>
 
@@ -56,12 +65,26 @@
     {% if favorites.items is empty %}
         <p class="extranet-empty-copy">Aucun favori pour le moment.</p>
     {% elseif favorites.view == 'table' %}
+        <details class="catalog-table-sort">
+            <summary>
+                Trier{% if favorites.sort %} · {{ columns[favorites.sort] }} {{ favorites.direction == 'asc' ? '↑' : '↓' }}{% endif %}
+            </summary>
+            <ul>
+                {% for column, label in columns %}
+                    <li>{{ sort_link(column, label, query, favorites, 'extranet_dashboard') }}</li>
+                {% endfor %}
+            </ul>
+        </details>
         <table class="catalog-table">
             <caption class="visually-hidden">Sources favorites</caption>
             <thead>
                 <tr>
-                    <th scope="col">Source</th>
-                    <th scope="col" class="catalog-table__type">Type</th>
+                    {% for column, label in columns %}
+                        <th scope="col" class="catalog-table__{{ column }}"
+                            {% if favorites.sort == column %}aria-sort="{{ favorites.direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
+                            {{ sort_link(column, label, query, favorites, 'extranet_dashboard') }}
+                        </th>
+                    {% endfor %}
                     <th scope="col" class="favorites-table__actions">Actions</th>
                 </tr>
             </thead>
@@ -79,7 +102,7 @@
             </tbody>
         </table>
     {% else %}
-        <ul class="catalog-result-list" aria-label="Sources favorites">
+        <ul class="catalog-result-list{% if favorites.view == 'cards' %} catalog-result-list--cards{% endif %}" aria-label="Sources favorites">
             {% for favorite in favorites.items %}
                 <li>
                     <article class="catalog-result">

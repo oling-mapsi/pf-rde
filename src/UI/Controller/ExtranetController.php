@@ -7,6 +7,7 @@ namespace App\UI\Controller;
 use App\Application\Access\Service\CatalogResourceLocator;
 use App\Application\Access\Service\GodModeService;
 use App\Application\Access\Service\VisibilityScopeResolver;
+use App\Application\Cartography\DTO\DataCatalogSearchCriteria;
 use App\Application\Content\Service\CatalogHeroConfigurationService;
 use App\Domain\Access\Entity\User;
 use App\Domain\Access\Entity\UserFavorite;
@@ -52,19 +53,34 @@ final class ExtranetController extends AbstractController
         $allowedScopes = $visibilityScopeResolver->resolveForUser($user);
         $externalRequests = $isAgentExtranet ? [] : $externalResourceRequestRepository->findLatestForUser($user);
         $agentRequests = $isAgentExtranet ? $agentRequestRepository->findLatestForUser($user) : [];
-        $favoriteViews = ['list', 'table'];
         $favoritePageSizes = [6, 9, 12, 24];
         $favoriteView = $request->query->get('view', 'list');
-        $favoriteView = \in_array($favoriteView, $favoriteViews, true) ? $favoriteView : 'list';
+        $favoriteView = isset(DataCatalogSearchCriteria::VIEWS[$favoriteView]) ? $favoriteView : 'list';
+        $favoriteSort = $request->query->get('sort');
+        $favoriteSort = \in_array($favoriteSort, ['title', 'type'], true) ? $favoriteSort : null;
+        $favoriteDirection = $request->query->get('direction') === 'desc' ? 'desc' : 'asc';
+        $sortFavorites = $favoriteView === 'table' && $favoriteSort !== null;
         $favoritesPerPage = $request->query->getInt('per_page', 9);
         $favoritesPerPage = \in_array($favoritesPerPage, $favoritePageSizes, true) ? $favoritesPerPage : 9;
         $totalFavorites = $favoriteRepository->count(['user' => $user]);
         $favoritePageCount = max(1, (int) ceil($totalFavorites / $favoritesPerPage));
         $favoritePage = min($favoritePageCount, max(1, $request->query->getInt('page', 1)));
+        $favoriteOffset = ($favoritePage - 1) * $favoritesPerPage;
         $favoriteCards = array_map(
             fn (UserFavorite $favorite): array => $this->buildFavoriteCard($favorite, $catalogResourceLocator, $allowedScopes),
-            $favoriteRepository->findLatestForUser($user, $favoritesPerPage, ($favoritePage - 1) * $favoritesPerPage),
+            $favoriteRepository->findLatestForUser($user, $sortFavorites ? null : $favoritesPerPage, $sortFavorites ? 0 : $favoriteOffset),
         );
+        if ($sortFavorites) {
+            $key = $favoriteSort === 'type' ? 'kindLabel' : 'resourceTitle';
+            $collator = \class_exists(\Collator::class) ? \Collator::create('fr_FR') : null;
+            $factor = $favoriteDirection === 'desc' ? -1 : 1;
+            usort($favoriteCards, static function (array $left, array $right) use ($key, $collator, $factor): int {
+                $comparison = $collator?->compare($left[$key], $right[$key]);
+
+                return $factor * (\is_int($comparison) ? $comparison : strnatcasecmp($left[$key], $right[$key]));
+            });
+            $favoriteCards = \array_slice($favoriteCards, $favoriteOffset, $favoritesPerPage);
+        }
         $homepage = $homepages->findPublishedHomepage() ?? $homepages->findEditableHomepage();
 
         return $this->render('extranet/dashboard.html.twig', [
@@ -86,6 +102,8 @@ final class ExtranetController extends AbstractController
                 'view' => $favoriteView,
                 'perPage' => $favoritesPerPage,
                 'pageSizes' => $favoritePageSizes,
+                'sort' => $favoriteSort,
+                'direction' => $favoriteDirection,
             ],
             'resourceRequests' => $externalRequests,
             'agentRequests' => array_map(
