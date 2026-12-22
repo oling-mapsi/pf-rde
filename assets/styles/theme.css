@@ -33,6 +33,7 @@
     --rdg-brand-accent-3: var(--rdg-green);
 
     --rdg-blue-deep: #12314F;
+    --rdg-green-deep: #032924;
     --rdg-green-soft: rgba(var(--rdg-green-rgb), 0.16);
     --rdg-warning: var(--rdg-yellow);
     --rdg-warning-soft: rgba(var(--rdg-yellow-rgb), 0.2);

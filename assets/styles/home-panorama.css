@@ -419,7 +419,7 @@ body.rdg-home--panorama .site-header.is-at-top .main-nav__catalog-icon {
 
 body.rdg-home--immersive .site-header,
 body.rdg-home--immersive .site-header.is-at-top {
-    background: #032924;
+    background: var(--rdg-green-deep);
     border-bottom-color: transparent;
     backdrop-filter: none;
     color: #fff;
@@ -433,6 +433,11 @@ body.rdg-home--immersive .site-header.is-at-top::after {
 body.rdg-home--immersive .site-header :is(.brand, .brand__title, .brand__subtitle, .main-nav__link, .main-nav__icon-link, .main-nav__account-toggle, .main-nav-toggle),
 body.rdg-home--panorama.rdg-home--immersive .site-header.is-at-top :is(.brand, .brand__title, .brand__subtitle, .main-nav__link, .main-nav__icon-link, .main-nav__account-toggle, .main-nav-toggle) {
     color: #fff;
+}
+
+body.rdg-home--immersive .site-header .main-nav-toggle {
+    border-color: rgba(var(--rdg-bg-rgb), 0.28);
+    background-color: rgba(var(--rdg-bg-rgb), 0.06);
 }
 
 body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { background: rgb(255 255 255 / .35); }
@@ -582,7 +587,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 }
 
 @media (max-width: 63.99em) {
-    body.rdg-home--immersive .site-header .main-nav { background: #032924; }
+    body.rdg-home--immersive .site-header .main-nav { background: var(--rdg-green-deep); }
     .home-panorama--immersive {
         --panorama-tablet-feder-width: min(var(--panorama-feder-width), 8rem);
         min-height: max(0px, var(--panorama-available-height, 0px));

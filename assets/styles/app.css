@@ -6338,7 +6338,7 @@ tbody tr:hover {
     margin-top: var(--spacing-4);
     padding: var(--spacing-5) 0 var(--spacing-6);
     color: var(--color-text-inverse);
-    background: var(--rdg-blue-deep);
+    background: var(--rdg-green-deep);
 }
 
 .site-footer a {
