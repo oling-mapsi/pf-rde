@@ -12,13 +12,13 @@
                     <span class="hero-title-line">{{ title|default('Espace extranet') }}</span>
                 {% endif %}
             </h1>
-            <p class="{{ heroClass }}__lead">
-                {% if description is defined and description is not null %}
-                    <strong>{{ lead }}</strong>
-                {% else %}
+            {% if description is defined and description is not null %}
+                <h2 class="{{ heroClass }}__lead">{{ lead }}</h2>
+            {% else %}
+                <p class="{{ heroClass }}__lead">
                     {{ lead|default('Point d’accès commun pour les agents et les utilisateurs professionnels externes.') }}
-                {% endif %}
-            </p>
+                </p>
+            {% endif %}
             <p class="{{ heroClass }}__meta">
                 {{ description|default('Moteur unique “Données et cartes” partagé avec le portail public. Les résultats affichés s’adaptent à vos droits d’accès.') }}
             </p>
