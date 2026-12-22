@@ -564,6 +564,10 @@ body.rdg-home--immersive .main-nav__catalog-icon--search svg { width: 85%; heigh
     margin-inline: var(--panorama-padding-inline) auto;
 }
 
+.home-panorama--immersive .home-panorama__theme:not(:hover, :focus-visible) {
+    background-color: color-mix(in srgb, var(--panorama-theme-background) 94%, transparent);
+}
+
 .home-panorama--immersive .home-panorama__icon {
     height: calc(var(--panorama-icon-size) * .91);
 }
