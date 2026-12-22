@@ -12,10 +12,14 @@
                 {% endif %}
             </h1>
             <p class="{{ heroClass }}__lead">
-                {{ lead|default('Point d’accès commun pour les agents et les utilisateurs professionnels externes.') }}
+                {% if description is defined and description is not null %}
+                    <strong>{{ lead }}</strong>
+                {% else %}
+                    {{ lead|default('Point d’accès commun pour les agents et les utilisateurs professionnels externes.') }}
+                {% endif %}
             </p>
             <p class="{{ heroClass }}__meta">
-                Moteur unique “Données et cartes” partagé avec le portail public. Les résultats affichés s’adaptent à vos droits d’accès.
+                {{ description|default('Moteur unique “Données et cartes” partagé avec le portail public. Les résultats affichés s’adaptent à vos droits d’accès.') }}
             </p>
         </div>
 

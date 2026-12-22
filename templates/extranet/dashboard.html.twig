@@ -39,7 +39,8 @@
                 kicker: '',
                 illustration: 'images/extranet-route-catalogue.webp',
                 title: extranetTitle,
-                lead: 'Point d’accès unique pour consulter vos ressources, retrouver vos favoris et suivre vos demandes sans friction.',
+                lead: isAgentExtranet ? 'Point d’accès' : 'Point d’accès unique pour consulter vos ressources, retrouver vos favoris et suivre vos demandes sans friction.',
+                description: isAgentExtranet ? 'Consulter vos données, retrouver vos favoris et suivre vos demandes.' : null,
                 searchInputId: 'extranet-search-input',
                 placeholder: 'Rechercher une carte, un fichier, un service WMS/WFS...'
             } only %}
@@ -52,16 +53,17 @@
                 </div>
 
                 <section class="dashboard-kpi extranet-leader__stats" aria-label="Indicateurs extranet">
-                    <article class="kpi-card">
-                        <p class="kpi-card__label">Demandes externes</p>
-                        <p class="kpi-card__value">{{ requestSummary.external }}</p>
-                        <p class="kpi-card__meta">Cartes et données</p>
-                    </article>
                     {% if isAgentExtranet %}
                         <article class="kpi-card">
                             <p class="kpi-card__label">Demandes internes SIG</p>
                             <p class="kpi-card__value">{{ requestSummary.agent }}</p>
                             <p class="kpi-card__meta">Besoins internes</p>
+                        </article>
+                    {% else %}
+                        <article class="kpi-card">
+                            <p class="kpi-card__label">Demandes externes</p>
+                            <p class="kpi-card__value">{{ requestSummary.external }}</p>
+                            <p class="kpi-card__meta">Cartes et données</p>
                         </article>
                     {% endif %}
                     <article class="kpi-card">
@@ -80,8 +82,7 @@
                         </div>
                         <div class="extranet-sidebar-actions">
                             {% if isAgentExtranet %}
-                                <a class="btn btn-primary" href="{{ path('agent_request_new') }}">Nouvelle demande agent</a>
-                                <a class="btn btn-outline" href="{{ path('extranet_request_new') }}">Demande externe</a>
+                                <a class="btn btn-primary" href="{{ path('agent_request_new') }}">Nouvelle demande</a>
                             {% else %}
                                 <a class="btn btn-primary" href="{{ path('extranet_request_new') }}">Nouvelle demande</a>
                                 <a class="btn btn-outline" href="{{ path('app_account_change_password') }}">Changer mon mot de passe</a>
@@ -139,56 +140,58 @@
                         {% endif %}
                     </section>
 
-                    <section class="card mt-4">
-                        <div class="extranet-section-header">
-                            <h2 class="h4 extranet-section-heading">
-                                <span>Mes demandes externes cartes et données</span>
-                                <span class="extranet-count-badge">{{ requestSummary.external }}</span>
-                            </h2>
-                        </div>
-                        {% if resourceRequests is empty %}
-                            <p class="extranet-empty-copy">Aucune demande externe envoyée.</p>
-                        {% else %}
-                            <div class="table-wrap">
-                                <table class="table table--data">
-                                    <thead>
-                                        <tr>
-                                            <th>Numéro</th>
-                                            <th>Objet</th>
-                                            <th>Type</th>
-                                            <th>Profil</th>
-                                            <th>Statut</th>
-                                            <th>Date</th>
-                                            <th>Réponse</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for item in resourceRequests %}
-                                            <tr>
-                                                <td data-label="Numéro"><strong>{{ item.requestNumber }}</strong></td>
-                                                <td data-label="Objet">{{ item.subject }}</td>
-                                                <td data-label="Type">{{ item.requestKindLabel }}</td>
-                                                <td data-label="Profil">{{ item.requesterTypeLabel }}</td>
-                                                <td data-label="Statut">{{ item.statusLabel }}</td>
-                                                <td data-label="Date">{{ item.submittedAt|date('d/m/Y H:i') }}</td>
-                                                <td data-label="Réponse">
-                                                    {% if item.responseMessage or item.responseAdditionalInformation or item.responseMapUrl or item.responseDataUrl or item.responseFiles is not empty %}
-                                                        {% if item.responseMessage %}<p>{{ item.responseMessage }}</p>{% endif %}
-                                                        {% if item.responseAdditionalInformation %}<p>{{ item.responseAdditionalInformation }}</p>{% endif %}
-                                                        {% if item.responseMapUrl %}<p><a href="{{ item.responseMapUrl }}" rel="noopener noreferrer">Carte</a></p>{% endif %}
-                                                        {% if item.responseDataUrl %}<p><a href="{{ item.responseDataUrl }}" rel="noopener noreferrer">Données</a></p>{% endif %}
-                                                        {% for file in item.responseFiles %}<p><a href="{{ path('extranet_request_response_file_download', {id: file.id}) }}">{{ file.originalName }}</a></p>{% endfor %}
-                                                    {% else %}
-                                                        <span class="text-muted">Pas encore disponible</span>
-                                                    {% endif %}
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
+                    {% if not isAgentExtranet %}
+                        <section class="card mt-4">
+                            <div class="extranet-section-header">
+                                <h2 class="h4 extranet-section-heading">
+                                    <span>Mes demandes externes cartes et données</span>
+                                    <span class="extranet-count-badge">{{ requestSummary.external }}</span>
+                                </h2>
                             </div>
-                        {% endif %}
-                    </section>
+                            {% if resourceRequests is empty %}
+                                <p class="extranet-empty-copy">Aucune demande externe envoyée.</p>
+                            {% else %}
+                                <div class="table-wrap">
+                                    <table class="table table--data">
+                                        <thead>
+                                            <tr>
+                                                <th>Numéro</th>
+                                                <th>Objet</th>
+                                                <th>Type</th>
+                                                <th>Profil</th>
+                                                <th>Statut</th>
+                                                <th>Date</th>
+                                                <th>Réponse</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for item in resourceRequests %}
+                                                <tr>
+                                                    <td data-label="Numéro"><strong>{{ item.requestNumber }}</strong></td>
+                                                    <td data-label="Objet">{{ item.subject }}</td>
+                                                    <td data-label="Type">{{ item.requestKindLabel }}</td>
+                                                    <td data-label="Profil">{{ item.requesterTypeLabel }}</td>
+                                                    <td data-label="Statut">{{ item.statusLabel }}</td>
+                                                    <td data-label="Date">{{ item.submittedAt|date('d/m/Y H:i') }}</td>
+                                                    <td data-label="Réponse">
+                                                        {% if item.responseMessage or item.responseAdditionalInformation or item.responseMapUrl or item.responseDataUrl or item.responseFiles is not empty %}
+                                                            {% if item.responseMessage %}<p>{{ item.responseMessage }}</p>{% endif %}
+                                                            {% if item.responseAdditionalInformation %}<p>{{ item.responseAdditionalInformation }}</p>{% endif %}
+                                                            {% if item.responseMapUrl %}<p><a href="{{ item.responseMapUrl }}" rel="noopener noreferrer">Carte</a></p>{% endif %}
+                                                            {% if item.responseDataUrl %}<p><a href="{{ item.responseDataUrl }}" rel="noopener noreferrer">Données</a></p>{% endif %}
+                                                            {% for file in item.responseFiles %}<p><a href="{{ path('extranet_request_response_file_download', {id: file.id}) }}">{{ file.originalName }}</a></p>{% endfor %}
+                                                        {% else %}
+                                                            <span class="text-muted">Pas encore disponible</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% endif %}
+                        </section>
+                    {% endif %}
 
                     {% if isAgentExtranet %}
                         <section class="card mt-4">

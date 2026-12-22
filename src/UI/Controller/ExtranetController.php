@@ -46,7 +46,7 @@ final class ExtranetController extends AbstractController
         $isAgentExtranet = \in_array($effectiveUserType, User::ssoAccountTypes(), true);
         $isUsagerExtranet = $effectiveUserType === User::TYPE_EXTERNAL_USAGER;
         $allowedScopes = $visibilityScopeResolver->resolveForUser($user);
-        $externalRequests = $externalResourceRequestRepository->findLatestForUser($user);
+        $externalRequests = $isAgentExtranet ? [] : $externalResourceRequestRepository->findLatestForUser($user);
         $agentRequests = $isAgentExtranet ? $agentRequestRepository->findLatestForUser($user) : [];
         $favoriteCards = array_map(
             fn (UserFavorite $favorite): array => $this->buildFavoriteCard($favorite, $catalogResourceLocator, $allowedScopes),
@@ -56,7 +56,7 @@ final class ExtranetController extends AbstractController
         return $this->render('extranet/dashboard.html.twig', [
             'isAgentExtranet' => $isAgentExtranet,
             'extranetTitle' => $isAgentExtranet
-                ? 'Espace extranet agent'
+                ? 'Espace agent'
                 : ($isUsagerExtranet ? 'Espace extranet usager' : 'Espace extranet'),
             'requestSummary' => [
                 'favorites' => \count($favoriteCards),
