@@ -473,11 +473,21 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     .rdg-home--immersive .site-header.is-at-top .main-nav { gap: clamp(.55rem, 1.4vw, 1.45rem); }
 }
 
+.rdg-home--immersive .home-panorama--immersive {
+    --panorama-available-height: calc(100vh - var(--site-header-height));
+}
+
+@supports (height: 100dvh) {
+    .rdg-home--immersive .home-panorama--immersive {
+        --panorama-available-height: calc(100dvh - var(--site-header-height));
+    }
+}
+
 .home-panorama--immersive {
     position: relative;
     isolation: isolate;
     align-content: start;
-    min-height: var(--panorama-min-height);
+    min-height: max(var(--panorama-min-height), var(--panorama-available-height, 0px));
     padding-block-end: clamp(2.5rem, 3.3vw, 3.8rem);
     background: var(--panorama-background-color);
 }
@@ -585,7 +595,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     body.rdg-home--immersive .site-header .main-nav { background: #032924; }
     .home-panorama--immersive {
         --panorama-tablet-feder-width: min(var(--panorama-feder-width), 8rem);
-        min-height: 0;
+        min-height: max(0px, var(--panorama-available-height, 0px));
     }
     .home-panorama--immersive .home-panorama__editorial { padding-bottom: var(--panorama-padding-bottom); }
     .home-panorama--immersive .home-panorama__feder { width: var(--panorama-tablet-feder-width); }

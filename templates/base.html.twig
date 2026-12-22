@@ -631,6 +631,11 @@
                 applyMode();
                 updateDesktopOnScroll();
                 setHeaderHeightVar();
+
+                if (document.body.classList.contains('rdg-home--immersive') && typeof ResizeObserver === 'function') {
+                    const headerResizeObserver = new ResizeObserver(setHeaderHeightVar);
+                    headerResizeObserver.observe(header, { box: 'border-box' });
+                }
             })();
 
             (() => {
