@@ -538,7 +538,7 @@ body.rdg-home .site-header.is-at-top .main-nav__catalog-icon {
     transition: width var(--transition-fast), background-color var(--transition-fast);
 }
 
-.main-nav__link:hover {
+.main-nav__link:is(:hover, .is-active) {
     color: var(--color-text-default);
     background: rgba(var(--rdg-sky-rgb), 0.08);
 }
@@ -548,7 +548,7 @@ body.rdg-home .site-header.is-at-top .main-nav__catalog-icon {
     background: rgba(var(--rdg-sky-rgb), 0.08);
 }
 
-body.rdg-home .site-header.is-at-top .main-nav__link:hover,
+body.rdg-home .site-header.is-at-top .main-nav__link:is(:hover, .is-active),
 body.rdg-home .site-header.is-at-top .main-nav__icon-link:hover,
 body.rdg-home .site-header.is-at-top .main-nav__account-toggle:hover {
     color: var(--color-text-inverse);
@@ -6838,7 +6838,9 @@ tbody tr:hover {
         justify-content: center;
         min-height: 54px;
         height: 54px;
-        padding: 0;
+        --nav-link-padding-inline: 0.25rem;
+        padding: 0 var(--nav-link-padding-inline);
+        margin-inline: calc(-1 * var(--nav-link-padding-inline));
         font-size: 1rem;
         font-weight: 600;
         line-height: 1.1;
