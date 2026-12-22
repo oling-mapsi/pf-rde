@@ -535,7 +535,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     /* La pointe du logo Région dépasse à gauche du corps du bloc-marque. */
     padding-inline: calc(var(--feder-inset) * .78) calc(var(--feder-inset) * 2.15);
     border-radius: 1.15rem;
-    background: #f4f6f5;
+    background: rgb(244 246 245 / 80%);
 }
 
 .home-panorama--immersive .home-panorama__search form {
@@ -569,7 +569,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 }
 
 .home-panorama--immersive .home-panorama__theme:not(:hover, :focus-visible) {
-    background-color: color-mix(in srgb, var(--panorama-theme-background) 94%, transparent);
+    background-color: color-mix(in srgb, var(--panorama-theme-background) 88%, transparent);
 }
 
 .home-panorama--immersive .home-panorama__icon {
@@ -589,7 +589,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     }
     .home-panorama--immersive .home-panorama__editorial { padding-bottom: var(--panorama-padding-bottom); }
     .home-panorama--immersive .home-panorama__feder { width: var(--panorama-tablet-feder-width); }
-    .home-panorama--immersive .home-panorama__theme { padding-inline: .75rem; }
+    .home-panorama--immersive .home-panorama__theme { padding-inline: .6rem; }
 }
 
 @media (min-width: 48em) and (max-width: 63.99em) {
@@ -604,7 +604,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 @media (max-width: 47.99em) {
     .home-panorama--immersive .home-panorama__feder { width: min(var(--panorama-feder-width), 6.5rem); }
     .home-panorama--immersive .home-panorama__editorial { padding-top: max(var(--panorama-padding-top), 5.5rem); }
-    .home-panorama--immersive .home-panorama__themes { width: calc(100% - 2 * var(--panorama-padding-inline)); }
+    .home-panorama--immersive .home-panorama__themes { width: calc(100% - 2 * var(--panorama-padding-inline) - .75rem); }
     .home-panorama--immersive .home-panorama__photo--primary::after {
         background: linear-gradient(90deg, var(--panorama-background-color), color-mix(in srgb, var(--panorama-background-color) 76%, transparent) 66%, transparent);
     }
