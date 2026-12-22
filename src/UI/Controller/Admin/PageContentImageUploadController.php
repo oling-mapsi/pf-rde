@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\UI\Controller\Admin;
 
+use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -18,6 +21,42 @@ final class PageContentImageUploadController extends AbstractController
 {
     private const MAX_FILE_SIZE = 5_242_880;
     private const UPLOAD_DIRECTORY = '/uploads/content';
+
+    #[Route('/admin/pages/content-images', name: 'admin_page_content_image_library', methods: ['GET'])]
+    public function library(): JsonResponse
+    {
+        $images = [];
+        foreach ([self::UPLOAD_DIRECTORY => 'import', '/images' => 'site', '/uploads/data-sources' => 'catalogue'] as $directory => $source) {
+            $root = $this->getParameter('kernel.project_dir').'/public'.$directory;
+            if (!is_dir($root) || !is_readable($root)) {
+                continue;
+            }
+
+            $extensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+            if ($source === 'site') {
+                $extensions[] = 'svg';
+            }
+
+            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+            $collection = [];
+            foreach ($files as $file) {
+                if (!$file->isFile() || $file->isLink() || !in_array(strtolower($file->getExtension()), $extensions, true)) {
+                    continue;
+                }
+
+                $relativePath = substr($file->getPathname(), strlen($root) + 1);
+                if (str_contains('/'.$relativePath, '/.')) {
+                    continue;
+                }
+
+                $collection[] = $this->imageEntry($directory, $relativePath, $source);
+            }
+            usort($collection, static fn (array $a, array $b): int => strnatcasecmp($a['name'], $b['name']));
+            array_push($images, ...$collection);
+        }
+
+        return $this->json(['images' => $images], headers: ['Cache-Control' => 'private, no-store']);
+    }
 
     #[Route('/admin/pages/content-images', name: 'admin_page_content_image_upload', methods: ['POST'])]
     public function __invoke(Request $request): JsonResponse
@@ -68,7 +107,20 @@ final class PageContentImageUploadController extends AbstractController
             'location' => $url,
             'url' => $url,
             'href' => $url,
+            'image' => $this->imageEntry(self::UPLOAD_DIRECTORY, $filename, 'import'),
         ], Response::HTTP_CREATED);
+    }
+
+    /** @return array{url: string, name: string, source: string} */
+    private function imageEntry(string $directory, string $relativePath, string $source): array
+    {
+        $name = basename($relativePath);
+
+        return [
+            'url' => $directory.'/'.implode('/', array_map('rawurlencode', explode('/', $relativePath))),
+            'name' => $source === 'import' ? preg_replace('/-[0-9a-f]{12}(?=\.[^.]+$)/', '', $name) ?? $name : $name,
+            'source' => $source,
+        ];
     }
 
     private function extensionFromMimeType(string $mimeType): string

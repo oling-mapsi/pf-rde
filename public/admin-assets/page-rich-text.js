@@ -147,62 +147,192 @@
         }
     };
 
-    const createUploadHandler = (textarea) => {
-        return (blobInfo, progress) => new Promise((resolve, reject) => {
-            const file = blobInfo.blob();
-            if (!acceptedTypes.includes(file.type)) {
-                setUploadError(textarea, 'Formats acceptés : JPG, PNG, WebP ou GIF.');
-                reject({ message: 'Format non accepté', remove: true });
-                return;
+    const uploadImage = (textarea, file, filename, progress = () => {}) => new Promise((resolve, reject) => {
+        if (!acceptedTypes.includes(file.type)) {
+            reject(new Error('Formats acceptés : JPG, PNG, WebP ou GIF.'));
+            return;
+        }
+
+        if (file.size > maxSize) {
+            reject(new Error('L’image dépasse la taille maximale de 5 Mo.'));
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file, filename || 'image');
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', textarea.dataset.richTextUploadUrl, true);
+        xhr.setRequestHeader('X-CSRF-TOKEN', textarea.dataset.richTextUploadToken);
+
+        xhr.upload.addEventListener('progress', (event) => {
+            if (event.lengthComputable) {
+                progress((event.loaded / event.total) * 100);
             }
-
-            if (file.size > maxSize) {
-                setUploadError(textarea, 'L’image dépasse la taille maximale de 5 Mo.');
-                reject({ message: 'Image trop volumineuse', remove: true });
-                return;
-            }
-
-            clearUploadError(textarea);
-
-            const formData = new FormData();
-            formData.append('file', file, file.name || 'image');
-
-            const xhr = new XMLHttpRequest();
-            xhr.open('POST', textarea.dataset.richTextUploadUrl, true);
-            xhr.setRequestHeader('X-CSRF-TOKEN', textarea.dataset.richTextUploadToken);
-
-            xhr.upload.addEventListener('progress', (event) => {
-                if (event.lengthComputable) {
-                    progress((event.loaded / event.total) * 100);
-                }
-            });
-
-            xhr.addEventListener('load', () => {
-                let payload = {};
-                try {
-                    payload = JSON.parse(xhr.responseText);
-                } catch (error) {
-                    payload = {};
-                }
-
-                if (xhr.status >= 200 && xhr.status < 300 && payload.location) {
-                    resolve(payload.location);
-                    return;
-                }
-
-                const message = payload.error || 'Impossible d’envoyer cette image.';
-                setUploadError(textarea, message);
-                reject({ message, remove: true });
-            });
-
-            xhr.addEventListener('error', () => {
-                const message = 'Impossible d’envoyer cette image.';
-                setUploadError(textarea, message);
-                reject({ message, remove: true });
-            });
-
-            xhr.send(formData);
         });
+
+        const fallback = 'Impossible d’envoyer cette image.';
+        xhr.responseType = 'json';
+        xhr.addEventListener('load', () => {
+            const payload = xhr.response;
+            if (xhr.status >= 200 && xhr.status < 300 && payload?.location) {
+                resolve(payload);
+            } else {
+                reject(new Error(payload?.error || fallback));
+            }
+        });
+        xhr.addEventListener('error', () => reject(new Error(fallback)));
+        xhr.send(formData);
+    });
+
+    const createUploadHandler = (textarea) => async (blobInfo, progress) => {
+        clearUploadError(textarea);
+        try {
+            const result = await uploadImage(textarea, blobInfo.blob(), blobInfo.filename(), progress);
+            return result.location;
+        } catch (error) {
+            setUploadError(textarea, error.message);
+            throw { message: error.message, remove: true };
+        }
+    };
+
+    const openImageLibrary = (editor, textarea, pickImage) => {
+        const sourceNames = { import: 'Import', site: 'Site', catalogue: 'Catalogue' };
+        const normalize = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+        const request = new AbortController();
+        let images = [];
+        let selected = '';
+        let dialog;
+
+        const mountGallery = (panel) => {
+            const search = panel.querySelector('[data-image-search]');
+            const filter = panel.querySelector('[data-image-source]');
+            const upload = panel.querySelector('[data-image-upload]');
+            const grid = panel.querySelector('[data-image-grid]');
+            const status = panel.querySelector('[data-image-status]');
+
+            const render = () => {
+                const query = normalize(search.value.trim());
+                const results = images.filter((image) =>
+                    (!filter.value || image.source === filter.value) && normalize(image.name).includes(query)
+                );
+                if (!results.some((image) => image.url === selected)) selected = '';
+                dialog.setEnabled('insert-image', Boolean(selected));
+
+                grid.replaceChildren(...results.map((image) => {
+                    const tile = document.createElement('label');
+                    tile.className = 'rich-text-library__image';
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = 'rdg-library-image';
+                    radio.value = image.url;
+                    radio.checked = selected === image.url;
+                    const preview = document.createElement('img');
+                    preview.src = image.url;
+                    preview.alt = '';
+                    preview.loading = 'lazy';
+                    preview.decoding = 'async';
+                    const name = document.createElement('span');
+                    name.className = 'rich-text-library__name';
+                    name.textContent = image.name;
+                    name.title = image.name;
+                    const source = document.createElement('small');
+                    source.textContent = sourceNames[image.source];
+                    tile.append(radio, preview, name, source);
+
+                    return tile;
+                }));
+                status.textContent = results.length ? `${results.length} image${results.length > 1 ? 's' : ''}` : 'Aucune image trouvée.';
+            };
+
+            search.addEventListener('input', render);
+            filter.addEventListener('change', render);
+            grid.addEventListener('change', (event) => {
+                selected = event.target.value;
+                dialog.setEnabled('insert-image', true);
+            });
+
+            upload.addEventListener('change', async () => {
+                const file = upload.files[0];
+                if (!file) return;
+                upload.disabled = true;
+                status.textContent = 'Import en cours…';
+                try {
+                    const result = await uploadImage(textarea, file, file.name);
+                    if (request.signal.aborted) return;
+                    images.unshift(result.image);
+                    selected = result.image.url;
+                    search.value = '';
+                    filter.value = 'import';
+                    render();
+                    status.textContent = 'Image importée dans la bibliothèque.';
+                    grid.querySelector(':checked')?.focus();
+                } catch (error) {
+                    status.textContent = error.message;
+                } finally {
+                    upload.value = '';
+                    upload.disabled = false;
+                }
+            });
+
+            fetch(textarea.dataset.richTextLibraryUrl, { signal: request.signal })
+                .then((response) => {
+                    if (!response.ok) throw new Error();
+                    return response.json();
+                })
+                .then((payload) => {
+                    if (request.signal.aborted) return;
+                    images = payload.images;
+                    render();
+                })
+                .catch(() => {
+                    if (!request.signal.aborted) status.textContent = 'La bibliothèque n’a pas pu être chargée.';
+                })
+                .finally(() => {
+                    upload.disabled = false;
+                });
+        };
+
+        dialog = editor.windowManager.open({
+            title: 'Bibliothèque d’images',
+            size: 'large',
+            body: {
+                type: 'panel',
+                items: [
+                    {
+                        type: 'htmlpanel',
+                        html: `<div class="rich-text-library">
+                            <div class="rich-text-library__filters">
+                                <label>Rechercher une image <input type="search" data-image-search></label>
+                                <label>Source <select data-image-source>
+                                    <option value="">Toutes les images</option>
+                                    <option value="import">Images importées</option>
+                                    <option value="site">Images du site</option>
+                                    <option value="catalogue">Images du catalogue</option>
+                                </select></label>
+                                <label>Importer une image <input type="file" accept=".jpg,.jpeg,.png,.webp,.gif" data-image-upload disabled></label>
+                            </div>
+                            <p role="status" data-image-status>Chargement des images…</p>
+                            <div class="rich-text-library__grid" role="group" aria-label="Images de la bibliothèque" data-image-grid></div>
+                        </div>`,
+                        onInit: mountGallery,
+                    },
+                    { type: 'input', name: 'alt', label: 'Texte alternatif (facultatif)' },
+                ],
+            },
+            buttons: [
+                { type: 'cancel', text: 'Annuler' },
+                { type: 'submit', name: 'insert-image', text: 'Utiliser cette image', primary: true },
+            ],
+            onClose: () => request.abort(),
+            onSubmit: (api) => {
+                if (!selected) return;
+                const { alt = '' } = api.getData();
+                api.close();
+                pickImage(selected, alt.trim());
+            },
+        });
+        dialog.setEnabled('insert-image', false);
     };
 
     const initEditor = (textarea) => {
@@ -211,6 +341,8 @@
         }
 
         textarea.dataset.richTextReady = 'true';
+
+        const hasLibrary = Boolean(textarea.dataset.richTextLibraryUrl);
 
         window.tinymce.init({
             target: textarea,
@@ -222,7 +354,7 @@
             min_height: 560,
             menubar: 'file edit view insert format table tools help',
             plugins: 'advlist anchor autoresize charmap code fullscreen help image insertdatetime link lists media preview quickbars searchreplace table template visualblocks wordcount',
-            toolbar: 'undo redo | blocks styles | bold italic underline forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | image media link table template | hr charmap blockquote | code visualblocks fullscreen preview help',
+            toolbar: (hasLibrary ? 'rdgimagelibrary | ' : '') + 'undo redo | blocks styles | bold italic underline forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | image media link table template | hr charmap blockquote | code visualblocks fullscreen preview help',
             toolbar_sticky: true,
             contextmenu: 'link image table',
             object_resizing: 'img,table',
@@ -230,6 +362,13 @@
             images_file_types: 'jpg,jpeg,png,webp,gif',
             automatic_uploads: true,
             images_upload_handler: createUploadHandler(textarea),
+            ...(hasLibrary ? {
+                relative_urls: false,
+                file_picker_types: 'image',
+                file_picker_callback(callback) {
+                    openImageLibrary(this, textarea, (url, alt) => callback(url, alt ? { alt } : {}));
+                },
+            } : {}),
             image_title: true,
             image_caption: true,
             image_advtab: true,
@@ -261,6 +400,16 @@
             content_css: editorContentCss,
             content_style: 'body{padding:24px;background:var(--color-bg-default);}',
             setup: (editor) => {
+                if (hasLibrary) {
+                    editor.ui.registry.addButton('rdgimagelibrary', {
+                        text: 'Bibliothèque d’images',
+                        onAction: () => openImageLibrary(editor, textarea, (src, alt) => {
+                            editor.insertContent(editor.dom.createHTML('img', { src, alt }));
+                        }),
+                    });
+                }
+
+
                 editor.on('init', () => {
                     applyEditorColors(editor);
                     textarea.form?.addEventListener('submit', () => editor.save(), { once: false });

@@ -30,8 +30,8 @@ final class PageCrudController extends AbstractCrudController
     {
         return $assets
             ->addJsFile(Asset::new('/vendor/tinymce/tinymce.min.js')->onlyOnForms())
-            ->addCssFile(Asset::new('/admin-assets/page-rich-text.css?v=2')->onlyOnForms())
-            ->addJsFile(Asset::new('/admin-assets/page-rich-text.js?v=2')->onlyOnForms()->defer());
+            ->addCssFile(Asset::new('/admin-assets/page-rich-text.css?v=3')->onlyOnForms())
+            ->addJsFile(Asset::new('/admin-assets/page-rich-text.js?v=3')->onlyOnForms()->defer());
     }
 
     public function configureFields(string $pageName): iterable
@@ -43,6 +43,7 @@ final class PageCrudController extends AbstractCrudController
             ->hideOnIndex()
             ->setNumOfRows(24)
             ->setHelp('Éditeur avancé PF : tableaux, images redimensionnables et alignées, blocs éditoriaux, modèles de mise en page.')
+            ->setFormTypeOption('attr.data-rich-text-library-url', $this->generateUrl('admin_page_content_image_library'))
             ->setFormTypeOption('attr.data-rich-text-upload-url', $this->generateUrl('admin_page_content_image_upload'))
             ->setFormTypeOption('attr.data-rich-text-upload-token', (string) $this->csrfTokenManager->getToken('page_content_image_upload'))
             ->setFormTypeOption('attr.data-admin-rich-text', 'site');
