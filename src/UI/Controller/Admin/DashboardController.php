@@ -16,15 +16,46 @@ use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AdminDashboard(routePath: '/admin', routeName: 'admin_dashboard')]
 final class DashboardController extends AbstractDashboardController
 {
+    private const REQUEST_SEARCH_LISTS = [
+        'admin_dashboard_agent_request_index' => 'Demandes internes',
+        'admin_dashboard_external_resource_request_index' => 'Demandes externes',
+    ];
+
+    private const ADMIN_SEARCH_LISTS = [
+        'admin_dashboard_contact_message_index' => 'Messages contact',
+        'admin_dashboard_data_source_index' => 'Fiches du catalogue',
+        'admin_dashboard_catalog_object_index' => 'Objets de données',
+        'admin_dashboard_data_category_index' => 'Catégories de ressources',
+        'admin_dashboard_map_theme_index' => 'Thèmes cartothèque',
+    ];
+
+    public function __construct(private readonly RequestStack $requestStack)
+    {
+    }
+
     public function index(): Response
     {
-        return $this->render('admin/dashboard.html.twig');
+        $lists = self::REQUEST_SEARCH_LISTS + ($this->isGranted('ROLE_ADMIN') ? self::ADMIN_SEARCH_LISTS : []);
+        $parameters = $this->requestStack->getCurrentRequest()?->query;
+        $query = trim($parameters?->getString('query') ?? '');
+
+        if ($query !== '') {
+            $list = $parameters?->getString('list') ?? '';
+            if (!isset($lists[$list])) {
+                throw $this->createNotFoundException();
+            }
+
+            return $this->redirectToRoute($list, ['query' => $query]);
+        }
+
+        return $this->render('admin/dashboard.html.twig', ['searchLists' => $lists]);
     }
 
     #[Route('/admin/design/couleurs', name: 'admin_design_colors', methods: ['GET'])]
@@ -55,7 +86,7 @@ final class DashboardController extends AbstractDashboardController
     public function configureAssets(): Assets
     {
         return Assets::new()
-            ->addCssFile(Asset::new('/admin-assets/admin-standard.css?v=2'));
+            ->addCssFile(Asset::new('/admin-assets/admin-standard.css?v=3'));
     }
 
     #[Route('/admin/demandes/statistiques', name: 'admin_request_statistics', methods: ['GET'])]

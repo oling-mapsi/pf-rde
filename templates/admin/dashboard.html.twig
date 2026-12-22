@@ -2,6 +2,25 @@
 
 {% block content_title 'Tableau de bord SIG' %}
 
+{% block search_wrapper %}
+    <div class="content-search">
+        <form class="form-action-search" role="search" method="get" action="{{ path('admin_dashboard') }}">
+            <div class="form-group">
+                <div class="form-widget">
+                    <twig:ea:Icon name="internal:search" class="content-search-icon" />
+                    <select class="form-select form-select-sm dashboard-search-list" name="list" aria-label="Liste dans laquelle rechercher">
+                        {% for route, label in searchLists %}
+                            <option value="{{ route }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <input class="form-control" type="search" name="query" placeholder="Mot-clé ou numéro" aria-label="Mot-clé ou numéro à rechercher" required>
+                    <button type="submit" class="btn btn-primary btn-sm content-search-submit">Rechercher</button>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
 {% block main %}
     <div class="rdg-admin-page" data-controller="dashboard-refresh" data-dashboard-refresh-url-value="{{ path('api_dashboard_metrics') }}">
         <div class="rdg-admin-intro">

@@ -163,6 +163,13 @@
     padding: .25rem .55rem;
 }
 
+.content-top .content-search .dashboard-search-list {
+    width: auto;
+    max-width: 42%;
+    min-height: 0;
+    padding-block: .2rem;
+}
+
 .table.datagrid {
     width: 100%;
     margin: 0;
