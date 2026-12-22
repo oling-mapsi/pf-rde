@@ -5,3 +5,13 @@
     <link rel="stylesheet" href="{{ asset('styles/form-buttons.css') }}">
     {% include 'shared/_site_design_styles.html.twig' only %}
 {% endblock %}
+
+{% block header_logo %}
+    <a class="rdg-admin-brand" href="{{ path('app_home') }}">
+        <img src="{{ asset('images/logo-rdg.jpg') }}" width="451" height="408" alt="Accueil du portail SIG Routes de Guadeloupe">
+    </a>
+{% endblock %}
+
+{% block responsive_header_logo %}
+    {{ block('header_logo') }}
+{% endblock %}

@@ -53,8 +53,8 @@ final class AgentRequestCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setEntityLabelInSingular('Demande interne SIG')
-            ->setEntityLabelInPlural('Demandes internes SIG')
+            ->setEntityLabelInSingular('Demande interne')
+            ->setEntityLabelInPlural('Demandes internes')
             ->setDefaultSort(['submittedAt' => 'DESC'])
             ->setSearchFields(['requestNumber', 'title', 'description', 'requester.email', 'requester.displayName'])
             ->setPaginatorPageSize(30);

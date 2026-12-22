@@ -10,6 +10,16 @@
     --rdg-admin-shadow: 0 6px 20px rgba(31, 42, 68, .055);
 }
 
+.rdg-admin-brand img {
+    width: 44px;
+    max-width: 100%;
+    height: auto;
+}
+
+.responsive-header .rdg-admin-brand img {
+    width: 38px;
+}
+
 .content-wrapper,
 .content-wrapper * {
     box-sizing: border-box;

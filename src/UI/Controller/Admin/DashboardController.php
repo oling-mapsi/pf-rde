@@ -97,8 +97,7 @@ final class DashboardController extends AbstractDashboardController
         }
 
         yield MenuItem::section('Demandes');
-        yield MenuItem::linkTo(AgentRequestCrudController::class, 'Demandes de cartes', 'fa fa-clipboard-list');
-
+        yield MenuItem::linkTo(AgentRequestCrudController::class, 'Demandes internes', 'fa fa-clipboard-list');
         yield MenuItem::linkTo(ExternalResourceRequestCrudController::class, 'Demandes externes', 'fa fa-inbox');
         yield MenuItem::linkToRoute('Statistiques des demandes', 'fa fa-chart-column', 'admin_request_statistics');
 
