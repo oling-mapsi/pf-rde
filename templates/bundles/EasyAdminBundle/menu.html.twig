@@ -1,0 +1,6 @@
+{% extends '@!EasyAdmin/menu.html.twig' %}
+
+{% block menu_item %}
+    {% do menuItem.setExpanded(false) %}
+    {{ parent() }}
+{% endblock %}

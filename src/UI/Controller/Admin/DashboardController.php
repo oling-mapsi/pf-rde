@@ -80,6 +80,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Demandes');
         yield MenuItem::linkTo(AgentRequestCrudController::class, 'Demandes internes', 'fa fa-clipboard-list');
         yield MenuItem::linkTo(ExternalResourceRequestCrudController::class, 'Demandes externes', 'fa fa-inbox');
+        yield MenuItem::linkTo(ContactMessageCrudController::class, 'Messages contact', 'fa fa-envelope')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkToRoute('Statistiques des demandes', 'fa fa-chart-column', 'admin_request_statistics');
 
         if ($isAdmin) {
@@ -89,21 +90,24 @@ final class DashboardController extends AbstractDashboardController
             yield MenuItem::linkTo(DataCategoryCrudController::class, 'Catégories de ressources', 'fa fa-folder-tree');
             yield MenuItem::linkTo(MapThemeCrudController::class, 'Thèmes cartothèque', 'fa fa-tags');
 
-            yield MenuItem::section('Contenus');
-            yield MenuItem::linkToRoute('Page d’accueil · Hero et sections', 'fa fa-layer-group', 'admin_homepage_builder');
-            yield MenuItem::linkTo(PageCrudController::class, 'Pages', 'fa fa-file-lines');
-            yield MenuItem::linkTo(NewsCrudController::class, 'Actualités', 'fa fa-newspaper');
-            yield MenuItem::linkTo(ContactMessageCrudController::class, 'Messages contact', 'fa fa-envelope');
+            yield MenuItem::subMenu('Contenus', 'fa fa-file-lines')->setSubItems([
+                MenuItem::linkToRoute('Page d’accueil · Hero et sections', 'fa fa-layer-group', 'admin_homepage_builder'),
+                MenuItem::linkTo(PageCrudController::class, 'Pages', 'fa fa-file-lines'),
+                MenuItem::linkTo(NewsCrudController::class, 'Actualités', 'fa fa-newspaper'),
+            ]);
 
-            yield MenuItem::section('Design');
-            yield MenuItem::linkToRoute('Couleurs du site', 'fa fa-palette', 'admin_design_colors');
+            yield MenuItem::subMenu('Design', 'fa fa-palette')->setSubItems([
+                MenuItem::linkToRoute('Couleurs du site', 'fa fa-palette', 'admin_design_colors'),
+            ]);
 
-            yield MenuItem::section('Paramètres');
-            yield MenuItem::linkToRoute('Messagerie et notifications', 'fa fa-paper-plane', 'admin_mail_settings');
-            yield MenuItem::linkToRoute('Sécurité des formulaires', 'fa fa-shield-halved', 'admin_security_settings');
+            yield MenuItem::subMenu('Paramètres', 'fa fa-gear')->setSubItems([
+                MenuItem::linkToRoute('Messagerie et notifications', 'fa fa-paper-plane', 'admin_mail_settings'),
+                MenuItem::linkToRoute('Sécurité des formulaires', 'fa fa-shield-halved', 'admin_security_settings'),
+            ]);
 
-            yield MenuItem::section('Accès');
-            yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fa fa-users');
+            yield MenuItem::subMenu('Accès', 'fa fa-users')->setSubItems([
+                MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fa fa-users'),
+            ]);
         }
 
         yield MenuItem::linkToRoute('Retour au site', 'fa fa-home', 'app_home');
