@@ -111,12 +111,12 @@
                     <section class="catalog-workbench__results" aria-labelledby="catalog-results-title">
                         <div class="catalog-toolbar">
                             <div>
-                                <h2 id="catalog-results-title">Résultats</h2>
                                 <div class="catalog-toolbar__summary">
+                                    <h2 id="catalog-results-title">Résultats</h2>
                                     <p id="catalog-live-status" role="status">{{ catalog.total }} source{{ catalog.total > 1 ? 's' : '' }}</p>
-                                    <div id="catalog-top-pagination">
-                                        {% include 'public/catalog/_pagination.html.twig' with {catalog: catalog, query: query, position: 'top'} only %}
-                                    </div>
+                                </div>
+                                <div id="catalog-top-pagination">
+                                    {% include 'public/catalog/_pagination.html.twig' with {catalog: catalog, query: query, position: 'top'} only %}
                                 </div>
                             </div>
                             <div class="catalog-toolbar__controls">

@@ -221,9 +221,8 @@
 
 .catalog-toolbar__summary {
     display: flex;
-    align-items: center;
-    gap: .75rem;
-    margin-top: .18rem;
+    align-items: baseline;
+    gap: .65rem;
 }
 
 #catalog-top-pagination {
@@ -543,7 +542,7 @@
 }
 
 .catalog-pagination--top {
-    margin: 0;
+    margin: .18rem 0 0;
 }
 
 .catalog-pagination :is(a, [aria-disabled]) {
