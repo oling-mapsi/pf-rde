@@ -10437,7 +10437,7 @@ tbody tr:hover {
     flex-direction: column;
     align-items: start;
     overflow-wrap: anywhere;
-    padding: .75rem var(--home-service-gap) .5rem;
+    padding: .5rem var(--home-service-gap) .25rem;
 }
 
 .rdg-home .home-service + .home-service {
@@ -10908,6 +10908,8 @@ tbody tr:hover {
     }
 
     .rdg-home .home-editorial-section--latest_news .home-news-mini-card__media {
+        align-self: start;
+        width: 100%;
         aspect-ratio: 1.2;
     }
 }
