@@ -14,6 +14,7 @@
 {% set isAboutSection = normalizedSectionName == 'qui sommes-nous' or 'qui sommes-nous' in normalizedSectionTitle or 'qui sommes nous' in normalizedSectionTitle %}
 {% set hasFeature = section.layout in ['feature', 'banner'] and (section.body or section.imagePath) %}
 {% set isInstitutionalFeature = hasFeature and (isAboutSection or section.type == 'sponsor') %}
+{% set logoSide = section.editorialLogoSide|default(isAboutSection ? 'right' : 'left') %}
 {% set isServiceDirectory = section.type == 'request_gateway' and not hasFeature %}
 {% set isEditorialSection = section.backgroundStyle != 'kpi' and (section.type == 'latest_news' or isServiceDirectory or isInstitutionalFeature) %}
 {% set sectionClass = section.backgroundStyle == 'kpi'
@@ -21,7 +22,7 @@
     : 'home-dynamic-section home-dynamic-section--' ~ section.backgroundStyle ~ ' home-dynamic-section--' ~ section.type ~ ' home-dynamic-section--layout-' ~ section.layout ~ (isVisualHighlightSection ? ' home-dynamic-section--visual-highlights' : '') ~ (isSigSection ? ' home-dynamic-section--sig' : '') ~ (isAboutSection ? ' home-dynamic-section--about' : '') %}
 
 <section
-    class="{{ isEditorialSection ? 'home-editorial-section home-editorial-section--' ~ (isInstitutionalFeature and isAboutSection ? 'about' : section.type) ~ ' home-editorial-section--' ~ section.backgroundStyle : sectionClass }}"
+    class="{{ isEditorialSection ? 'home-editorial-section home-editorial-section--' ~ (isInstitutionalFeature and isAboutSection ? 'about' : section.type) ~ ' home-editorial-section--' ~ section.backgroundStyle ~ (isInstitutionalFeature ? ' home-editorial-section--logo-' ~ logoSide : '') : sectionClass }}"
     aria-labelledby="{{ sectionId }}-title"
     data-home-section-type="{{ section.type }}"
     data-home-section-layout="{{ section.layout }}"
@@ -84,23 +85,15 @@
         {% elseif section.type == 'request_gateway' %}
             <div class="home-service-list">
                 {% for item in section.items %}
-                    {% set serviceAccent = item.accent|default('blue') %}
-                    {% set serviceColors = [] %}
-                    {% for field, property in {color: '--home-service-primary-color', secondaryColor: '--home-service-secondary-color'} %}
-                        {% set value = item[field]|default('') %}
-                        {% if value matches '/^#[a-fA-F0-9]{6}$/' %}
-                            {% set serviceColors = serviceColors|merge([property ~ ': ' ~ value]) %}
-                        {% endif %}
-                    {% endfor %}
-                    <article class="home-service home-service--{{ serviceAccent }}"{% if serviceColors %} style="{{ serviceColors|join('; ') }}"{% endif %}>
-                        <span class="home-service__symbol" aria-hidden="true">
-                            {% include 'public/home/_quick_icon.html.twig' with { icon: item.icon|default('map') } only %}
-                        </span>
-                        <div class="home-service__content">
+                    <article class="home-service">
+                        <div class="home-service__heading">
+                            <span class="home-service__symbol" aria-hidden="true">
+                                {% include 'public/home/_quick_icon.html.twig' with { icon: item.icon|default('map') } only %}
+                            </span>
                             <h3>{{ item.title }}</h3>
-                            <p>{{ item.text }}</p>
-                            <a class="rdg-action-link" href="{{ item.url }}"><span>{{ item.label }}</span></a>
                         </div>
+                        <p>{{ item.text }}</p>
+                        <a class="rdg-action-link" href="{{ item.url }}"><span>{{ item.label }}</span></a>
                     </article>
                 {% endfor %}
             </div>
@@ -150,7 +143,7 @@
                 <div class="notice notice-info">Aucun contenu publié pour cette section.</div>
             {% else %}
                 {% if section.type == 'latest_news' %}
-                    {% include 'public/news/_shelf.html.twig' with {items: section.items} only %}
+                    {% include 'public/news/_shelf.html.twig' with {items: section.items, showFeaturedLabel: not isEditorialSection} only %}
                 {% else %}
                     <div class="grid grid-3 home-section-grid">
                         {% for item in section.items %}

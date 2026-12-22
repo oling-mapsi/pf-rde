@@ -223,6 +223,9 @@ final class HomepageQueryService
             $items = $featuredHeroItems;
         }
 
+        $presentation = $filters['presentation'] ?? [];
+        $logoSide = $presentation['logoSide'] ?? null;
+
         $viewModel = [
             'id' => $section->getId(),
             'name' => $section->getName(),
@@ -235,7 +238,8 @@ final class HomepageQueryService
             'ctaUrl' => $section->getCtaUrl(),
             'layout' => $section->getLayout(),
             'backgroundStyle' => $section->getBackgroundStyle(),
-            'editorialStyles' => $this->buildEditorialStyles($filters['presentation'] ?? []),
+            'editorialStyles' => $this->buildEditorialStyles($presentation),
+            'editorialLogoSide' => \in_array($logoSide, ['left', 'right'], true) ? $logoSide : null,
             'items' => $items,
         ];
 
@@ -269,7 +273,6 @@ final class HomepageQueryService
             'textColor' => 'text-color',
             'accentColor' => 'accent',
             'iconColor' => 'icon-color',
-            'motifColor' => 'motif-color',
             'cardBorderColor' => 'card-border',
         ] as $key => $property) {
             $value = $presentation[$key] ?? null;
@@ -278,19 +281,8 @@ final class HomepageQueryService
             }
         }
 
-        foreach (['motifOpacity' => 'motif-opacity', 'motifX' => 'motif-x', 'motifY' => 'motif-y'] as $key => $property) {
-            $value = filter_var($presentation[$key] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 100]]);
-            if ($value !== false) {
-                $styles['--home-editorial-'.$property] = $value.'%';
-            }
-        }
-
-        if (\is_bool($presentation['motifEnabled'] ?? null)) {
-            $styles['--home-editorial-motif-display'] = $presentation['motifEnabled'] ? 'block' : 'none';
-        }
-
-        if (\is_bool($presentation['cardShadow'] ?? null)) {
-            $styles['--home-editorial-card-shadow'] = $presentation['cardShadow'] ? '0 .35rem .8rem rgb(15 62 91 / 12%)' : 'none';
+        if (\is_bool($presentation['dividersEnabled'] ?? null)) {
+            $styles['--home-editorial-divider-width'] = $presentation['dividersEnabled'] ? '1px' : '0px';
         }
 
         return $styles;
