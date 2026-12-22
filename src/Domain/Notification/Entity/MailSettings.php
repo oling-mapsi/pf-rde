@@ -18,6 +18,8 @@ class MailSettings
     use IdentifierTrait;
     use TimestampableTrait;
 
+    public const DEFAULT_REQUEST_RESPONSE_DELAY_HOURS = 72;
+
     #[ORM\Column(options: ['default' => true])]
     private bool $enabled = true;
 
@@ -53,6 +55,12 @@ class MailSettings
 
     #[ORM\Column(options: ['default' => true])]
     private bool $requestAcknowledgementsEnabled = true;
+
+    #[ORM\Column(options: ['default' => self::DEFAULT_REQUEST_RESPONSE_DELAY_HOURS])]
+    private int $requestResponseDelayHours = self::DEFAULT_REQUEST_RESPONSE_DELAY_HOURS;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $requestResponseDelayVisible = false;
 
     #[ORM\Column(options: ['default' => true])]
     private bool $serviceNotificationsEnabled = true;
@@ -102,6 +110,27 @@ class MailSettings
     public function setContactAcknowledgementEnabled(bool $value): static { $this->contactAcknowledgementEnabled = $value; return $this; }
     public function isRequestAcknowledgementsEnabled(): bool { return $this->requestAcknowledgementsEnabled; }
     public function setRequestAcknowledgementsEnabled(bool $value): static { $this->requestAcknowledgementsEnabled = $value; return $this; }
+
+    public function getRequestResponseDelayHours(): int
+    {
+        return $this->requestResponseDelayHours;
+    }
+
+    public function setRequestResponseDelayHours(int $hours): void
+    {
+        $this->requestResponseDelayHours = $hours;
+    }
+
+    public function isRequestResponseDelayVisible(): bool
+    {
+        return $this->requestResponseDelayVisible;
+    }
+
+    public function setRequestResponseDelayVisible(bool $visible): void
+    {
+        $this->requestResponseDelayVisible = $visible;
+    }
+
     public function isServiceNotificationsEnabled(): bool { return $this->serviceNotificationsEnabled; }
     public function setServiceNotificationsEnabled(bool $value): static { $this->serviceNotificationsEnabled = $value; return $this; }
     public function isStatusNotificationsEnabled(): bool { return $this->statusNotificationsEnabled; }

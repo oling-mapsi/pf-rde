@@ -1,0 +1,15 @@
+Bonjour,
+
+Votre demande a été enregistrée avec succès.
+
+Référence : {{ request.requestNumber }}
+Date de réception : {{ request.submittedAt|date('d/m/Y à H:i', 'America/Guadeloupe') }} (heure de Guadeloupe)
+Statut : {{ request.statusLabel }}
+{% if responseDelayHours is not null %}
+Délai de réponse : {{ responseDelayHours }} {{ responseDelayHours == 1 ? 'heure ouvrée' : 'heures ouvrées' }}
+{% endif %}
+
+Notre équipe reviendra vers vous dans les meilleurs délais.
+
+Cordialement,
+Routes de Guadeloupe

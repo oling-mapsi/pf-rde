@@ -9,6 +9,7 @@ use App\Domain\Notification\Entity\MailSettings;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -45,6 +46,17 @@ final class MailSettingsType extends AbstractType
             ->add('adminRecipients', TextareaType::class, ['label' => 'Notifications administratives', 'required' => false, 'constraints' => [$recipientConstraint]])
             ->add('contactAcknowledgementEnabled', CheckboxType::class, ['label' => 'Accusé de réception des contacts', 'required' => false])
             ->add('requestAcknowledgementsEnabled', CheckboxType::class, ['label' => 'Accusés de réception des demandes', 'required' => false])
+            ->add('requestResponseDelayHours', IntegerType::class, [
+                'label' => 'Délai de réponse annoncé (heures ouvrées)',
+                'empty_data' => (string) MailSettings::DEFAULT_REQUEST_RESPONSE_DELAY_HOURS,
+                'constraints' => [new Assert\Range(min: 1, max: 2147483647)],
+                'help' => 'Délai de réponse du service. La production des cartes et des données suit son propre calendrier.',
+            ])
+            ->add('requestResponseDelayVisible', CheckboxType::class, [
+                'label' => 'Afficher le délai de réponse dans les accusés de réception',
+                'required' => false,
+                'help' => 'À activer après validation du délai par Routes de Guadeloupe.',
+            ])
             ->add('serviceNotificationsEnabled', CheckboxType::class, ['label' => 'Notifications aux services destinataires', 'required' => false])
             ->add('statusNotificationsEnabled', CheckboxType::class, ['label' => 'Notifications de suivi des demandes', 'required' => false])
             ->add('registrationAdminNotificationEnabled', CheckboxType::class, ['label' => 'Notification administrative des inscriptions', 'required' => false]);

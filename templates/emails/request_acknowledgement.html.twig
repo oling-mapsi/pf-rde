@@ -1,0 +1,17 @@
+{% extends 'emails/_layout.html.twig' %}
+
+{% block content %}
+    <h1>Confirmation de réception de votre demande SIG</h1>
+    <p>Bonjour,</p>
+    <p>Votre demande a été enregistrée avec succès.</p>
+    <div class="meta">
+        <strong>Référence :</strong> {{ request.requestNumber }}<br>
+        <strong>Date de réception :</strong> {{ request.submittedAt|date('d/m/Y à H:i', 'America/Guadeloupe') }} (heure de Guadeloupe)<br>
+        <strong>Statut :</strong> {{ request.statusLabel }}
+        {% if responseDelayHours is not null %}
+            <br><strong>Délai de réponse :</strong> {{ responseDelayHours }} {{ responseDelayHours == 1 ? 'heure ouvrée' : 'heures ouvrées' }}
+        {% endif %}
+    </div>
+    <p>Notre équipe reviendra vers vous dans les meilleurs délais.</p>
+    <p>Cordialement,<br>Routes de Guadeloupe</p>
+{% endblock %}

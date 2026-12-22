@@ -10,6 +10,7 @@ use App\Domain\Access\Entity\User;
 use App\Domain\Agent\Entity\AgentRequest;
 use App\Domain\Content\Entity\ContactMessage;
 use App\Domain\Notification\Entity\MailNotification;
+use App\Domain\Notification\Entity\MailSettings;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -78,7 +79,10 @@ final class MailOutboxProcessor
             if (!$this->configuration->isEnabled($settings)) {
                 throw new \RuntimeException('Messagerie désactivée par la configuration effective.');
             }
-            $email = $this->buildEmail($notification);
+            if (parse_url($this->configuration->mailerDsn(), PHP_URL_SCHEME) === 'null') {
+                throw new \RuntimeException('Transport nul configuré. Aucun email remis à un serveur SMTP.');
+            }
+            $email = $this->buildEmail($notification, $settings);
             $email->from(new Address($this->configuration->fromEmail($settings), $this->configuration->fromName($settings)));
             if ($this->configuration->replyToEmail($settings)) {
                 $email->replyTo($this->configuration->replyToEmail($settings));
@@ -136,13 +140,14 @@ final class MailOutboxProcessor
         );
     }
 
-    private function buildEmail(MailNotification $notification): TemplatedEmail
+    private function buildEmail(MailNotification $notification, MailSettings $settings): TemplatedEmail
     {
         $context = [
             'portalUrl' => $this->router->generate('app_home', [], UrlGeneratorInterface::ABSOLUTE_URL),
             'privateUrl' => $this->router->generate('app_private_home', [], UrlGeneratorInterface::ABSOLUTE_URL),
             'contactEmail' => $this->configuration->contactAddress(),
             'adminUrl' => $this->router->generate('admin_dashboard', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'responseDelayHours' => $settings->isRequestResponseDelayVisible() ? $settings->getRequestResponseDelayHours() : null,
         ];
         [$htmlTemplate, $textTemplate] = match ($notification->getEventType()) {
             MailNotificationService::CONTACT_ACK => $this->contactTemplates($notification, $context, false),
@@ -184,7 +189,7 @@ final class MailOutboxProcessor
         $context['request'] = $this->find(ExternalResourceRequest::class, $notification);
         return $service
             ? ['emails/external_request_service_notification.html.twig', 'emails/external_request_service_notification.txt.twig']
-            : ['emails/external_request_submitted.html.twig', 'emails/external_request_submitted.txt.twig'];
+            : ['emails/request_acknowledgement.html.twig', 'emails/request_acknowledgement.txt.twig'];
     }
 
     /** @param array<string, mixed> $context @return array{string, string} */
@@ -193,7 +198,7 @@ final class MailOutboxProcessor
         $context['request'] = $this->find(AgentRequest::class, $notification);
         return $service
             ? ['emails/agent_request_service_notification.html.twig', 'emails/agent_request_service_notification.txt.twig']
-            : ['emails/agent_request_submitted.html.twig', 'emails/agent_request_submitted.txt.twig'];
+            : ['emails/request_acknowledgement.html.twig', 'emails/request_acknowledgement.txt.twig'];
     }
 
     /** @param array<string, mixed> $context @return array{string, string} */

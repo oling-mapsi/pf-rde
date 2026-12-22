@@ -1,4 +1,0 @@
-{% extends 'emails/_layout.html.twig' %}{% block content %}
-<h1>Demande interne enregistrée</h1><p>Bonjour {{ request.requester.displayName }},</p><p>Votre demande interne SIG a bien été enregistrée.</p>
-<div class="meta"><strong>Référence :</strong> {{ request.requestNumber }}<br><strong>Objet :</strong> {{ request.title }}<br><strong>Nature :</strong> {{ request.requestKindLabel }}<br><strong>Statut :</strong> {{ request.statusLabel }}</div>
-<p>Vous pouvez suivre son traitement depuis votre espace sécurisé.</p><p><a class="button" href="{{ privateUrl }}">Accéder à mon espace</a></p>{% endblock %}

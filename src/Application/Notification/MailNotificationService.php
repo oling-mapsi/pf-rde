@@ -14,6 +14,8 @@ use Symfony\Component\Uid\Uuid;
 
 final class MailNotificationService
 {
+    private const REQUEST_ACK_SUBJECT = 'Confirmation de réception de votre demande SIG';
+
     public const CONTACT_ACK = 'contact_acknowledgement';
     public const CONTACT_SERVICE = 'contact_service_notification';
     public const EXTERNAL_ACK = 'external_request_acknowledgement';
@@ -81,7 +83,7 @@ final class MailNotificationService
                 $request->getRequestNumber(),
                 $request->getEmail(),
                 $request->getRequesterDisplayName(),
-                sprintf('Confirmation de votre demande %s', $request->getRequestNumber()),
+                self::REQUEST_ACK_SUBJECT,
             );
         }
         if ($settings->isServiceNotificationsEnabled()) {
@@ -117,7 +119,7 @@ final class MailNotificationService
                 $request->getRequestNumber(),
                 $requester->getEmail(),
                 $requester->getDisplayName(),
-                sprintf('Confirmation de votre demande interne %s', $request->getRequestNumber()),
+                self::REQUEST_ACK_SUBJECT,
             );
         }
         if ($settings->isServiceNotificationsEnabled()) {
