@@ -37,7 +37,7 @@
                     {% if section.intro %}<p>{{ section.intro }}</p>{% endif %}
                 </div>
                 {% if newsArchiveInHeading and section.ctaLabel and section.ctaUrl %}
-                    <a class="home-news-archive" href="{{ section.ctaUrl }}">{{ section.ctaLabel }} <span aria-hidden="true">→</span></a>
+                    <a class="rdg-action-link home-news-archive" href="{{ section.ctaUrl }}"><span>{{ section.ctaLabel }}</span></a>
                 {% endif %}
             </header>
         {% elseif section.backgroundStyle != 'kpi' %}
@@ -71,7 +71,7 @@
                         {{ section.body|raw }}
                     {% endif %}
                     {% if section.ctaLabel and section.ctaUrl %}
-                        <p class="{{ isInstitutionalFeature ? 'home-institution__action' : 'home-section-cta' }}"><a class="{{ isInstitutionalFeature ? 'home-editorial-link' : 'btn btn-primary' }}" href="{{ section.ctaUrl }}">{{ section.ctaLabel }}</a></p>
+                        <p class="{{ isInstitutionalFeature ? 'home-institution__action' : 'home-section-cta' }}"><a class="{{ isInstitutionalFeature ? 'rdg-action-link' : 'btn btn-primary' }}" href="{{ section.ctaUrl }}"><span>{{ section.ctaLabel }}</span></a></p>
                     {% endif %}
                 </div>
                 {% if section.imagePath and isInstitutionalFeature %}
@@ -93,7 +93,7 @@
                         <div class="home-service__content">
                             <h3>{{ item.title }}</h3>
                             <p>{{ item.text }}</p>
-                            <a class="home-editorial-link" href="{{ item.url }}"><span>{{ item.label }}</span></a>
+                            <a class="rdg-action-link" href="{{ item.url }}"><span>{{ item.label }}</span></a>
                         </div>
                     </article>
                 {% endfor %}
