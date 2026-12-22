@@ -14,13 +14,17 @@
 }
 
 .ea-icon-choice__preview {
-    flex: 0 0 1.25rem;
-    color: var(--color-link);
+    display: inline-block;
+    width: 1.5rem;
+    height: 1.5rem;
+    vertical-align: middle;
+    color: var(--link-color, currentColor);
 }
 
 .ea-icon-choice__preview svg {
     display: block;
     width: 100%;
+    height: 100%;
 }
 
 .ea-icon-choice--empty {

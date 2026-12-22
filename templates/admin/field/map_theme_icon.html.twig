@@ -1,6 +1,4 @@
-<span class="ea-icon-choice">
-    <span class="ea-icon-choice__preview" aria-hidden="true">
-        {% include 'public/home/_quick_icon.html.twig' with { icon: field.value } only %}
-    </span>
-    <span>{{ include('@EasyAdmin/crud/field/choice.html.twig') }}</span>
+{% set iconLabel = field.formattedValue|trans|striptags %}
+<span class="ea-icon-choice__preview" role="img" aria-label="{{ iconLabel }}" title="{{ iconLabel }}">
+    {% include 'public/home/_quick_icon.html.twig' with { icon: field.value } only %}
 </span>

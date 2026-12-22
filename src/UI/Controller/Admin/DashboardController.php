@@ -55,7 +55,7 @@ final class DashboardController extends AbstractDashboardController
     public function configureAssets(): Assets
     {
         return Assets::new()
-            ->addCssFile(Asset::new('/admin-assets/admin-standard.css'));
+            ->addCssFile(Asset::new('/admin-assets/admin-standard.css?v=2'));
     }
 
     #[Route('/admin/demandes/statistiques', name: 'admin_request_statistics', methods: ['GET'])]
