@@ -10971,6 +10971,8 @@ tbody tr:hover {
     .home-news-shelf .home-news-mini-card { grid-template-columns: clamp(5rem, 24vw, 11rem) minmax(0, 1fr); }
 }
 
+.news-index-grid .home-news-mini-card { grid-template-columns: minmax(0, 1fr); }
+
 /* Étagère d’actualités de l’accueil, avec une place pour chaque publication configurée. */
 .rdg-home .home-editorial-section .home-news-shelf {
     gap: clamp(1.2rem, 1.8vw, 1.8rem);

@@ -1,11 +1,14 @@
 {% set headingTag = headingTag|default('h3') %}
 {% set previewImages = previewImages|default({}) %}
+{% set hideMiniImages = hideMiniImages|default(false) %}
 
 <div class="home-news-shelf">
     {% for item in items %}
-        {% set fallbackImage = loop.first ? 'images/rdg-route-aerienne.webp' : (loop.index is even ? 'images/rdg-travaux-route.jpg' : 'images/rdg-siege.jpg') %}
-        {% set imagePath = previewImages[item.slug]|default(item.coverImagePath) ?: fallbackImage %}
-        {% set imageUrl = imagePath starts with '/' or imagePath starts with 'http://' or imagePath starts with 'https://' ? imagePath : asset(imagePath) %}
+        {% if loop.first or not hideMiniImages %}
+            {% set fallbackImage = loop.first ? 'images/rdg-route-aerienne.webp' : (loop.index is even ? 'images/rdg-travaux-route.jpg' : 'images/rdg-siege.jpg') %}
+            {% set imagePath = previewImages[item.slug]|default(item.coverImagePath) ?: fallbackImage %}
+            {% set imageUrl = imagePath starts with '/' or imagePath starts with 'http://' or imagePath starts with 'https://' ? imagePath : asset(imagePath) %}
+        {% endif %}
         {% set articleUrl = path('app_content_news_show', {slug: item.slug}) %}
         {% set excerptLength = loop.first ? 260 : 120 %}
         {% set bodyText = item.body|striptags %}
@@ -29,9 +32,11 @@
             {% if not loop.last %}<div class="home-news-rail">{% endif %}
         {% else %}
             <article class="home-news-mini-card">
-                <a class="home-news-mini-card__media" href="{{ articleUrl }}" aria-hidden="true" tabindex="-1">
-                    <img class="home-news-mini-card__image" src="{{ imageUrl }}" alt="">
-                </a>
+                {% if not hideMiniImages %}
+                    <a class="home-news-mini-card__media" href="{{ articleUrl }}" aria-hidden="true" tabindex="-1">
+                        <img class="home-news-mini-card__image" src="{{ imageUrl }}" alt="">
+                    </a>
+                {% endif %}
                 <div class="home-news-mini-card__body">
                     <p class="home-news-mini-card__meta">{{ item.publishedAt ? item.publishedAt|date('d/m/Y') : 'Brouillon' }}</p>
                     <{{ headingTag }} class="home-news-mini-card__title"><a href="{{ articleUrl }}">{{ item.title }}</a></{{ headingTag }}>
