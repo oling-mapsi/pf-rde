@@ -49,7 +49,7 @@
     {% if homepageHero.themesEnabled and homeHeroThemes is not empty %}
         <nav class="home-panorama__themes" aria-label="Thématiques du catalogue">
             {% for theme in homeHeroThemes %}
-                <a class="home-panorama__theme" href="{{ theme.url }}" style="--theme-color: {{ theme.color }}; --theme-ink: {{ theme_icon_ink(theme.color) }};">
+                <a class="home-panorama__theme" href="{{ theme.url }}" style="--theme-color: {{ theme.color }}; --theme-ink: {{ theme.iconColor ?? theme_icon_ink(theme.color) }};">
                     <span class="home-panorama__icon" aria-hidden="true">{% include 'public/home/_quick_icon.html.twig' with { icon: theme.icon|default('map') } only %}</span>
                     <span>{{ theme.title }}</span>
                 </a>

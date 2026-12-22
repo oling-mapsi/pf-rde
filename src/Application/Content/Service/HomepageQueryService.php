@@ -116,7 +116,7 @@ final class HomepageQueryService
         ];
     }
 
-    /** @return list<array{title: string, url: string, label: string, icon: string, color: string, accent: string}> */
+    /** @return list<array{title: string, url: string, label: string, icon: string, color: string, iconColor: ?string, accent: string}> */
     public function buildHeroThemeItems(?HomepageContent $homepage): array
     {
         $items = $this->buildFeaturedThemeHeroItems();
@@ -292,7 +292,7 @@ final class HomepageQueryService
         ];
     }
 
-    /** @return list<array{title: string, url: string, label: string, icon: string, color: string, accent: string}> */
+    /** @return list<array{title: string, url: string, label: string, icon: string, color: string, iconColor: ?string, accent: string}> */
     private function buildFeaturedThemeHeroItems(?int $limit = null): array
     {
         $themes = $this->taxonomyTermRepository->findFeaturedMapThemes($limit);
@@ -312,6 +312,7 @@ final class HomepageQueryService
                 'label' => sprintf('Filtrer le catalogue sur le thème %s', $themeName),
                 'icon' => $theme->getIconKey(),
                 'color' => $theme->getColorHex(),
+                'iconColor' => $theme->getIconColorHex(),
                 'accent' => $fallbackAccents[$index % \count($fallbackAccents)],
             ];
         }
@@ -334,6 +335,7 @@ final class HomepageQueryService
                 'label' => sprintf('Filtrer le catalogue sur le thème %s', $themeName),
                 'icon' => $fallbackIcons[$index % \count($fallbackIcons)],
                 'color' => $fallbackColors[$index % \count($fallbackColors)],
+                'iconColor' => null,
                 'accent' => $fallbackAccents[$index % \count($fallbackAccents)],
             ];
         }

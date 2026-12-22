@@ -100,3 +100,21 @@
 }
 
 .ds-theme-preview__icon svg { width: 2rem; height: 2rem; }
+
+.ds-theme-color-picker:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-block: .35rem;
+}
+
+.ds-theme-color-picker input[type="color"] {
+    flex: 0 0 2.75rem;
+    width: 2.75rem;
+    height: 2rem;
+    padding: .15rem;
+    border: 1px solid var(--rdg-admin-input-border);
+    border-radius: .35rem;
+    background: var(--rdg-admin-surface);
+    cursor: pointer;
+}

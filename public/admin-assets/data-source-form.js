@@ -3,7 +3,8 @@
     const iconSelect = document.querySelector('[data-icon-selector], [data-icon-selector="true"]');
     const guideBox = document.querySelector('[data-source-guide]');
     const iconPreview = document.querySelector('[data-icon-preview]');
-    const themeColor = document.querySelector('[data-theme-color]');
+    const themeColors = new Map(Array.from(document.querySelectorAll('input[data-theme-color]'), node => [node.dataset.themeColor, node]));
+    const themePickers = new Map(Array.from(document.querySelectorAll('[data-theme-picker]'), node => [node.dataset.themePicker, node]));
     const themeLabel = document.getElementById('TaxonomyTerm_label');
     const silhouettes = new Map(Array.from(document.querySelectorAll('template[data-icon-silhouette]'), node => [node.dataset.iconSilhouette, node.innerHTML]));
     const fieldRows = Array.from(document.querySelectorAll('[data-source-types]'));
@@ -226,19 +227,32 @@
         });
     }
 
+    function normalizeThemeColor(value) {
+        const hex = (value || '').trim().replace(/^#/, '');
+        return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex.toLowerCase()}` : null;
+    }
+
     function updateIconPreview() {
         if (!(iconSelect instanceof HTMLSelectElement) || !(iconPreview instanceof HTMLElement)) {
             return;
         }
 
         const iconKey = iconSelect.value;
-        if (themeColor) {
-            const color = /^#[0-9a-f]{6}$/i.test(themeColor.value) ? themeColor.value : '#3CB4DF';
+        if (themeColors.has('background')) {
+            const color = normalizeThemeColor(themeColors.get('background').value) ?? '#3cb4df';
             const channels = color.slice(1).match(/../g).map(hex => {
                 const channel = parseInt(hex, 16) / 255;
                 return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
             });
-            const ink = channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722 >= .179 ? '#000' : '#fff';
+            const autoInk = channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722 >= .179 ? '#000000' : '#ffffff';
+            const ink = normalizeThemeColor(themeColors.get('icon')?.value) ?? autoInk;
+            for (const [kind, controls] of themePickers) {
+                const picker = controls.querySelector('input[type="color"]');
+                const displayed = kind === 'background' ? color : ink;
+                if (picker.value !== displayed) {
+                    picker.value = displayed;
+                }
+            }
             iconPreview.innerHTML = `<span class="ds-theme-preview__icon" aria-hidden="true" style="background:${color};color:${ink}">${renderIcon(iconKey || 'map')}</span><span>${escapeHtml(themeLabel?.value || 'Nom de la thématique')}</span>`;
             return;
         }
@@ -275,7 +289,24 @@
             window.addEventListener('load', enhanceIconSelector, {once: true});
         }
     }
-    themeColor?.addEventListener('input', updateIconPreview);
+    for (const [kind, field] of themeColors) {
+        field.addEventListener('input', updateIconPreview);
+        const controls = themePickers.get(kind);
+        if (controls) {
+            const picker = controls.querySelector('input[type="color"]');
+            const applyPicker = () => {
+                field.value = picker.value;
+                updateIconPreview();
+            };
+            picker.addEventListener('input', applyPicker);
+            picker.addEventListener('change', applyPicker);
+            controls.querySelector('[data-theme-color-reset]').addEventListener('click', () => {
+                field.value = '';
+                updateIconPreview();
+            });
+            controls.hidden = false;
+        }
+    }
     themeLabel?.addEventListener('input', updateIconPreview);
 
     refresh();

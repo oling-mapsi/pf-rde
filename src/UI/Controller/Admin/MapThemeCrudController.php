@@ -42,8 +42,8 @@ final class MapThemeCrudController extends AbstractCrudController
     {
         return $assets
             ->addCssFile(Asset::new('/admin-assets/icon-reference.css?v=2'))
-            ->addCssFile(Asset::new('/admin-assets/data-source-form.css')->onlyOnForms())
-            ->addJsFile(Asset::new('/admin-assets/data-source-form.js')->onlyOnForms()->defer());
+            ->addCssFile(Asset::new('/admin-assets/data-source-form.css?v=2')->onlyOnForms())
+            ->addJsFile(Asset::new('/admin-assets/data-source-form.js?v=2')->onlyOnForms()->defer());
     }
 
     public static function getEntityFqcn(): string
@@ -94,13 +94,27 @@ final class MapThemeCrudController extends AbstractCrudController
                     htmlspecialchars($color, \ENT_QUOTES)
                 ), 'UTF-8');
             });
-        yield TextField::new('colorHex', 'Couleur de fond')
+        yield TextField::new('colorHex', 'Couleur de fond de l’icône')
             ->onlyOnForms()
             ->setRequired(false)
             ->setFormTypeOption('getter', static fn (TaxonomyTerm $theme): ?string => $theme->getStoredColorHex())
-            ->setFormTypeOption('attr', ['data-theme-color' => '', 'list' => 'map-theme-palette', 'placeholder' => '#1F8A5B'])
-            ->setFormTypeOption('constraints', [new Regex('/^#[0-9a-f]{6}$/i', 'Saisissez une couleur hexadécimale comme #1F8A5B.')])
-            ->setHelp('Choisissez une couleur de la palette ou saisissez un code hexadécimal.');
+            ->setFormTypeOption('attr', ['data-theme-color' => 'background', 'list' => 'map-theme-palette', 'placeholder' => '#1F8A5B'])
+            ->setFormTypeOption('constraints', [new Regex('/^#?[0-9a-f]{6}$/iD', 'Saisissez une couleur hexadécimale comme #1F8A5B.')])
+            ->setHelp($pageName === Crud::PAGE_INDEX ? '' : $this->twig->render('admin/_map_theme_color_picker.html.twig', [
+                'kind' => 'background',
+                'label' => 'Choisir la couleur de fond',
+                'hint' => 'Choisissez une couleur libre ou saisissez son code hexadécimal.',
+            ]));
+        yield TextField::new('iconColorHex', 'Couleur du pictogramme dans le héros')
+            ->onlyOnForms()
+            ->setRequired(false)
+            ->setFormTypeOption('attr', ['data-theme-color' => 'icon', 'placeholder' => 'Automatique'])
+            ->setFormTypeOption('constraints', [new Regex('/^#?[0-9a-f]{6}$/iD', 'Saisissez une couleur hexadécimale comme #1F8A5B.')])
+            ->setHelp($pageName === Crud::PAGE_INDEX ? '' : $this->twig->render('admin/_map_theme_color_picker.html.twig', [
+                'kind' => 'icon',
+                'label' => 'Choisir la couleur du pictogramme',
+                'hint' => 'Laissez vide pour un pictogramme noir ou blanc selon le contraste du fond.',
+            ]));
         yield IntegerField::new('position', 'Ordre');
         yield BooleanField::new('featuredOnHomepage', 'Mise en avant sous le héros');
 

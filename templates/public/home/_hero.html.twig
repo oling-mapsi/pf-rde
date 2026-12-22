@@ -45,7 +45,7 @@
                         {% set accent = theme.accent|default(cycle(['orange', 'blue', 'yellow', 'green'], loop.index0)) %}
                         {% set customColor = theme.color|default(null) %}
                         <a class="home-hero-theme home-hero-theme--{{ accent }} {{ customColor ? 'home-hero-theme--custom' : '' }}" href="{{ theme.url }}" aria-label="{{ theme.label|default(theme.title) }}" {% if customColor %}style="--home-hero-theme-color: {{ customColor }};"{% endif %}>
-                            <span class="home-hero-theme__icon {{ customColor ? 'is-custom' : 'is-' ~ accent }}" aria-hidden="true">{% include 'public/home/_quick_icon.html.twig' with { icon: theme.icon|default('map') } only %}</span>
+                            <span class="home-hero-theme__icon {{ customColor ? 'is-custom' : 'is-' ~ accent }}" aria-hidden="true"{% if customColor %} style="color: {{ theme.iconColor ?? theme_icon_ink(customColor) }};"{% endif %}>{% include 'public/home/_quick_icon.html.twig' with { icon: theme.icon|default('map') } only %}</span>
                             <span class="home-hero-theme__label">{{ theme.title }}</span>
                         </a>
                     {% endfor %}

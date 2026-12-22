@@ -71,6 +71,14 @@ class TaxonomyTerm
         'Document · rapport, mesures, statistiques' => 'file-chart',
         'Mégaphone · information, concertation' => 'megaphone',
         'Bouclier · protection, sécurité' => 'shield',
+        'Giratoire · carrefour, circulation' => 'roundabout',
+        'Tunnel · passage souterrain' => 'tunnel',
+        'Marquage au sol · bandes et voies' => 'road-markings',
+        'Nid-de-poule · dégradations de chaussée' => 'pothole',
+        'Glissement de terrain · talus, risques' => 'landslide',
+        'Appareil photo · relevés, inspections' => 'camera',
+        'Topographie · levés, mesures de terrain' => 'survey',
+        'Parcelle · cadastre, foncier' => 'parcel',
     ];
 
     use IdentifierTrait;
@@ -205,37 +213,29 @@ class TaxonomyTerm
 
     public function setColorHex(?string $colorHex): static
     {
-        $color = strtoupper(trim((string) $colorHex));
-        if ($color === '') {
-            return $this->writeMetadataValue('colorHex', null);
-        }
-        if (!str_starts_with($color, '#')) {
-            $color = '#'.$color;
-        }
-        if (!preg_match('/^#[0-9A-F]{6}$/', $color)) {
-            $color = '#3CB4DF';
-        }
-
-        return $this->writeMetadataValue('colorHex', $color);
+        return $this->writeMetadataValue('colorHex', self::normalizeColor($colorHex));
     }
 
     public function getStoredColorHex(): ?string
     {
-        $color = strtoupper($this->readMetadataString('colorHex'));
-        if ($color === '') {
-            return null;
-        }
-        if (!str_starts_with($color, '#')) {
-            $color = '#'.$color;
-        }
-        if (!preg_match('/^#[0-9A-F]{6}$/', $color)) {
-            return null;
-        }
-        if ($color === '#3CB4DF') {
-            return null;
-        }
+        return self::normalizeColor($this->readMetadataString('colorHex'));
+    }
 
-        return $color;
+    public function getIconColorHex(): ?string
+    {
+        return self::normalizeColor($this->readMetadataString('iconColorHex'));
+    }
+
+    public function setIconColorHex(?string $colorHex): static
+    {
+        return $this->writeMetadataValue('iconColorHex', self::normalizeColor($colorHex));
+    }
+
+    private static function normalizeColor(?string $colorHex): ?string
+    {
+        $color = strtoupper(trim($colorHex ?? ''));
+
+        return preg_match('/^#?([0-9A-F]{6})$/D', $color, $matches) ? '#'.$matches[1] : null;
     }
 
     public function isFeaturedOnHomepage(): bool
