@@ -19,9 +19,9 @@
                     {{ lead|default('Point d’accès commun pour les agents et les utilisateurs professionnels externes.') }}
                 </p>
             {% endif %}
-            <p class="{{ heroClass }}__meta">
-                {{ description|default('Moteur unique “Données et cartes” partagé avec le portail public. Les résultats affichés s’adaptent à vos droits d’accès.') }}
-            </p>
+            {% if description is defined and description is not empty %}
+                <p class="{{ heroClass }}__meta">{{ description }}</p>
+            {% endif %}
         </div>
 
         <section class="{{ illustration ? 'catalog-hero__search' : 'private-mini-hero__search-wrap' }} catalog-search" aria-label="Recherche extranet rapide"
