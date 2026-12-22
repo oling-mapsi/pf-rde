@@ -270,6 +270,7 @@ final class HomepageQueryService
             'accentColor' => 'accent',
             'iconColor' => 'icon-color',
             'motifColor' => 'motif-color',
+            'cardBorderColor' => 'card-border',
         ] as $key => $property) {
             $value = $presentation[$key] ?? null;
             if (\is_string($value) && preg_match('/^#[a-f0-9]{6}$/iD', $value)) {
@@ -286,6 +287,10 @@ final class HomepageQueryService
 
         if (\is_bool($presentation['motifEnabled'] ?? null)) {
             $styles['--home-editorial-motif-display'] = $presentation['motifEnabled'] ? 'block' : 'none';
+        }
+
+        if (\is_bool($presentation['cardShadow'] ?? null)) {
+            $styles['--home-editorial-card-shadow'] = $presentation['cardShadow'] ? '0 .35rem .8rem rgb(15 62 91 / 12%)' : 'none';
         }
 
         return $styles;
