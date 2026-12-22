@@ -40,7 +40,6 @@
 
     <div class="form-group">
         <div class="form-widget">
-            <twig:ea:Icon name="internal:search" class="content-search-icon" />
             <input class="form-control" type="search" name="query" value="{{ query }}" placeholder="{{ searchLabel }}" aria-label="{{ searchLabel }}" spellcheck="false" autocorrect="off"{% if ea.crud.currentAction == 'index' and ea.crud.autofocusSearch %} autofocus{% endif %}>
 
             {% if query is not empty %}
@@ -50,7 +49,7 @@
                 </a>
             {% endif %}
 
-            <button type="submit" class="btn btn-primary btn-sm content-search-submit">Rechercher</button>
+            {% include 'admin/_search_submit.html.twig' only %}
         </div>
     </div>
 {% endblock %}

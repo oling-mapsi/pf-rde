@@ -7,14 +7,13 @@
         <form class="form-action-search dashboard-search" role="search" method="get" action="{{ path('admin_dashboard') }}">
             <div class="form-group">
                 <div class="form-widget">
-                    <twig:ea:Icon name="internal:search" class="content-search-icon" />
                     <select class="form-select form-select-sm dashboard-search-list" name="list" aria-label="Quel objet souhaitez-vous rechercher ?">
                         {% for route, label in searchLists %}
                             <option value="{{ route }}">{{ label }}</option>
                         {% endfor %}
                     </select>
                     <input class="form-control" type="search" name="query" placeholder="Mot-clé ou numéro" aria-label="Mot-clé ou numéro à rechercher" required>
-                    <button type="submit" class="btn btn-primary btn-sm content-search-submit">Rechercher</button>
+                    {% include 'admin/_search_submit.html.twig' only %}
                 </div>
             </div>
         </form>

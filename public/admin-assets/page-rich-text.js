@@ -3,6 +3,28 @@
     const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
     const editorContentCss = '/admin-assets/rich-text-content.css';
+    const editorColors = {
+        '--color-bg-default': '--rdg-admin-surface',
+        '--color-bg-surface-alt': '--rdg-admin-soft',
+        '--color-bg-canvas': '--body-bg',
+        '--color-border-default': '--rdg-admin-border',
+        '--color-text-default': '--rdg-admin-label',
+        '--color-text-heading': '--rdg-admin-ink',
+        '--color-text-muted': '--rdg-admin-muted',
+        '--color-text-inverse': '--rdg-admin-on-primary',
+        '--color-brand-primary': '--rdg-admin-brand-text',
+        '--rdg-orange-road': '--rdg-orange-road',
+        '--rdg-orange-road-rgb': '--rdg-orange-road-rgb',
+    };
+
+    const applyEditorColors = (editor) => {
+        const colors = getComputedStyle(document.body);
+        const root = editor.getDoc().documentElement;
+        root.style.colorScheme = document.body.dataset.bsTheme === 'dark' ? 'dark' : 'light';
+        for (const [name, source] of Object.entries(editorColors)) {
+            root.style.setProperty(name, colors.getPropertyValue(source).trim());
+        }
+    };
 
     const styleFormats = [
         {
@@ -192,6 +214,7 @@
 
         window.tinymce.init({
             target: textarea,
+            skin: false,
             license_key: 'gpl',
             promotion: false,
             branding: false,
@@ -236,9 +259,10 @@
             quickbars_selection_toolbar: 'bold italic | quicklink blockquote | alignleft aligncenter alignright',
             quickbars_insert_toolbar: 'image table hr',
             content_css: editorContentCss,
-            content_style: 'body{padding:24px;background:transparent;}',
+            content_style: 'body{padding:24px;background:var(--color-bg-default);}',
             setup: (editor) => {
                 editor.on('init', () => {
+                    applyEditorColors(editor);
                     textarea.form?.addEventListener('submit', () => editor.save(), { once: false });
                 });
 
@@ -251,7 +275,28 @@
     };
 
     const bootEditors = () => {
-        document.querySelectorAll('textarea[data-admin-rich-text="site"]').forEach(initEditor);
+        const fields = document.querySelectorAll('textarea[data-admin-rich-text="site"]');
+        if (fields.length === 0 || !window.tinymce) {
+            return;
+        }
+
+        const skin = document.createElement('link');
+        skin.rel = 'stylesheet';
+        const updateTheme = () => {
+            const name = document.body.dataset.bsTheme === 'dark' ? 'oxide-dark' : 'oxide';
+            skin.href = `/vendor/tinymce/skins/ui/${name}/skin.min.css`;
+            for (const field of fields) {
+                const editor = window.tinymce.get(field.id);
+                if (editor?.initialized) {
+                    applyEditorColors(editor);
+                }
+            }
+        };
+
+        updateTheme();
+        document.head.append(skin);
+        new MutationObserver(updateTheme).observe(document.body, { attributes: true, attributeFilter: ['data-bs-theme'] });
+        fields.forEach(initEditor);
     };
 
     document.addEventListener('DOMContentLoaded', bootEditors);

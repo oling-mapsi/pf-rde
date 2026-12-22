@@ -33,8 +33,8 @@ final class HomepageSectionCrudController extends AbstractCrudController
     {
         return $assets
             ->addJsFile(Asset::new('/vendor/tinymce/tinymce.min.js')->onlyOnForms())
-            ->addCssFile(Asset::new('/admin-assets/page-rich-text.css')->onlyOnForms())
-            ->addJsFile(Asset::new('/admin-assets/page-rich-text.js')->onlyOnForms()->defer())
+            ->addCssFile(Asset::new('/admin-assets/page-rich-text.css?v=2')->onlyOnForms())
+            ->addJsFile(Asset::new('/admin-assets/page-rich-text.js?v=2')->onlyOnForms()->defer())
             ->addJsFile(Asset::new('/admin-assets/homepage-section-fields.js')->onlyOnForms()->defer());
     }
 

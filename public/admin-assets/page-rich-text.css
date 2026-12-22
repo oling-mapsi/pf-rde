@@ -13,7 +13,7 @@
 }
 
 .tox.tox-tinymce {
-    border: 1px solid rgba(var(--rdg-ink-rgb), 0.18);
+    border: 1px solid var(--rdg-admin-border);
     border-radius: 0;
     box-shadow: none;
 }
@@ -25,7 +25,7 @@
 }
 
 .tox .tox-statusbar {
-    border-top: 1px solid rgba(var(--rdg-ink-rgb), 0.1);
+    border-top: 1px solid var(--rdg-admin-border);
 }
 
 .tox .tox-edit-area::before {
@@ -34,7 +34,7 @@
 
 .admin-rich-text-error {
     margin: 0.5rem 0 0;
-    color: var(--color-danger);
+    color: var(--rdg-admin-danger);
     font-size: 0.9rem;
     font-weight: 700;
 }
