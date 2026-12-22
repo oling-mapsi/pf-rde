@@ -51,8 +51,10 @@ final class CatalogHeroConfigurationService
         'searchGap' => [12, 48],
     ];
 
-    public function __construct(#[Autowire('%kernel.project_dir%')] private readonly string $projectDir)
-    {
+    public function __construct(
+        #[Autowire('%kernel.project_dir%')] private readonly string $projectDir,
+        private readonly HomepageHeroConfigurationService $homepageHeroConfiguration,
+    ) {
     }
 
     /** @return array<string, string|int> */
@@ -77,6 +79,11 @@ final class CatalogHeroConfigurationService
             };
             $styles[$name] = $settings[$key].$unit;
         }
+
+        $homepageStyles = $this->homepageHeroConfiguration->buildPanoramaStyles($homepage);
+        $styles['--catalog-hero-button-background'] = $homepageStyles['--panorama-search-button-background'];
+        $styles['--catalog-hero-button-color'] = $homepageStyles['--panorama-search-button-color'];
+        $styles['--catalog-hero-button-radius'] = $homepageStyles['--panorama-search-radius'];
 
         return [
             'title' => $settings['title'],

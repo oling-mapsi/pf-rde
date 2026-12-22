@@ -154,22 +154,23 @@
     height: auto;
 }
 
-.catalog-hero .catalog-hero__controls .btn-primary {
+.catalog-hero__controls .hero-search-submit {
+    display: grid;
+    place-items: center;
     min-height: calc(var(--catalog-hero-search-size) - .55rem);
-    max-width: 47%;
-    padding: .35rem clamp(.55rem, 2vw, 2.6rem);
-    border: 1px solid transparent;
-    border-radius: calc(var(--catalog-hero-search-radius) - 4px);
+    min-width: clamp(3rem, 5vw, 5.25rem);
+    margin: 0;
+    padding: .35rem;
+    border: 0;
+    border-radius: var(--catalog-hero-button-radius);
     background: var(--catalog-hero-button-background);
     color: var(--catalog-hero-button-color);
-    font-size: clamp(.85rem, 1.16vw, 1.5rem);
-    line-height: 1.2;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    cursor: pointer;
 }
 
-.catalog-hero .catalog-hero__controls .btn-primary:hover {
-    background: color-mix(in srgb, var(--catalog-hero-button-background) 86%, #000);
+.catalog-hero__controls .hero-search-submit svg {
+    width: clamp(1.5rem, (var(--catalog-hero-search-size) - .55rem) * .65, 1.85rem);
+    height: auto;
 }
 
 .catalog-hero__suggestions {

@@ -7,6 +7,8 @@
         <form method="post">
             <input type="hidden" name="_form" value="catalog_hero">
             <input type="hidden" name="_token" value="{{ csrf_token('catalog_hero') }}">
+            <input type="hidden" name="catalogHero[buttonBackground]" value="{{ settings.buttonBackground }}">
+            <input type="hidden" name="catalogHero[buttonColor]" value="{{ settings.buttonColor }}">
             <div class="homepage-builder__grid">
                 <div class="homepage-builder__field homepage-builder__field--wide">
                     <label for="catalog-hero-title">Titre</label>
@@ -26,7 +28,7 @@
                     <input id="catalog-hero-placeholder" name="catalogHero[placeholder]" value="{{ settings.placeholder }}" maxlength="90" required>
                 </div>
                 <div class="homepage-builder__field">
-                    <label for="catalog-hero-button-label">Texte du bouton</label>
+                    <label for="catalog-hero-button-label">Libellé accessible du bouton</label>
                     <input id="catalog-hero-button-label" name="catalogHero[buttonLabel]" value="{{ settings.buttonLabel }}" maxlength="24" required>
                 </div>
             </div>
@@ -34,7 +36,7 @@
             {% set groups = [
                 {legend: 'Couleurs', fields: {
                     background: 'Fond du bandeau', titleColor: 'Titre', textColor: 'Introduction',
-                    searchBackground: 'Fond de la barre', buttonBackground: 'Fond du bouton', buttonColor: 'Texte du bouton'
+                    searchBackground: 'Fond de la barre'
                 }},
                 {legend: 'Dimensions et cadrage', fields: {
                     titleSize: 'Taille maximale du titre (px)', height: 'Hauteur minimale du bandeau sur grand écran (px)',

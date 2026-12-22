@@ -36,11 +36,7 @@
                 <label class="visually-hidden" for="home-search-input">Recherche dans la cartothèque</label>
                 <input id="home-search-input" type="search" name="q" placeholder="{{ homepageHero.searchPlaceholder }}"
                     autocomplete="off" data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
-                <button type="submit" aria-label="Lancer la recherche">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                        <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5" stroke-linecap="round"/>
-                    </svg>
-                </button>
+                {% include 'shared/_hero_search_button.html.twig' with {label: 'Lancer la recherche'} only %}
             </form>
             <ul class="home-panorama__suggestions" aria-label="Suggestions de recherche" aria-live="polite" data-catalog-target="suggestions"></ul>
         </div>

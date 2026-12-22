@@ -35,7 +35,7 @@
                                 <input id="q" type="search" name="q" value="{{ criteria.query ?? '' }}" autocomplete="off"
                                     placeholder="{{ catalogHero.placeholder }}"
                                     data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
-                                <button type="submit" class="btn btn-primary">{{ catalogHero.buttonLabel }}</button>
+                                {% include 'shared/_hero_search_button.html.twig' with {label: catalogHero.buttonLabel} only %}
                             </div>
                             <ul class="catalog-hero__suggestions" id="catalog-search-suggestions" aria-label="Suggestions de recherche"
                                 aria-live="polite" data-catalog-target="suggestions"></ul>
