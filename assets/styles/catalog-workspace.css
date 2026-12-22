@@ -19,6 +19,7 @@
     display: grid;
     margin-bottom: clamp(1.25rem, 3vw, 2.75rem);
     border: 1px solid #dedcd5;
+    border-radius: var(--radius-md);
     background: #f7f6f1;
 }
 
@@ -47,6 +48,9 @@
 .catalog-hero__media {
     position: relative;
     min-height: clamp(7rem, 29vw, 11rem);
+    overflow: hidden;
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
 }
 
 .catalog-hero__media img {
@@ -602,6 +606,11 @@
     }
 
     .catalog-hero__content { align-self: center; }
+
+    .catalog-hero__media {
+        border-start-end-radius: inherit;
+        border-end-start-radius: 0;
+    }
 }
 
 /* Resource sheets use the same lines as the result list. */
