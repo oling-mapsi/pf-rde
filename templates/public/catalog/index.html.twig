@@ -52,34 +52,6 @@
                             <summary>Filtres</summary>
                             <div class="catalog-facets__content">
                                 <details class="catalog-facets__group" open>
-                                    <summary>Type de ressource</summary>
-                                    <fieldset>
-                                        <legend class="visually-hidden">Type de ressource</legend>
-                                        {% for typeValue, typeLabel in catalog.typeLabels %}
-                                            <label class="catalog-facet">
-                                                <input type="checkbox" name="type[]" value="{{ typeValue }}" data-label="{{ typeLabel }}" {% if typeValue in criteria.types %}checked{% endif %}>
-                                                <span>{{ typeLabel }}</span>
-                                                <span class="catalog-facet__count" data-facet-count="type" data-value="{{ typeValue }}">{{ catalog.typeCounters[typeValue] ?? 0 }}</span>
-                                            </label>
-                                        {% endfor %}
-                                    </fieldset>
-                                </details>
-                                <details class="catalog-facets__group" {% if criteria.categories %}open{% endif %}>
-                                    <summary>Catégories</summary>
-                                    <fieldset>
-                                        <legend class="visually-hidden">Catégories</legend>
-                                        {% for category in catalog.categories %}
-                                            <label class="catalog-facet">
-                                                <input type="checkbox" name="category[]" value="{{ category.slug }}" data-label="{{ category.name }}" {% if category.slug in criteria.categories %}checked{% endif %}>
-                                                <span>{{ category.name }}</span>
-                                                <span class="catalog-facet__count" data-facet-count="category" data-value="{{ category.slug }}">{{ catalog.categoryCounters[category.slug] ?? 0 }}</span>
-                                            </label>
-                                        {% else %}
-                                            <p>Aucune catégorie disponible.</p>
-                                        {% endfor %}
-                                    </fieldset>
-                                </details>
-                                <details class="catalog-facets__group" {% if criteria.themes %}open{% endif %}>
                                     <summary>Thématiques</summary>
                                     <fieldset>
                                         <legend class="visually-hidden">Thématiques</legend>
@@ -99,6 +71,34 @@
                                             </label>
                                         {% else %}
                                             <p>Aucune thématique disponible.</p>
+                                        {% endfor %}
+                                    </fieldset>
+                                </details>
+                                <details class="catalog-facets__group">
+                                    <summary>Catégories</summary>
+                                    <fieldset>
+                                        <legend class="visually-hidden">Catégories</legend>
+                                        {% for category in catalog.categories %}
+                                            <label class="catalog-facet">
+                                                <input type="checkbox" name="category[]" value="{{ category.slug }}" data-label="{{ category.name }}" {% if category.slug in criteria.categories %}checked{% endif %}>
+                                                <span>{{ category.name }}</span>
+                                                <span class="catalog-facet__count" data-facet-count="category" data-value="{{ category.slug }}">{{ catalog.categoryCounters[category.slug] ?? 0 }}</span>
+                                            </label>
+                                        {% else %}
+                                            <p>Aucune catégorie disponible.</p>
+                                        {% endfor %}
+                                    </fieldset>
+                                </details>
+                                <details class="catalog-facets__group" open>
+                                    <summary>Type de ressource</summary>
+                                    <fieldset>
+                                        <legend class="visually-hidden">Type de ressource</legend>
+                                        {% for typeValue, typeLabel in catalog.typeLabels %}
+                                            <label class="catalog-facet">
+                                                <input type="checkbox" name="type[]" value="{{ typeValue }}" data-label="{{ typeLabel }}" {% if typeValue in criteria.types %}checked{% endif %}>
+                                                <span>{{ typeLabel }}</span>
+                                                <span class="catalog-facet__count" data-facet-count="type" data-value="{{ typeValue }}">{{ catalog.typeCounters[typeValue] ?? 0 }}</span>
+                                            </label>
                                         {% endfor %}
                                     </fieldset>
                                 </details>
