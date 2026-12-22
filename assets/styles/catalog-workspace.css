@@ -96,17 +96,6 @@
     object-position: 55% 76%;
 }
 
-@media (max-width: 55.99em) {
-    .extranet-hero .catalog-hero__media {
-        position: relative;
-        display: block;
-        height: clamp(8rem, 32vw, 12rem);
-        overflow: hidden;
-        border-end-start-radius: var(--catalog-hero-inner-radius);
-        border-end-end-radius: var(--catalog-hero-inner-radius);
-    }
-}
-
 .catalog-hero__search {
     --catalog-hero-search-gap-reduction: clamp(0rem, min(
         (100vw - 37.5rem) * .025,
