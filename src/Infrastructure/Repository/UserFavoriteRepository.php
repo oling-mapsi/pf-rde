@@ -22,13 +22,15 @@ class UserFavoriteRepository extends ServiceEntityRepository
     /**
      * @return list<UserFavorite>
      */
-    public function findLatestForUser(User $user, int $limit = 50): array
+    public function findLatestForUser(User $user, int $limit = 50, int $offset = 0): array
     {
         return $this->createQueryBuilder('f')
             ->andWhere('f.user = :user')
             ->setParameter('user', $user)
             ->orderBy('f.updatedAt', 'DESC')
             ->addOrderBy('f.createdAt', 'DESC')
+            ->addOrderBy('f.id', 'DESC')
+            ->setFirstResult($offset)
             ->setMaxResults(max(1, $limit))
             ->getQuery()
             ->getResult();

@@ -9,35 +9,6 @@
 {% endblock %}
 
 {% block body %}
-    <style>
-        body.extranet-page .page-shell--extranet-home .favorite-catalog-list--extranet {
-            gap: 1rem !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .favorite-catalog-card {
-            border-radius: 0.35rem !important;
-            overflow: hidden !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .favorite-catalog-card__main {
-            padding: 1.2rem 1.2rem 1rem !important;
-            gap: 0.95rem !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .favorite-catalog-card__kind {
-            margin: 0 0 0.35rem 0 !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .favorite-catalog-card .card__title {
-            margin: 0 !important;
-            line-height: 1.4 !important;
-        }
-
-        body.extranet-page .page-shell--extranet-home .favorite-catalog-card__actions {
-            padding: 1rem 1.2rem 1.1rem !important;
-            border-top: 1px solid rgba(var(--rdg-ink-rgb), 0.08) !important;
-        }
-    </style>
     <section class="page-shell page-shell--agent page-shell--extranet-home">
         <div class="container">
             {% include 'extranet/_mini_hero.html.twig' with {
@@ -99,52 +70,7 @@
                 </aside>
 
                 <div class="extranet-layout__main">
-                    <section class="card mt-4">
-                        <div class="extranet-section-header">
-                            <h2 class="h4 extranet-section-heading">
-                                <span>Mes favoris</span>
-                                <span class="extranet-count-badge">{{ requestSummary.favorites }}</span>
-                            </h2>
-                            <a class="extranet-section-link" href="{{ path('app_data_catalog') }}">Voir tout le catalogue</a>
-                        </div>
-                        {% if favorites is empty %}
-                            <p class="extranet-empty-copy">Aucun favori pour le moment.</p>
-                        {% else %}
-                            <div class="favorite-catalog-list favorite-catalog-list--extranet" role="list">
-                                {% for favorite in favorites %}
-                                    <article class="card card--catalog-reference favorite-catalog-card" role="listitem">
-                                        <div class="favorite-catalog-card__main">
-                                            <div class="favorite-catalog-card__media" aria-hidden="true">
-                                                {% if favorite.thumbnailUrl %}
-                                                    <img class="favorite-catalog-card__thumb" src="{{ favorite.thumbnailUrl }}" alt="">
-                                                {% else %}
-                                                    <span class="favorite-catalog-card__thumb-fallback"></span>
-                                                {% endif %}
-                                            </div>
-                                            <div class="catalog-card__body">
-                                                <p class="favorite-catalog-card__kind">{{ favorite.kindLabel }}</p>
-                                                <h3 class="card__title">
-                                                    <a href="{{ favorite.resourceUrl }}">{{ favorite.resourceTitle }}</a>
-                                                </h3>
-                                            </div>
-                                        </div>
-                                        <div class="favorite-catalog-card__actions">
-                                            <a class="favorite-catalog-card__link" href="{{ favorite.resourceUrl }}">Consulter</a>
-                                            <form method="post" action="{{ path('extranet_favorite_remove', { id: favorite.id }) }}">
-                                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('favorite_remove_' ~ favorite.id) }}">
-                                                <button type="submit" class="favorite-action-btn" aria-label="Retirer {{ favorite.resourceTitle }} des favoris" title="Retirer">
-                                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                                        <path d="M3 6h18M8 6V4h8v2M10 11v6M14 11v6M6 6l1 14a1 1 0 0 0 1 .9h8a1 1 0 0 0 1-.9L18 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                                    </svg>
-                                                    <span class="visually-hidden">Retirer</span>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </article>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                    </section>
+                    {% include 'extranet/_favorites.html.twig' with {favorites: favoritePage} only %}
 
                     {% if not isAgentExtranet %}
                         <section class="card mt-4" id="demandes-externes">

@@ -1,0 +1,19 @@
+<fieldset class="catalog-views">
+    <legend class="visually-hidden">{{ legend }}</legend>
+    {% set viewIcons = {
+        cards: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+        list: 'M3 4h5v5H3z M3 15h5v5H3z M12 5h9 M12 8h7 M12 16h9 M12 19h7',
+        table: 'M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11 M15 9v11'
+    } %}
+    {% for value, label in views %}
+        <label title="{{ label }}">
+            <input class="visually-hidden" type="radio" name="view" value="{{ value }}" aria-label="{{ label }}"{% if selected == value %} checked{% endif %}>
+            <span aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="{{ viewIcons[value] }}"/>
+                </svg>
+                <span class="catalog-views__label">{{ label }}</span>
+            </span>
+        </label>
+    {% endfor %}
+</fieldset>

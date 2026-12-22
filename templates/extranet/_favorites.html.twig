@@ -1,0 +1,97 @@
+{% macro actions(favorite) %}
+    <div class="favorite-actions">
+        <a class="favorite-catalog-card__link" href="{{ favorite.resourceUrl }}">Consulter</a>
+        <form method="post" action="{{ path('extranet_favorite_remove', {id: favorite.id}) }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('favorite_remove_' ~ favorite.id) }}">
+            <button type="submit" class="favorite-action-btn" aria-label="Retirer {{ favorite.resourceTitle }} des favoris" title="Retirer">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18M8 6V4h8v2M10 11v6M14 11v6M6 6l1 14a1 1 0 0 0 1 .9h8a1 1 0 0 0 1-.9L18 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+{% endmacro %}
+
+{% from _self import actions %}
+{% set query = {view: favorites.view, per_page: favorites.perPage, _fragment: 'mes-favoris'} %}
+{% set views = constant('App\\Application\\Cartography\\DTO\\DataCatalogSearchCriteria::VIEWS')|filter((label, value) => value != 'cards') %}
+
+<section id="mes-favoris" class="card mt-4 catalog-workbench__results extranet-favorites" aria-labelledby="mes-favoris-title">
+    <div class="catalog-toolbar">
+        <div class="catalog-toolbar__summary">
+            <h2 id="mes-favoris-title">Mes favoris</h2>
+            <p class="catalog-toolbar__count">{{ favorites.total }} source{{ favorites.total > 1 ? 's' : '' }}</p>
+        </div>
+
+        <form class="catalog-toolbar__controls" method="get" action="{{ path('extranet_dashboard', {_fragment: 'mes-favoris'}) }}" onchange="this.requestSubmit()">
+            {% include 'public/catalog/_views.html.twig' with {
+                views: views, selected: favorites.view, legend: 'Affichage des favoris'
+            } only %}
+            <label class="catalog-toolbar__size" for="favorites-per-page">
+                Par page
+                <select id="favorites-per-page" name="per_page">
+                    {% for option in favorites.pageSizes %}
+                        <option value="{{ option }}" {% if favorites.perPage == option %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <noscript><button type="submit" class="btn btn-outline">Appliquer</button></noscript>
+        </form>
+
+        {% include 'public/catalog/_pagination.html.twig' with {
+            catalog: favorites,
+            query: query,
+            position: 'top',
+            paginationRoute: 'extranet_dashboard',
+            paginationLabel: 'Pagination des favoris',
+            showSinglePage: true
+        } only %}
+
+        <a class="extranet-section-link favorites-catalog-link" href="{{ path('app_data_catalog') }}">
+            {% include 'shared/_catalog_icon.html.twig' with {size: 18} only %}
+            Catalogue complet
+        </a>
+    </div>
+
+    {% if favorites.items is empty %}
+        <p class="extranet-empty-copy">Aucun favori pour le moment.</p>
+    {% elseif favorites.view == 'table' %}
+        <table class="catalog-table">
+            <caption class="visually-hidden">Sources favorites</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Source</th>
+                    <th scope="col" class="catalog-table__type">Type</th>
+                    <th scope="col" class="favorites-table__actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for favorite in favorites.items %}
+                    <tr>
+                        <th scope="row">
+                            <a class="catalog-table__link" href="{{ favorite.resourceUrl }}">{{ favorite.resourceTitle }}</a>
+                            <span class="catalog-table__details">{{ favorite.kindLabel }}</span>
+                        </th>
+                        <td class="catalog-table__type">{{ favorite.kindLabel }}</td>
+                        <td>{{ actions(favorite) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <ul class="catalog-result-list" aria-label="Sources favorites">
+            {% for favorite in favorites.items %}
+                <li>
+                    <article class="catalog-result">
+                        <img class="catalog-result__image" src="{{ favorite.thumbnailUrl ?: asset('images/rdg-travaux-route.jpg') }}" alt="" width="160" height="96" loading="lazy">
+                        <div class="catalog-result__content">
+                            <p class="catalog-result__kind">{{ favorite.kindLabel }}</p>
+                            <h3><a href="{{ favorite.resourceUrl }}">{{ favorite.resourceTitle }}</a></h3>
+                        </div>
+                        {{ actions(favorite) }}
+                    </article>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>

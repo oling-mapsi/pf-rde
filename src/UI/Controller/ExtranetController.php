@@ -52,9 +52,18 @@ final class ExtranetController extends AbstractController
         $allowedScopes = $visibilityScopeResolver->resolveForUser($user);
         $externalRequests = $isAgentExtranet ? [] : $externalResourceRequestRepository->findLatestForUser($user);
         $agentRequests = $isAgentExtranet ? $agentRequestRepository->findLatestForUser($user) : [];
+        $favoriteViews = ['list', 'table'];
+        $favoritePageSizes = [6, 9, 12, 24];
+        $favoriteView = $request->query->get('view', 'list');
+        $favoriteView = \in_array($favoriteView, $favoriteViews, true) ? $favoriteView : 'list';
+        $favoritesPerPage = $request->query->getInt('per_page', 9);
+        $favoritesPerPage = \in_array($favoritesPerPage, $favoritePageSizes, true) ? $favoritesPerPage : 9;
+        $totalFavorites = $favoriteRepository->count(['user' => $user]);
+        $favoritePageCount = max(1, (int) ceil($totalFavorites / $favoritesPerPage));
+        $favoritePage = min($favoritePageCount, max(1, $request->query->getInt('page', 1)));
         $favoriteCards = array_map(
             fn (UserFavorite $favorite): array => $this->buildFavoriteCard($favorite, $catalogResourceLocator, $allowedScopes),
-            $favoriteRepository->findLatestForUser($user),
+            $favoriteRepository->findLatestForUser($user, $favoritesPerPage, ($favoritePage - 1) * $favoritesPerPage),
         );
         $homepage = $homepages->findPublishedHomepage() ?? $homepages->findEditableHomepage();
 
@@ -65,11 +74,19 @@ final class ExtranetController extends AbstractController
                 ? 'Espace agent'
                 : ($isUsagerExtranet ? 'Espace extranet usager' : 'Espace extranet'),
             'requestSummary' => [
-                'favorites' => \count($favoriteCards),
+                'favorites' => $totalFavorites,
                 'external' => \count($externalRequests),
                 'agent' => \count($agentRequests),
             ],
-            'favorites' => $favoriteCards,
+            'favoritePage' => [
+                'items' => $favoriteCards,
+                'total' => $totalFavorites,
+                'page' => $favoritePage,
+                'totalPages' => $favoritePageCount,
+                'view' => $favoriteView,
+                'perPage' => $favoritesPerPage,
+                'pageSizes' => $favoritePageSizes,
+            ],
             'resourceRequests' => $externalRequests,
             'agentRequests' => array_map(
                 fn (AgentRequest $agentRequest): array => $this->buildAgentRequestCard($agentRequest),
