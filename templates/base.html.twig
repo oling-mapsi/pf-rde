@@ -29,22 +29,20 @@
                     </div>
                 </a>
 
-                <button
-                    type="button"
-                    class="main-nav-toggle"
-                    aria-expanded="false"
-                    aria-controls="site-main-nav"
-                    aria-label="Ouvrir le menu principal"
-                >
-                    <span class="visually-hidden">Menu principal</span>
-                    <span class="main-nav-toggle__icon" aria-hidden="true"></span>
-                </button>
-
                 <nav id="site-main-nav" class="main-nav" aria-label="Navigation principale" hidden>
                     <a class="main-nav__link {{ isPresentationRoute ? 'is-active' : '' }}" href="{{ path('app_content_page_show', { slug: 'presentation-portail' }) }}" {{ isPresentationRoute ? 'aria-current="page"' : '' }}>Nous sommes Routes de Guadeloupe</a>
                     <a class="main-nav__link {{ isInnovaRoute ? 'is-active' : '' }}" href="{{ path('app_content_sig_innova') }}" {{ isInnovaRoute ? 'aria-current="page"' : '' }}>SIG-Innova</a>
                     <a class="main-nav__link {{ isPartnersHubRoute ? 'is-active' : '' }}" href="{{ path('app_content_partners_hub') }}" {{ isPartnersHubRoute ? 'aria-current="page"' : '' }}>Partenaires</a>
                     <a class="main-nav__link {{ currentRoute starts with 'app_content_news_' ? 'is-active' : '' }}" href="{{ path('app_content_news_index') }}" {{ currentRoute starts with 'app_content_news_' ? 'aria-current="page"' : '' }}>Actualités</a>
+                </nav>
+
+                <div class="site-header__actions">
+                    {% set userIcon %}
+                        <svg class="main-nav__user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="8" r="3.5"/>
+                            <path d="M5 21v-1a7 7 0 0 1 14 0v1"/>
+                        </svg>
+                    {% endset %}
                     <span class="main-nav__separator" aria-hidden="true"></span>
                     <a
                         class="main-nav__icon-link main-nav__icon-link--catalog {{ isCatalogRoute ? 'is-active' : '' }}"
@@ -58,7 +56,6 @@
                             <path d="M34.8 10.5c0 6.6-9.8 18.2-9.8 18.2s-9.8-11.6-9.8-18.2a9.8 9.1 0 1 1 19.6 0Z"/>
                             <circle cx="25" cy="10.1" r="3.8"/>
                         </svg>
-                        <span class="main-nav__icon-label">Catalogue</span>
                     </a>
 
                     {% if app.user %}
@@ -78,6 +75,7 @@
                                 aria-expanded="false"
                                 title="{{ accountDisplayName }}"
                             >
+                                {{ userIcon }}
                                 <span class="main-nav__account-trigger-name">{{ accountDisplayName }}</span>
                                 <span class="main-nav__account-trigger-caret" aria-hidden="true">▾</span>
                             </button>
@@ -143,14 +141,23 @@
                             aria-label="Connexion"
                             title="Connexion agents et comptes privés"
                         >
-                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <svg class="main-nav__lock-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                 <rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.9"/>
                                 <path d="M8 10V8a4 4 0 0 1 8 0v2M12 14v2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
                             </svg>
-                            <span class="main-nav__icon-label">Connexion</span>
+                            {{ userIcon }}
                         </a>
                     {% endif %}
-                </nav>
+                    <button
+                        type="button"
+                        class="main-nav-toggle"
+                        aria-expanded="false"
+                        aria-controls="site-main-nav"
+                        aria-label="Ouvrir le menu principal"
+                    >
+                        <span class="main-nav-toggle__icon" aria-hidden="true"></span>
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -483,14 +490,24 @@
                         return;
                     }
 
-                    setMobileMenuState(!isMobileMenuOpen);
+                    setAccountMenuState(false);
+                    setMobileMenuState(!isMobileMenuOpen, { restoreFocus: isMobileMenuOpen });
                 });
 
                 if (accountToggle instanceof HTMLButtonElement && accountMenu instanceof HTMLElement) {
                     accountToggle.addEventListener('click', (event) => {
                         event.preventDefault();
 
+                        if (isMobileMenuOpen) {
+                            setMobileMenuState(false);
+                        }
                         setAccountMenuState(!isAccountMenuOpen);
+                    });
+
+                    accountMenu.addEventListener('focusout', (event) => {
+                        if (!mediaQuery.matches && !accountMenu.contains(event.relatedTarget)) {
+                            setAccountMenuState(false);
+                        }
                     });
                 }
 
