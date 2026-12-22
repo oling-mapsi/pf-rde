@@ -487,7 +487,10 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 
 .home-panorama--immersive {
     /* L’agrandissement progressif se limite aux largeurs intermédiaires. */
-    --panorama-type-boost: max(0px, min(calc((100vw - 40rem) * .028), calc((94rem - 100vw) * .023)));
+    --panorama-type-boost: clamp(0px, min(
+        calc((100vw - 40rem) * .05),
+        calc((113.5rem - 100vw) * .032)
+    ), 1rem);
     position: relative;
     isolation: isolate;
     align-content: start;
