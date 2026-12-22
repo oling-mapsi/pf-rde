@@ -1,8 +1,9 @@
+{% set origin = app.request.headers.get('referer', '')|split('?')|first %}
 <nav class="breadcrumb" aria-label="Fil d’Ariane">
     <ol>
         <li><a href="{{ path('app_home') }}">Accueil</a></li>
-        {% if app.user and not app_god_mode.isPublicSimulation(app.user) %}
-            <li><a href="{{ path('extranet_dashboard') }}">Mon espace</a></li>
+        {% if origin == url('extranet_dashboard') and app_god_mode.isEffectiveSsoAccount(app.user) %}
+            <li data-catalog-agent-origin><a href="{{ path('extranet_dashboard') }}">Mon espace</a></li>
         {% endif %}
         {% if resourceTitle is defined %}
             <li><a href="{{ path('app_data_catalog') }}">Données et cartes</a></li>

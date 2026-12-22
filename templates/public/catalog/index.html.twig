@@ -383,6 +383,7 @@
                     const pagination = trigger?.closest('[data-catalog-pagination]')?.dataset.catalogPagination;
                     results.innerHTML = html;
                     topPagination.innerHTML = payload?.pagination ?? '';
+                    document.querySelector('[data-catalog-agent-origin]')?.remove();
                     updateFacetCounts('type', payload?.typeCounters || {});
                     updateFacetCounts('category', payload?.categoryCounters || {});
                     updateFacetCounts('theme', payload?.themeCounters || {});

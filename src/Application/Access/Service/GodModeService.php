@@ -220,4 +220,9 @@ final class GodModeService
     {
         return $this->getCurrentProfileKey($user) === self::PROFILE_PUBLIC;
     }
+
+    public function isEffectiveSsoAccount(?User $user): bool
+    {
+        return \in_array($this->getEffectiveUserType($user), User::ssoAccountTypes(), true);
+    }
 }

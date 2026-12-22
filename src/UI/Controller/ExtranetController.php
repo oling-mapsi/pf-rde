@@ -47,7 +47,7 @@ final class ExtranetController extends AbstractController
         }
 
         $effectiveUserType = $godModeService->getEffectiveUserType($user) ?? $user->getUserType();
-        $isAgentExtranet = \in_array($effectiveUserType, User::ssoAccountTypes(), true);
+        $isAgentExtranet = $godModeService->isEffectiveSsoAccount($user);
         $isUsagerExtranet = $effectiveUserType === User::TYPE_EXTERNAL_USAGER;
         $allowedScopes = $visibilityScopeResolver->resolveForUser($user);
         $externalRequests = $isAgentExtranet ? [] : $externalResourceRequestRepository->findLatestForUser($user);
