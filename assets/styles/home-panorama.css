@@ -475,6 +475,8 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 
 .rdg-home--immersive .home-panorama--immersive {
     --panorama-available-height: calc(100vh - var(--site-header-height));
+    --panorama-extra-top: clamp(.5rem, 1.35vh, 1.125rem);
+    row-gap: clamp(.125rem, .45vh, .375rem);
 }
 
 @supports (height: 100dvh) {
@@ -488,27 +490,12 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     isolation: isolate;
     align-content: start;
     min-height: max(var(--panorama-min-height), var(--panorama-available-height, 0px));
-    --panorama-bottom-inset: clamp(2.5rem, 3.3vw, 3.8rem);
-    padding-block-end: var(--panorama-bottom-inset);
+    padding-block-end: clamp(2.5rem, 3.3vw, 3.8rem);
     background: var(--panorama-background-color);
 }
 
-.home-panorama__flow {
-    display: contents;
-}
-
-.rdg-home--immersive .home-panorama__flow {
-    display: grid;
-    min-block-size: max(0px, calc(var(--panorama-available-height) - var(--panorama-bottom-inset)));
-    align-content: stretch;
-}
-
-.rdg-home--immersive .home-panorama__flow > .home-panorama__banner {
-    align-items: center;
-}
-
-.rdg-home--immersive .home-panorama__flow > .home-panorama__search {
-    align-self: center;
+.home-panorama--immersive .home-panorama__editorial {
+    padding-block-start: calc(var(--panorama-top-inset, var(--panorama-padding-top)) + var(--panorama-extra-top, 0px));
 }
 
 .home-panorama--immersive .home-panorama__banner {
@@ -632,7 +619,11 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 
 @media (max-width: 47.99em) {
     .home-panorama--immersive .home-panorama__feder { width: min(var(--panorama-feder-width), 6.5rem); }
-    .home-panorama--immersive .home-panorama__editorial { padding-top: max(var(--panorama-padding-top), 5.5rem); }
+    .home-panorama--immersive { --panorama-top-inset: max(var(--panorama-padding-top), 5.5rem); }
+    .rdg-home--immersive .home-panorama--immersive {
+        --panorama-extra-top: .25rem;
+        row-gap: .125rem;
+    }
     .home-panorama--immersive .home-panorama__themes { width: calc(100% - 2 * var(--panorama-padding-inline) - .75rem); }
     .home-panorama--immersive .home-panorama__photo--primary::after {
         background: linear-gradient(90deg, var(--panorama-background-color), color-mix(in srgb, var(--panorama-background-color) 76%, transparent) 66%, transparent);

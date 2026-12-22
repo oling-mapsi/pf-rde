@@ -1,8 +1,6 @@
-{% set spreadContent = homepageHero.immersive and homepageHero.themesEnabled and homeHeroThemes is not empty %}
 <section class="home-panorama home-panorama--mobile-{{ homepageHero.mobileImages }}{{ homepageHero.immersive ? ' home-panorama--immersive' : '' }}"
     aria-labelledby="home-title"
     style="{% for name, value in homepageHero.styles %}{{ name }}: {{ value }}; {% endfor %}">
-    {% if spreadContent %}<div class="home-panorama__flow">{% endif %}
     <div class="home-panorama__banner">
         <div class="home-panorama__editorial">
             {% if homepageHero.eyebrow %}<p class="home-panorama__eyebrow">{{ homepageHero.eyebrow }}</p>{% endif %}
@@ -58,5 +56,4 @@
             {% endfor %}
         </nav>
     {% endif %}
-    {% if spreadContent %}</div>{% endif %}
 </section>
