@@ -3,11 +3,10 @@ import { Controller } from '@hotwired/stimulus';
 const DEBOUNCE_MS = 280;
 
 export default class extends Controller {
-    static targets = ['form', 'results', 'status', 'suggestions', 'activeFilters'];
+    static targets = ['form', 'results', 'status', 'suggestions', 'activeFilters', 'favoriteStatus'];
     static values = {
         autocompleteUrl: String,
         suggestionsLimit: { type: Number, default: 6 },
-        resourceDetails: Boolean,
     };
 
     connect() {
@@ -16,6 +15,7 @@ export default class extends Controller {
         this.suggestionRequestId = 0;
         this.activeFetchController = null;
         this.suggestionFetchController = null;
+        this.pendingFavorites = new Set();
         this.lastRequestUrl = null;
         this.syncActiveFilters();
     }
@@ -211,7 +211,7 @@ export default class extends Controller {
     }
 
     async fetchSuggestions() {
-        if (!this.hasSuggestionsTarget) {
+        if (!this.hasSuggestionsTarget || !this.autocompleteUrlValue) {
             return;
         }
 
@@ -224,10 +224,7 @@ export default class extends Controller {
             return;
         }
 
-        const autocompleteUrl = this.hasAutocompleteUrlValue && this.autocompleteUrlValue !== ''
-            ? this.autocompleteUrlValue
-            : '/api/static-maps/autocomplete';
-        const url = new URL(autocompleteUrl, window.location.origin);
+        const url = new URL(this.autocompleteUrlValue, window.location.origin);
         url.searchParams.set('q', query);
 
         this.formTarget.querySelectorAll('input[name="type[]"]:checked').forEach((input) => {
@@ -257,7 +254,8 @@ export default class extends Controller {
             }
 
             const payload = await response.json();
-            if (currentSuggestionRequestId !== this.suggestionRequestId) {
+            if (currentSuggestionRequestId !== this.suggestionRequestId
+                || query !== this.formTarget.elements.namedItem('q').value.trim()) {
                 return;
             }
 
@@ -266,13 +264,21 @@ export default class extends Controller {
                 .slice(0, this.suggestionsLimitValue)
                 .map(
                     (item) => {
-                        const href = (this.resourceDetailsValue && item.detailsUrl) || item.url || '#';
                         const title = this.escapeHtml(item.title || 'Ressource');
                         const typeLabel = this.escapeHtml(item.typeLabel || 'Ressource');
                         const themeBadge = item.theme
                             ? ` <span class="badge badge--theme">${this.escapeHtml(item.theme)}</span>`
                             : '';
-                        return `<li><a href="${this.escapeHtml(href)}">${title}</a> <span class="badge badge--neutral">${typeLabel}</span>${themeBadge}</li>`;
+                        const favorite = item.favorite;
+                        const favoriteLabel = favorite?.active ? 'Retirer des favoris' : 'Ajouter aux favoris';
+                        const favoriteButton = favorite
+                            ? `<button type="button" class="catalog-suggestions__favorite${favorite.active ? ' is-active' : ''}"
+                                data-favorite-toggle data-url="${this.escapeHtml(favorite.url)}" data-csrf="${this.escapeHtml(favorite.csrf)}"
+                                aria-pressed="${favorite.active}" aria-label="${favoriteLabel}" title="${favoriteLabel}">
+                                <span aria-hidden="true">${favorite.active ? '★' : '☆'}</span>
+                            </button>`
+                            : '';
+                        return `<li><a href="${this.escapeHtml(item.url)}">${title}</a> <span class="badge badge--neutral">${typeLabel}</span>${themeBadge}${favoriteButton}</li>`;
                     }
                 )
                 .join('');
@@ -280,6 +286,51 @@ export default class extends Controller {
             if (!(error instanceof DOMException && error.name === 'AbortError')) {
                 this.suggestionsTarget.innerHTML = '';
             }
+        }
+    }
+
+    async toggleFavorite(event) {
+        const button = event.target.closest('[data-favorite-toggle]');
+        if (!button) {
+            return;
+        }
+
+        const { url, csrf } = button.dataset;
+        if (!url || !csrf || this.pendingFavorites.has(url)) {
+            return;
+        }
+
+        this.pendingFavorites.add(url);
+        button.setAttribute('aria-disabled', 'true');
+        button.classList.add('is-loading');
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+                body: new URLSearchParams({ _csrf_token: csrf }),
+            });
+            if (!response.ok) {
+                throw new Error('Impossible de mettre à jour le favori.');
+            }
+
+            const { isFavorite, message } = await response.json();
+            const label = isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris';
+            this.element.querySelectorAll('[data-favorite-toggle]').forEach((control) => {
+                if (control.dataset.url === url) {
+                    control.classList.toggle('is-active', isFavorite);
+                    control.setAttribute('aria-pressed', String(isFavorite));
+                    control.setAttribute('aria-label', label);
+                    control.title = label;
+                    control.querySelector('span').textContent = isFavorite ? '★' : '☆';
+                }
+            });
+            this.favoriteStatusTarget.textContent = message;
+        } catch {
+            this.favoriteStatusTarget.textContent = 'Impossible de mettre à jour le favori.';
+        } finally {
+            this.pendingFavorites.delete(url);
+            button.removeAttribute('aria-disabled');
+            button.classList.remove('is-loading');
         }
     }
 

@@ -11,11 +11,11 @@
     <section class="page-shell catalog-workspace">
         <div class="container catalog-workspace__container"
             data-controller="catalog"
-            data-catalog-resource-details-value="true"
+            data-action="click->catalog#toggleFavorite"
             data-catalog-autocomplete-url-value="{{ path('api_catalog_autocomplete') }}">
             {% include 'public/catalog/_breadcrumb.html.twig' only %}
 
-            <form id="catalog-filters-form" method="get" action="{{ path('app_data_catalog') }}" data-catalog-target="form">
+            <form id="catalog-filters-form" method="get" action="{{ path('app_data_catalog') }}" data-catalog-target="form" data-action="submit->catalog#dismissSuggestions">
                 <input type="hidden" name="sort" value="{{ criteria.sort ?? '' }}">
                 <input type="hidden" name="direction" value="{{ criteria.sort ? criteria.direction : '' }}">
                 <header class="catalog-hero" style="{% for name, value in catalogHero.styles %}{{ name }}: {{ value }}; {% endfor %}">
@@ -32,8 +32,7 @@
                                     data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
                                 {% include 'shared/_hero_search_button.html.twig' with {label: catalogHero.buttonLabel} only %}
                             </div>
-                            <ul class="catalog-hero__suggestions" id="catalog-search-suggestions" aria-label="Suggestions de recherche"
-                                aria-live="polite" data-catalog-target="suggestions"></ul>
+                            {% include 'shared/_catalog_suggestions.html.twig' with {suggestionsId: 'catalog-search-suggestions'} only %}
                         </div>
                     </div>
                     <div class="catalog-hero__media">
@@ -320,21 +319,6 @@
                 results.removeAttribute('aria-busy');
             };
 
-            const setFavoriteButtonState = (button, isFavorite) => {
-                if (!(button instanceof HTMLButtonElement)) {
-                    return;
-                }
-
-                button.classList.toggle('is-active', Boolean(isFavorite));
-                button.setAttribute('aria-pressed', isFavorite ? 'true' : 'false');
-                button.setAttribute('aria-label', isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris');
-                button.setAttribute('title', isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris');
-                const icon = button.querySelector('span');
-                if (icon) {
-                    icon.textContent = isFavorite ? '★' : '☆';
-                }
-            };
-
             const refreshFromUrl = async (url, pushState = true, trigger = null) => {
                 const fetchUrl = new URL(url.toString());
                 fetchUrl.searchParams.set('partial', '1');
@@ -467,47 +451,6 @@
 
             form.addEventListener('click', (event) => {
                 if (!(event.target instanceof Element)) {
-                    return;
-                }
-
-                const favoriteToggle = event.target.closest('[data-favorite-toggle]');
-                if (favoriteToggle instanceof HTMLButtonElement) {
-                    event.preventDefault();
-
-                    if (favoriteToggle.classList.contains('is-loading')) {
-                        return;
-                    }
-
-                    const url = favoriteToggle.getAttribute('data-url') || '';
-                    const csrf = favoriteToggle.getAttribute('data-csrf') || '';
-                    if (url === '' || csrf === '') {
-                        return;
-                    }
-
-                    favoriteToggle.classList.add('is-loading');
-
-                    fetch(url, {
-                        method: 'POST',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                        },
-                        body: new URLSearchParams({ _csrf_token: csrf }).toString(),
-                    })
-                        .then((response) => response.ok ? response.json() : Promise.reject(new Error('toggle_failed')))
-                        .then((payload) => {
-                            setFavoriteButtonState(favoriteToggle, Boolean(payload?.isFavorite));
-                            if (typeof payload?.message === 'string' && payload.message.trim() !== '') {
-                                status.textContent = payload.message;
-                            }
-                        })
-                        .catch(() => {
-                            status.textContent = 'Impossible de mettre à jour le favori.';
-                        })
-                        .finally(() => {
-                            favoriteToggle.classList.remove('is-loading');
-                        });
-
                     return;
                 }
 

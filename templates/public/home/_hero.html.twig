@@ -26,13 +26,20 @@
 
             {% if homepageHero.searchEnabled %}
                 <section class="home-hero-search" aria-label="Recherche principale">
-                    <form class="search-bar search-bar--hero-floating" role="search" action="{{ path('app_data_catalog') }}" method="get">
-                        <label class="visually-hidden" for="home-search-input">Recherche dans la cartothèque</label>
-                        <input id="home-search-input" class="search-bar__input" type="search" name="q" placeholder="{{ homepageHero.searchPlaceholder }}">
-                        <button class="search-bar__icon-submit" type="submit" aria-label="Lancer la recherche">
-                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                        </button>
-                    </form>
+                    <div class="catalog-search"
+                        data-controller="catalog"
+                        data-catalog-autocomplete-url-value="{{ path('api_catalog_autocomplete') }}"
+                        data-action="focusout->catalog#dismissSuggestionsOnBlur keydown.esc->catalog#dismissSuggestions click->catalog#toggleFavorite">
+                        <form class="search-bar search-bar--hero-floating" role="search" action="{{ path('app_data_catalog') }}" method="get" data-catalog-target="form">
+                            <label class="visually-hidden" for="home-search-input">Recherche dans la cartothèque</label>
+                            <input id="home-search-input" class="search-bar__input" type="search" name="q" placeholder="{{ homepageHero.searchPlaceholder }}"
+                                autocomplete="off" data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
+                            <button class="search-bar__icon-submit" type="submit" aria-label="Lancer la recherche">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                            </button>
+                        </form>
+                        {% include 'shared/_catalog_suggestions.html.twig' only %}
+                    </div>
                     {% if homepageHero.ctaEnabled and homepageHero.primaryCtaLabel and homepageHero.primaryCtaUrl %}
                         <a class="home-hero-primary-cta" href="{{ homepageHero.primaryCtaUrl }}">{{ homepageHero.primaryCtaLabel }}</a>
                     {% endif %}

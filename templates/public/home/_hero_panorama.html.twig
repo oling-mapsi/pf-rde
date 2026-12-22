@@ -30,7 +30,7 @@
         <div class="home-panorama__search"
             data-controller="catalog"
             data-catalog-autocomplete-url-value="{{ path('api_catalog_autocomplete') }}"
-            data-action="focusout->catalog#dismissSuggestionsOnBlur keydown.esc->catalog#dismissSuggestions">
+            data-action="focusout->catalog#dismissSuggestionsOnBlur keydown.esc->catalog#dismissSuggestions click->catalog#toggleFavorite">
             <form role="search" aria-label="Recherche principale" action="{{ path('app_data_catalog') }}" method="get" data-catalog-target="form">
                 {% if homepageHero.immersive %}<span class="home-panorama__search-leading" aria-hidden="true">{% include 'public/home/_quick_icon.html.twig' with {icon: 'search'} only %}</span>{% endif %}
                 <label class="visually-hidden" for="home-search-input">Recherche dans la cartothèque</label>
@@ -38,7 +38,7 @@
                     autocomplete="off" data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
                 {% include 'shared/_hero_search_button.html.twig' with {label: 'Lancer la recherche'} only %}
             </form>
-            <ul class="home-panorama__suggestions" aria-label="Suggestions de recherche" aria-live="polite" data-catalog-target="suggestions"></ul>
+            {% include 'shared/_catalog_suggestions.html.twig' only %}
         </div>
     {% endif %}
 

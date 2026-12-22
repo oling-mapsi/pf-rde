@@ -181,21 +181,6 @@
     height: auto;
 }
 
-.catalog-hero__suggestions {
-    position: absolute;
-    z-index: 2;
-    inset: 100% 0 auto;
-    margin: 0;
-    padding: .35rem 0;
-    border: 1px solid var(--catalog-line);
-    background: #fff;
-    box-shadow: 0 4px 12px rgb(18 37 65 / .12);
-    list-style: none;
-}
-
-.catalog-hero__suggestions:empty { display: none; }
-.catalog-hero__suggestions li { padding: .45rem .7rem; overflow-wrap: anywhere; }
-
 .catalog-workbench {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

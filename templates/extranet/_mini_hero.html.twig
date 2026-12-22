@@ -24,8 +24,11 @@
             </p>
         </div>
 
-        <section class="{{ illustration ? 'catalog-hero__search' : 'private-mini-hero__search-wrap' }}" aria-label="Recherche extranet rapide">
-            <form class="{{ illustration ? 'catalog-hero__controls' : 'search-bar private-mini-hero__search search-bar--extranet' }}" role="search" action="{{ path('app_data_catalog') }}" method="get" aria-label="Recherche dans les données et cartes">
+        <section class="{{ illustration ? 'catalog-hero__search' : 'private-mini-hero__search-wrap' }} catalog-search" aria-label="Recherche extranet rapide"
+            data-controller="catalog"
+            data-catalog-autocomplete-url-value="{{ path('api_catalog_autocomplete') }}"
+            data-action="focusout->catalog#dismissSuggestionsOnBlur keydown.esc->catalog#dismissSuggestions click->catalog#toggleFavorite">
+            <form class="{{ illustration ? 'catalog-hero__controls' : 'search-bar private-mini-hero__search search-bar--extranet' }}" role="search" action="{{ path('app_data_catalog') }}" method="get" aria-label="Recherche dans les données et cartes" data-catalog-target="form">
                 <label class="visually-hidden" for="{{ searchInputId|default('private-search-input') }}">Rechercher une ressource</label>
                 {% if illustration %}
                     <span class="catalog-hero__search-icon" aria-hidden="true">{% include 'public/home/_quick_icon.html.twig' with {icon: 'search'} only %}</span>
@@ -35,6 +38,8 @@
                     {% if not illustration %}class="search-bar__input"{% endif %}
                     type="search"
                     name="q"
+                    autocomplete="off"
+                    data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions"
                     placeholder="{{ placeholder|default('Rechercher une donnée, une carte, un service SIG...') }}"
                     aria-label="Rechercher une donnée, une carte, un service SIG"
                 >
@@ -44,6 +49,7 @@
                     <button class="btn btn-primary private-mini-hero__submit" type="submit">Rechercher</button>
                 {% endif %}
             </form>
+            {% include 'shared/_catalog_suggestions.html.twig' only %}
         </section>
     </div>
     {% if illustration %}
