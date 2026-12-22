@@ -4,11 +4,11 @@
 
 {% block search_wrapper %}
     <div class="content-search">
-        <form class="form-action-search" role="search" method="get" action="{{ path('admin_dashboard') }}">
+        <form class="form-action-search dashboard-search" role="search" method="get" action="{{ path('admin_dashboard') }}">
             <div class="form-group">
                 <div class="form-widget">
                     <twig:ea:Icon name="internal:search" class="content-search-icon" />
-                    <select class="form-select form-select-sm dashboard-search-list" name="list" aria-label="Liste dans laquelle rechercher">
+                    <select class="form-select form-select-sm dashboard-search-list" name="list" aria-label="Quel objet souhaitez-vous rechercher ?">
                         {% for route, label in searchLists %}
                             <option value="{{ route }}">{{ label }}</option>
                         {% endfor %}

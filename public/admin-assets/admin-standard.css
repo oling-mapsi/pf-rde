@@ -165,7 +165,7 @@
 
 .content-top .content-search .dashboard-search-list {
     width: auto;
-    max-width: 42%;
+    max-width: 50%;
     min-height: 0;
     padding-block: .2rem;
 }
@@ -761,6 +761,16 @@
     .content-search,
     .content-search .form-action-search {
         width: 100%;
+    }
+
+    .content-top .content-search .dashboard-search .form-widget {
+        flex-wrap: wrap;
+        padding-block: .25rem;
+    }
+
+    .content-top .content-search .dashboard-search-list {
+        flex: 1 1 calc(100% - 1.5rem);
+        max-width: none;
     }
 
     .form-fieldset-body,

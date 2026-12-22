@@ -24,16 +24,16 @@ use Symfony\Component\Routing\Attribute\Route;
 final class DashboardController extends AbstractDashboardController
 {
     private const REQUEST_SEARCH_LISTS = [
-        'admin_dashboard_agent_request_index' => 'Demandes internes',
-        'admin_dashboard_external_resource_request_index' => 'Demandes externes',
+        'admin_dashboard_agent_request_index' => 'Rechercher une demande interne',
+        'admin_dashboard_external_resource_request_index' => 'Rechercher une demande externe',
     ];
 
     private const ADMIN_SEARCH_LISTS = [
-        'admin_dashboard_contact_message_index' => 'Messages contact',
-        'admin_dashboard_data_source_index' => 'Fiches du catalogue',
-        'admin_dashboard_catalog_object_index' => 'Objets de données',
-        'admin_dashboard_data_category_index' => 'Catégories de ressources',
-        'admin_dashboard_map_theme_index' => 'Thèmes cartothèque',
+        'admin_dashboard_data_source_index' => 'Rechercher une fiche du catalogue',
+        'admin_dashboard_catalog_object_index' => 'Rechercher un objet de données',
+        'admin_dashboard_data_category_index' => 'Rechercher une catégorie de ressources',
+        'admin_dashboard_map_theme_index' => 'Rechercher un thème cartothèque',
+        'admin_dashboard_contact_message_index' => 'Rechercher un message de contact',
     ];
 
     public function __construct(private readonly RequestStack $requestStack)
@@ -86,7 +86,7 @@ final class DashboardController extends AbstractDashboardController
     public function configureAssets(): Assets
     {
         return Assets::new()
-            ->addCssFile(Asset::new('/admin-assets/admin-standard.css?v=3'));
+            ->addCssFile(Asset::new('/admin-assets/admin-standard.css?v=4'));
     }
 
     #[Route('/admin/demandes/statistiques', name: 'admin_request_statistics', methods: ['GET'])]
