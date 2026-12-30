@@ -9,6 +9,7 @@ use App\Application\Request\Service\RequestResponseFilePolicy;
 use App\Application\Request\Service\RequestWorkflowService;
 use App\Domain\Access\Entity\User;
 use App\Domain\Agent\Entity\AgentRequest;
+use App\Infrastructure\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -62,12 +63,15 @@ final class AgentRequestCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
+        $treat = static fn (Action $action): Action => $action
+            ->setLabel('Traiter')
+            ->setIcon('fa fa-pen-to-square');
+
         return $actions
             ->disable(Action::NEW, Action::DELETE, Action::BATCH_DELETE)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
-            ->update(Crud::PAGE_INDEX, Action::EDIT, static fn (Action $action): Action => $action
-                ->setLabel('Traiter')
-                ->setIcon('fa fa-pen-to-square'));
+            ->update(Crud::PAGE_INDEX, Action::EDIT, $treat)
+            ->update(Crud::PAGE_DETAIL, Action::EDIT, $treat);
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -84,14 +88,26 @@ final class AgentRequestCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         if (Crud::PAGE_EDIT === $pageName) {
-            /** @var AgentRequest $request */
-            $request = $this->getContext()?->getEntity()->getInstance();
+            yield FormField::addTab('Demande');
             yield FormField::addFieldset('Gestion et suivi');
+            yield TextField::new('requestNumber', 'N°')->setFormTypeOption('disabled', true)->setColumns(4);
             yield ChoiceField::new('status', 'Statut')
-                ->setChoices($this->workflow->agentStatusChoices($request->getStatus()))
-                ->renderAsBadges(self::STATUS_BADGES)
-                ->setColumns(6);
-            yield AssociationField::new('assignedTo', 'Assignée à')->autocomplete()->setColumns(6);
+                ->setChoices(fn (AgentRequest $request): array => $this->workflow->agentStatusChoices($request->getStatus()))
+                ->renderAsNativeWidget()
+                ->setRequired(true)
+                ->setFormTypeOption('placeholder', false)
+                ->setHelp('Passez par « En cours » pour publier une réponse.')
+                ->setColumns(4);
+            yield AssociationField::new('assignedTo', 'Assignée à')
+                ->renderAsNativeWidget()
+                ->setRequired(false)
+                ->setFormTypeOptions([
+                    'placeholder' => 'Non assignée',
+                    'query_builder' => fn (UserRepository $users) => $users->createRequestAssigneeQueryBuilder(
+                        $this->getContext()?->getEntity()->getInstance()?->getAssignedTo(),
+                    ),
+                ])
+                ->setColumns(4);
 
             yield FormField::addFieldset('Informations du demandeur');
             yield AssociationField::new('requester', 'Demandeur')->setFormTypeOption('disabled', true)->setColumns(6);
@@ -101,7 +117,7 @@ final class AgentRequestCrudController extends AbstractCrudController
             yield TextField::new('title', 'Objet')->setFormTypeOption('disabled', true);
             yield TextareaField::new('description', 'Description')->setFormTypeOption('disabled', true);
 
-            yield FormField::addFieldset('Réponse et fichiers de restitution');
+            yield FormField::addTab('Réponse et livraison');
             yield TextareaField::new('responseMessage', 'Message au demandeur')->setColumns(12);
             yield UrlField::new('responseMapUrl', 'Lien vers une carte')->setColumns(6);
             yield UrlField::new('responseDataUrl', 'Lien vers un jeu de données')->setColumns(6);
@@ -111,7 +127,7 @@ final class AgentRequestCrudController extends AbstractCrudController
                 ->setFormTypeOptions(['required' => false, 'constraints' => [RequestResponseFilePolicy::constraint()]])
                 ->setHelp('PDF, JPEG, PNG, CSV, XLSX, GeoJSON ou ZIP — 20 Mo maximum.');
 
-            yield FormField::addFieldset('Commentaire interne');
+            yield FormField::addTab('Notes internes');
             yield TextareaField::new('internalComment', 'Notes réservées aux gestionnaires')
                 ->setHelp('Ce contenu ne figure jamais dans les emails ni dans les espaces utilisateurs.');
 
@@ -119,6 +135,7 @@ final class AgentRequestCrudController extends AbstractCrudController
         }
 
         if (Crud::PAGE_DETAIL === $pageName) {
+            yield FormField::addTab('Demande');
             yield FormField::addFieldset('Gestion et suivi');
             yield TextField::new('requestNumber', 'N°');
             yield ChoiceField::new('status', 'Statut')->setChoices(array_flip(AgentRequest::STATUS_LABELS))->renderAsBadges(self::STATUS_BADGES);
@@ -149,17 +166,17 @@ final class AgentRequestCrudController extends AbstractCrudController
             yield TextField::new('mapScaleLabel', 'Échelle');
             yield Field::new('attachments', 'Pièces jointes initiales')->setTemplatePath('admin/field/agent_request_attachments.html.twig');
 
-            yield FormField::addFieldset('Réponse et fichiers de restitution');
+            yield FormField::addTab('Réponse et livraison');
             yield TextareaField::new('responseMessage', 'Message au demandeur');
             yield UrlField::new('responseMapUrl', 'Lien vers une carte');
             yield UrlField::new('responseDataUrl', 'Lien vers un jeu de données');
             yield TextareaField::new('responseAdditionalInformation', 'Informations complémentaires');
             yield Field::new('responseFiles', 'Fichiers de restitution')->setTemplatePath('admin/field/request_response_files.html.twig');
 
-            yield FormField::addFieldset('Commentaire interne');
+            yield FormField::addTab('Notes internes');
             yield TextareaField::new('internalComment', 'Notes réservées aux gestionnaires');
 
-            yield FormField::addFieldset('Historique');
+            yield FormField::addTab('Historique');
             yield Field::new('statusHistory', 'Changements de statut')->setTemplatePath('admin/field/request_status_history.html.twig');
             yield DateTimeField::new('createdAt', 'Créée le');
             yield DateTimeField::new('updatedAt', 'Mise à jour le');

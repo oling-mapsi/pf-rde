@@ -6,6 +6,7 @@ namespace App\Infrastructure\Repository;
 
 use App\Domain\Access\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -27,6 +28,18 @@ class UserRepository extends ServiceEntityRepository
             ->setParameter('active', true)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    public function createRequestAssigneeQueryBuilder(?User $currentAssignee): QueryBuilder
+    {
+        return $this->createQueryBuilder('u')
+            ->select('DISTINCT u')
+            ->leftJoin('u.roles', 'r')
+            ->where('(u.isActive = true AND r.code IN (:roles)) OR u.id = :currentAssignee')
+            ->setParameter('roles', ['ROLE_MANAGER', 'ROLE_ADMIN', 'ROLE_GOD'])
+            ->setParameter('currentAssignee', $currentAssignee?->getId())
+            ->orderBy('u.displayName', 'ASC')
+            ->addOrderBy('u.email', 'ASC');
     }
 
     public function findOneByEmailVerificationTokenHash(string $tokenHash): ?User
