@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\UI\Controller;
 
 use App\Domain\Content\Entity\News;
+use App\Domain\Content\Entity\Page;
 use App\Infrastructure\Repository\NewsRepository;
 use App\Infrastructure\Repository\PageRepository;
 use App\Infrastructure\Repository\TaxonomyTermRepository;
@@ -16,11 +17,12 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ContentController extends AbstractController
 {
     #[Route('/actualites', name: 'news_index', methods: ['GET'])]
-    public function newsIndex(NewsRepository $newsRepository): Response
+    public function newsIndex(NewsRepository $newsRepository, PageRepository $pageRepository): Response
     {
         $news = $newsRepository->findBy(['status' => 'published'], ['publishedAt' => 'DESC'], 30);
 
         return $this->render('public/news/index.html.twig', [
+            'page' => $pageRepository->findOneBy(['slug' => Page::NEWS_SLUG, 'status' => 'published']),
             'news' => $news,
             'newsPreviewImages' => $this->buildNewsPreviewImages($news),
         ]);
@@ -45,6 +47,9 @@ final class ContentController extends AbstractController
         $page = $pageRepository->findOneBy(['slug' => $slug, 'status' => 'published']);
         if ($page === null) {
             throw $this->createNotFoundException('Page introuvable.');
+        }
+        if ($slug === Page::NEWS_SLUG) {
+            return $this->redirectToRoute('app_content_news_index', status: Response::HTTP_MOVED_PERMANENTLY);
         }
 
         return $this->render('public/page/show.html.twig', [

@@ -13,6 +13,7 @@ use App\Domain\Common\Entity\Traits\TimestampableTrait;
 use App\Infrastructure\Repository\PageRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PageRepository::class)]
 #[ORM\Table(name: 'page')]
@@ -20,6 +21,15 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\HasLifecycleCallbacks]
 class Page
 {
+    public const NEWS_SLUG = 'actualites';
+    public const NAVIGATION_LABEL_LENGTH = 80;
+    public const DEFAULT_NAVIGATION_LABELS = [
+        'presentation-portail' => 'Qui sommes-nous ?',
+        'sig-innova' => 'SIG-Innova',
+        'partenaires' => 'Partenaires',
+        self::NEWS_SLUG => 'Actualités',
+    ];
+
     use IdentifierTrait;
     use TimestampableTrait;
     use PublishableTrait;
@@ -32,6 +42,10 @@ class Page
 
     #[ORM\Column(type: Types::STRING, length: 255)]
     private string $title = '';
+
+    #[ORM\Column(length: self::NAVIGATION_LABEL_LENGTH, nullable: true)]
+    #[Assert\Length(max: self::NAVIGATION_LABEL_LENGTH)]
+    private ?string $navigationLabel = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $summary = null;
@@ -65,6 +79,28 @@ class Page
     public function setTitle(string $title): static
     {
         $this->title = $title;
+
+        return $this;
+    }
+
+    public function isInMainNavigation(): bool
+    {
+        return isset(self::DEFAULT_NAVIGATION_LABELS[$this->slug]);
+    }
+
+    public function getNavigationLabel(): ?string
+    {
+        if (!$this->isInMainNavigation()) {
+            return null;
+        }
+
+        return $this->navigationLabel ?? self::DEFAULT_NAVIGATION_LABELS[$this->slug];
+    }
+
+    public function setNavigationLabel(?string $navigationLabel): static
+    {
+        $navigationLabel = trim($navigationLabel ?? '');
+        $this->navigationLabel = $navigationLabel === '' ? null : $navigationLabel;
 
         return $this;
     }

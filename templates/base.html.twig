@@ -16,6 +16,7 @@
     {% set isPresentationRoute = currentRoute == 'app_content_page_show' and app.request.attributes.get('slug') == 'presentation-portail' %}
     {% set isInnovaRoute = currentRoute == 'app_content_sig_innova' %}
     {% set isPartnersHubRoute = currentRoute == 'app_content_partners_hub' %}
+    {% set navigation = app_main_navigation() %}
     <body class="{% block body_class %}public-page{% endblock %}">
         <a href="#main-content" class="skip-link">Aller au contenu principal</a>
 
@@ -30,10 +31,10 @@
                 </a>
 
                 <nav id="site-main-nav" class="main-nav" aria-label="Navigation principale" hidden>
-                    <a class="main-nav__link {{ isPresentationRoute ? 'is-active' : '' }}" href="{{ path('app_content_page_show', { slug: 'presentation-portail' }) }}" {{ isPresentationRoute ? 'aria-current="page"' : '' }}>Nous sommes Routes de Guadeloupe</a>
-                    <a class="main-nav__link {{ isInnovaRoute ? 'is-active' : '' }}" href="{{ path('app_content_sig_innova') }}" {{ isInnovaRoute ? 'aria-current="page"' : '' }}>SIG-Innova</a>
-                    <a class="main-nav__link {{ isPartnersHubRoute ? 'is-active' : '' }}" href="{{ path('app_content_partners_hub') }}" {{ isPartnersHubRoute ? 'aria-current="page"' : '' }}>Partenaires</a>
-                    <a class="main-nav__link {{ currentRoute starts with 'app_content_news_' ? 'is-active' : '' }}" href="{{ path('app_content_news_index') }}" {{ currentRoute starts with 'app_content_news_' ? 'aria-current="page"' : '' }}>Actualités</a>
+                    <a class="main-nav__link {{ isPresentationRoute ? 'is-active' : '' }}" href="{{ path('app_content_page_show', { slug: 'presentation-portail' }) }}" {{ isPresentationRoute ? 'aria-current="page"' : '' }}>{{ navigation['presentation-portail'] }}</a>
+                    <a class="main-nav__link {{ isInnovaRoute ? 'is-active' : '' }}" href="{{ path('app_content_sig_innova') }}" {{ isInnovaRoute ? 'aria-current="page"' : '' }}>{{ navigation['sig-innova'] }}</a>
+                    <a class="main-nav__link {{ isPartnersHubRoute ? 'is-active' : '' }}" href="{{ path('app_content_partners_hub') }}" {{ isPartnersHubRoute ? 'aria-current="page"' : '' }}>{{ navigation['partenaires'] }}</a>
+                    <a class="main-nav__link {{ currentRoute starts with 'app_content_news_' ? 'is-active' : '' }}" href="{{ path('app_content_news_index') }}" {{ currentRoute starts with 'app_content_news_' ? 'aria-current="page"' : '' }}>{{ navigation['actualites'] }}</a>
                 </nav>
 
                 <div class="site-header__actions">

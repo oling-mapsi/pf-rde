@@ -279,6 +279,15 @@ HTML)
             ->setCreatedBy($admin)
             ->setUpdatedBy($admin);
 
+        $newsPage = (new Page())
+            ->setSlug(Page::NEWS_SLUG)
+            ->setTitle('Actualités')
+            ->setSystemPage(true)
+            ->setStatus('published')
+            ->setPublishedAt(new \DateTimeImmutable('-2 days'))
+            ->setCreatedBy($admin)
+            ->setUpdatedBy($admin);
+
         $news1 = (new News())
             ->setSlug('ouverture-portail-sig')
             ->setTitle('Ouverture du portail SIG Routes de Guadeloupe')
@@ -777,6 +786,7 @@ HTML)
             $privacy,
             $cookies,
             $accessibility,
+            $newsPage,
             $news1,
             $news2,
             $quickLink1,

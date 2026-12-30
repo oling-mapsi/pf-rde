@@ -42,9 +42,26 @@ final class PageCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
+        $page = $this->getContext()?->getEntity()->getInstance();
+        $inMainNavigation = $page instanceof Page && $page->isInMainNavigation();
+
         yield TextField::new('title');
-        yield SlugField::new('slug')->setTargetFieldName('title');
+        yield SlugField::new('slug')->setTargetFieldName('title')->setDisabled($inMainNavigation);
+        if ($pageName === Crud::PAGE_INDEX) {
+            yield TextField::new('navigationLabel', 'Menu principal')->setSortable(false)
+                ->setTemplatePath('admin/field/page_navigation_label.html.twig');
+        } elseif ($inMainNavigation) {
+            yield TextField::new('navigationLabel', 'Titre visible dans le menu principal')
+                ->onlyOnForms()
+                ->setRequired(false)
+                ->setFormTypeOption('attr.maxlength', Page::NAVIGATION_LABEL_LENGTH)
+                ->setHelp('Laissez ce champ vide pour rétablir le libellé par défaut.');
+        }
         yield TextareaField::new('summary')->hideOnIndex();
+        if ($page instanceof Page && $page->getSlug() === Page::NEWS_SLUG) {
+            return;
+        }
+
         $content = TextareaField::new('content')
             ->hideOnIndex()
             ->setColumns(12)

@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% set pageTitle = 'Actualités' %}
+{% set pageTitle = page.title|default('Actualités') %}
 
 {% block title %}{{ pageTitle }}{% endblock %}
 
@@ -13,7 +13,7 @@
         <div class="container container--content">
             {% include 'public/page/_breadcrumb.html.twig' with {title: pageTitle, heading: false} only %}
             <h1 class="news-index__heading">{{ pageTitle }}</h1>
-            <p class="page-header__lead news-index__intro">Informations officielles sur les services, publications et évolutions du portail SIG.</p>
+            <p class="page-header__lead news-index__intro">{{ page.summary|default('Informations officielles sur les services, publications et évolutions du portail SIG.') }}</p>
 
             {% if news is empty %}
                 <div class="empty-state">
