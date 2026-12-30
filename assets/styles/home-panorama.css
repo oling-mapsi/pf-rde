@@ -352,7 +352,7 @@ body.rdg-home--panorama .site-header.is-at-top .main-nav__catalog-icon {
         min-height: auto;
     }
 
-    .home-panorama__editorial {
+    .home-panorama:not(.home-panorama--immersive) .home-panorama__editorial {
         width: auto;
         padding-bottom: var(--panorama-editorial-gap);
     }
@@ -393,9 +393,11 @@ body.rdg-home--panorama .site-header.is-at-top .main-nav__catalog-icon {
     }
 
     .home-panorama__baseline { max-width: 28em; }
-    .home-panorama__search { width: calc(100% - 2 * var(--panorama-padding-inline)); }
+    .home-panorama:not(.home-panorama--immersive) .home-panorama__search {
+        width: calc(100% - 2 * var(--panorama-padding-inline));
+    }
 
-    .home-panorama__themes {
+    .home-panorama:not(.home-panorama--immersive) .home-panorama__themes {
         grid-template-columns: repeat(var(--panorama-theme-columns-tablet), minmax(0, 1fr));
     }
 }
@@ -466,10 +468,18 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 .home-panorama--immersive {
     position: relative;
     isolation: isolate;
-    align-content: start;
+    --panorama-visible-feder-width: var(--panorama-feder-width);
+    grid-template-rows: auto auto auto 1fr;
     min-height: max(var(--panorama-min-height), var(--panorama-available-height, 0px));
-    padding-block-end: clamp(2.5rem, 3.3vw, 3.8rem);
+    padding-block-end: clamp(.85rem, 1.65vw, 1.65rem);
     background: var(--panorama-background-color);
+}
+
+.home-panorama--immersive .home-panorama__editorial {
+    width: min(
+        max(var(--panorama-editorial-width), 34rem),
+        calc(100% - var(--panorama-padding-inline) - var(--panorama-feder-right) - var(--panorama-visible-feder-width) - 1.25rem)
+    );
 }
 
 .home-panorama--immersive .home-panorama__banner {
@@ -496,8 +506,8 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     display: block;
     background: linear-gradient(90deg,
         var(--panorama-background-color),
-        color-mix(in srgb, var(--panorama-background-color) 88%, transparent) 36%,
-        transparent calc(40% + var(--panorama-transition-width)));
+        color-mix(in srgb, var(--panorama-background-color) 88%, transparent) max(36%, min(55%, 27rem)),
+        transparent max(calc(40% + var(--panorama-transition-width)), min(92%, 41rem)));
 }
 
 .home-panorama__topography {
@@ -520,10 +530,12 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 
 .home-panorama--immersive .home-panorama__eyebrow::after { display: none; }
 .home-panorama--immersive .home-panorama__editorial h1 {
+    font-size: max(var(--panorama-title-size), clamp(2rem, calc(9vw - .1rem), 3.5rem));
     text-wrap: balance;
 }
 .home-panorama--immersive .home-panorama__baseline {
     max-width: 100%;
+    font-size: max(var(--panorama-baseline-size), clamp(1rem, 3.25vw, 1.25rem));
     line-height: var(--panorama-baseline-line-height);
     text-wrap: pretty;
 }
@@ -532,7 +544,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 .home-panorama--immersive .home-panorama__feder {
     --feder-inset: var(--panorama-feder-padding);
     inset: var(--panorama-feder-top) var(--panorama-feder-right) auto auto;
-    width: var(--panorama-feder-width);
+    width: var(--panorama-visible-feder-width);
     padding-block: var(--feder-inset);
     /* La pointe du logo Région dépasse à gauche du corps du bloc-marque. */
     padding-inline: calc(var(--feder-inset) * .78) calc(var(--feder-inset) * 2.15);
@@ -546,7 +558,10 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     padding: clamp(.3rem, .5vw, .55rem);
 }
 
-.home-panorama--immersive .home-panorama__search { margin-block-start: 0; }
+.home-panorama--immersive .home-panorama__search {
+    width: min(max(var(--panorama-search-width), min(84vw, 35rem)), 100% - 2 * var(--panorama-padding-inline));
+    margin-block-start: 0;
+}
 .home-panorama__search-leading {
     display: grid;
     place-items: center;
@@ -563,7 +578,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 .home-panorama--immersive .home-panorama__search input[type="search"] {
     min-height: 2.75rem;
     padding-inline: clamp(.45rem, 1vw, 1.15rem);
-    font-size: clamp(1rem, 1.38vw, 1.55rem);
+    font-size: clamp(1.125rem, 1.38vw, 1.55rem);
 }
 
 .home-panorama--immersive .home-panorama__search-submit {
@@ -591,12 +606,13 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 }
 
 .home-panorama--immersive .home-panorama__themes {
-    width: min(var(--panorama-theme-width), calc(100% - 2 * var(--panorama-padding-inline)));
+    width: min(max(var(--panorama-theme-width), min(86vw, 41rem)), 100% - 2 * var(--panorama-padding-inline));
     margin-inline: var(--panorama-padding-inline) auto;
 }
 
 .home-panorama--immersive .home-panorama__theme {
     gap: clamp(.35rem, .75vw, .9rem);
+    font-size: max(var(--panorama-label-size), 1rem);
 }
 
 .home-panorama--immersive .home-panorama__theme-label {
@@ -616,31 +632,78 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     outline-color: #ff9225;
 }
 
+.home-panorama__quick-links {
+    grid-row: 4;
+    align-self: end;
+    justify-self: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: .85rem var(--panorama-padding-inline) 0;
+    color: #fff;
+    font-size: .875rem;
+    line-height: 1.3;
+}
+
+.home-panorama__quick-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / .5);
+    text-underline-offset: .2em;
+}
+
+.home-panorama__quick-links a:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+}
+
 @media (max-width: 63.99em) {
     body.rdg-home--immersive .site-header .main-nav { background: var(--rdg-green-deep); }
+
     .home-panorama--immersive {
-        --panorama-tablet-feder-width: min(var(--panorama-feder-width), 8rem);
-        min-height: max(0px, var(--panorama-available-height, 0px));
+        --panorama-visible-feder-width: min(var(--panorama-feder-width), 8rem);
     }
-    .home-panorama--immersive .home-panorama__editorial { padding-bottom: var(--panorama-padding-bottom); }
-    .home-panorama--immersive .home-panorama__feder { width: var(--panorama-tablet-feder-width); }
+
     .home-panorama--immersive .home-panorama__topography { width: 72%; }
-    .home-panorama--immersive .home-panorama__search,
-    .home-panorama--immersive .home-panorama__themes { width: calc(100% - 2 * var(--panorama-padding-inline)); }
 }
 
-@media (min-width: 48em) and (max-width: 63.99em) {
-    .home-panorama--immersive .home-panorama__editorial {
-        padding-inline-end: max(
-            var(--panorama-padding-inline),
-            calc(var(--panorama-feder-right) + var(--panorama-tablet-feder-width) + 1.5rem)
-        );
+@media (40em < width < 52em) {
+    .home-panorama--immersive .home-panorama__theme {
+        gap: .35rem;
+        padding-inline: .4rem;
+        hyphens: auto;
+    }
+
+    .home-panorama--immersive .home-panorama__theme-label {
+        padding-inline-start: 0;
+        border-inline-start: 0;
+    }
+
+    .home-panorama--immersive .home-panorama__icon {
+        width: 1.75rem;
+        height: 1.75rem;
     }
 }
 
-@media (max-width: 47.99em) {
-    .home-panorama--immersive .home-panorama__feder {
-        width: min(var(--panorama-feder-width), 6.5rem);
+@media (max-width: 40em) {
+    .home-panorama--immersive {
+        --panorama-visible-feder-width: min(var(--panorama-feder-width), 6.5rem);
+        min-height: var(--panorama-available-height, 0px);
+    }
+
+    .home-panorama--immersive .home-panorama__editorial { width: auto; }
+
+    .home-panorama--immersive .home-panorama__search,
+    .home-panorama--immersive .home-panorama__themes {
+        width: calc(100% - 2 * var(--panorama-padding-inline));
+    }
+
+    .home-panorama--immersive .home-panorama__theme { font-size: var(--panorama-label-size); }
+
+    .home-panorama--immersive .home-panorama__search input[type="search"] {
+        font-size: clamp(1rem, 2.8vw, 1.125rem);
     }
 
     .home-panorama--immersive .home-panorama__editorial {

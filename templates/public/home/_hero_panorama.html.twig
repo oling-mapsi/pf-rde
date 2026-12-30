@@ -64,4 +64,12 @@
             {% endfor %}
         </nav>
     {% endif %}
+
+    {% if homepageHero.immersive %}
+        <nav class="home-panorama__quick-links" aria-label="Liens utiles">
+            <a href="{{ path('app_contact') }}">Contacter le service SIG</a>
+            <a href="{{ path('app_resource_request_public') }}">Faire une demande de carte</a>
+            <a href="{{ path('app_login') }}">Se connecter</a>
+        </nav>
+    {% endif %}
 </section>
