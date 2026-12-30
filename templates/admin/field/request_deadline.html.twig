@@ -1,0 +1,11 @@
+{% set due = field.value|date('U') + field.customOptions.get('delayHours') * 3600 %}
+{% set completed = entity.instance.status in field.customOptions.get('completedStatuses') %}
+{% if completed %}
+    <small class="request-cell-meta">Terminée</small>
+{% else %}
+    {% if due <= 'now'|date('U') %}
+        <span class="request-overdue">En retard</span>
+    {% endif %}
+    <time datetime="{{ due|date('c') }}">{{ due|date('d/m/Y H:i') }}</time>
+{% endif %}
+<small class="request-cell-meta">Reçue le {{ field.value|date('d/m H:i') }}</small>

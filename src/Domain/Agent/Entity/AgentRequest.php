@@ -99,7 +99,8 @@ class AgentRequest
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $internalComment = null;
 
-    private ?UploadedFile $responseUpload = null;
+    /** @var list<UploadedFile> */
+    private array $responseUploads = [];
 
     /** @var array<string, mixed>|null */
     #[ORM\Column(type: Types::JSON, nullable: true)]
@@ -257,8 +258,17 @@ class AgentRequest
     public function setResponseAdditionalInformation(?string $value): static { $this->responseAdditionalInformation = $this->cleanText($value); return $this; }
     public function getInternalComment(): ?string { return $this->internalComment; }
     public function setInternalComment(?string $value): static { $this->internalComment = $this->cleanText($value); return $this; }
-    public function getResponseUpload(): ?UploadedFile { return $this->responseUpload; }
-    public function setResponseUpload(?UploadedFile $value): static { $this->responseUpload = $value; return $this; }
+    /** @return list<UploadedFile> */
+    public function getResponseUploads(): array
+    {
+        return $this->responseUploads;
+    }
+
+    /** @param list<UploadedFile> $uploads */
+    public function setResponseUploads(array $uploads): void
+    {
+        $this->responseUploads = $uploads;
+    }
 
     /** @return array<string, mixed>|null */
     public function getPayload(): ?array
@@ -323,7 +333,7 @@ class AgentRequest
             || $this->responseDataUrl !== null
             || $this->responseAdditionalInformation !== null
             || !$this->responseFiles->isEmpty()
-            || $this->responseUpload instanceof UploadedFile;
+            || $this->responseUploads !== [];
     }
 
     #[Assert\Callback]

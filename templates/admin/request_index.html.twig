@@ -1,5 +1,104 @@
 {% extends '@EasyAdmin/crud/index.html.twig' %}
 
+{% macro hidden(name, value) %}
+    {% if value is iterable %}
+        {% for key, entry in value %}
+            {{ _self.hidden(name ~ '[' ~ key ~ ']', entry) }}
+        {% endfor %}
+    {% else %}
+        <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {% endif %}
+{% endmacro %}
+
+{% block search_form %}
+    {{ parent() }}
+    {% for key in ['queueView', 'queueStatus', 'queueProfile'] %}
+        {% if app.request.query.has(key) %}
+            <input type="hidden" name="{{ key }}" value="{{ app.request.query.get(key) }}">
+        {% endif %}
+    {% endfor %}
+{% endblock %}
+
+{% block main %}
+    <section class="request-queue" aria-label="Vues des demandes">
+        <nav class="request-views" aria-label="Files de travail">
+            {% for key, label in queue.views %}
+                {% set url = ea_url().set('queueView', key).unset('queueStatus').unset('queueProfile').unset('query').unset('filters').unset('sort').unset('page') %}
+                <a class="request-view {{ key == queue.activeView ? 'is-current' }} {{ key == 'overdue' ? 'request-view--overdue' }}" href="{{ url }}" {{ key == queue.activeView ? 'aria-current="page"' }}>
+                    <span>{{ label }}</span>
+                    <strong>{{ queue.counts[key] }}</strong>
+                </a>
+            {% endfor %}
+        </nav>
+
+        <form class="request-filters" method="get" action="{{ path(app.request.attributes.get('_route')) }}">
+            <input type="hidden" name="queueView" value="{{ queue.activeView }}">
+            {% for key in ['query', 'sort', 'filters'] %}
+                {% if app.request.query.has(key) %}
+                    {{ _self.hidden(key, app.request.query.all[key]) }}
+                {% endif %}
+            {% endfor %}
+            <label>
+                <span>Statut</span>
+                <select class="form-select form-select-sm" name="queueStatus">
+                    <option value="">Tous les statuts</option>
+                    {% for code, label in queue.statuses %}
+                        <option value="{{ code }}" {{ app.request.query.get('queueStatus') == code ? 'selected' }}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Profil</span>
+                <select class="form-select form-select-sm" name="queueProfile">
+                    <option value="">Tous les profils</option>
+                    {% for code, label in queue.profiles %}
+                        <option value="{{ code }}" {{ app.request.query.get('queueProfile') == code ? 'selected' }}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="btn btn-sm btn-secondary">Filtrer</button>
+            {% if app.request.query.get('queueStatus') or app.request.query.get('queueProfile') %}
+                <a href="{{ ea_url().unset('queueStatus').unset('queueProfile').unset('page') }}">Effacer</a>
+            {% endif %}
+            <div class="request-queue__target">Délai cible · {{ queue.delayHours }} h à compter de la réception</div>
+        </form>
+    </section>
+    {{ parent() }}
+{% endblock %}
+
 {% block entity_row_attributes %}
-    {% if not entity.instance.opened %}style="font-weight: 700"{% endif %}
+    {% if not entity.instance.opened %}data-request-unopened{% endif %}
+{% endblock %}
+
+{% block entity_actions %}
+    {% set ticket = entity.instance %}
+    {% set transitions = queue.quickStatuses[ticket.status]|default({}) %}
+    {% set canClaim = ticket.assignedTo is null and ticket.status not in queue.completedStatuses %}
+    {% set query = app.request.query.all|filter((value, key) => key in ['queueView', 'queueStatus', 'queueProfile', 'query', 'sort', 'filters']) %}
+    <td class="actions">
+        <div class="request-row-actions">
+            {% if transitions or canClaim %}
+                <form method="post" action="{{ path('admin_request_quick_update', query|merge({queue: queue.name, id: ticket.id})) }}" class="request-row-form">
+                    <input type="hidden" name="_token" value="{{ csrf_token('request_quick_' ~ queue.name ~ '_' ~ ticket.id) }}">
+                    <input type="hidden" name="previousStatus" value="{{ ticket.status }}">
+                    {% if transitions %}
+                        <div class="request-row-form__status">
+                            <select class="form-select form-select-sm" name="status" aria-label="Nouveau statut de {{ ticket.requestNumber }}" required>
+                                <option value="" selected disabled>Changer le statut</option>
+                                {% for label, value in transitions %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" name="operation" value="status" class="btn btn-sm btn-secondary" aria-label="Appliquer le statut à {{ ticket.requestNumber }}">Appliquer</button>
+                        </div>
+                    {% endif %}
+                    {% if canClaim %}
+                        <button type="submit" name="operation" value="claim" class="btn btn-sm btn-link request-claim" formnovalidate>M’assigner</button>
+                    {% endif %}
+                </form>
+            {% endif %}
+            {% set edit = ea_url().setAction('edit').setEntityId(ticket.id).unset('page') %}
+            <a class="request-row-open" href="{{ edit }}" aria-label="Traiter {{ ticket.requestNumber }}">Traiter</a>
+        </div>
+    </td>
 {% endblock %}

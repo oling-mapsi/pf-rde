@@ -1,0 +1,4 @@
+{% set ticket = entity.instance %}
+{% set profile = ticket.requesterType is defined ? ticket.requesterType : ticket.requester.userType|default('') %}
+<span>{{ field.value ?: '—' }}</span>
+<small class="request-cell-meta">{{ field.customOptions.get('profiles')[profile]|default('Non renseigné') }}</small>

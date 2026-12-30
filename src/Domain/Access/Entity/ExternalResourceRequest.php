@@ -182,7 +182,8 @@ class ExternalResourceRequest
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $deliveryRevokedAt = null;
 
-    private ?UploadedFile $responseUpload = null;
+    /** @var list<UploadedFile> */
+    private array $responseUploads = [];
 
     /** @var Collection<int, RequestResponseFile> */
     #[ORM\OneToMany(mappedBy: 'externalRequest', targetEntity: RequestResponseFile::class, cascade: ['persist', 'remove'])]
@@ -558,8 +559,17 @@ class ExternalResourceRequest
     public function setResponseAdditionalInformation(?string $value): static { $this->responseAdditionalInformation = $this->cleanText($value); return $this; }
     public function getInternalComment(): ?string { return $this->internalComment; }
     public function setInternalComment(?string $value): static { $this->internalComment = $this->cleanText($value); return $this; }
-    public function getResponseUpload(): ?UploadedFile { return $this->responseUpload; }
-    public function setResponseUpload(?UploadedFile $value): static { $this->responseUpload = $value; return $this; }
+    /** @return list<UploadedFile> */
+    public function getResponseUploads(): array
+    {
+        return $this->responseUploads;
+    }
+
+    /** @param list<UploadedFile> $uploads */
+    public function setResponseUploads(array $uploads): void
+    {
+        $this->responseUploads = $uploads;
+    }
     public function getDeliveryTokenHash(): ?string { return $this->deliveryTokenHash; }
     public function setDeliveryTokenHash(?string $value): static { $this->deliveryTokenHash = $this->cleanText($value); return $this; }
     public function getDeliveryTokenExpiresAt(): ?\DateTimeImmutable { return $this->deliveryTokenExpiresAt; }
@@ -600,7 +610,7 @@ class ExternalResourceRequest
             || $this->responseDataUrl !== null
             || $this->responseAdditionalInformation !== null
             || !$this->responseFiles->isEmpty()
-            || $this->responseUpload instanceof UploadedFile;
+            || $this->responseUploads !== [];
     }
 
     #[Assert\Callback]

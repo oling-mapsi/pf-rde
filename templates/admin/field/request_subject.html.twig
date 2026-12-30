@@ -1,0 +1,6 @@
+<span class="request-subject">{{ field.value }}</span>
+{% if entity.instance.requestKindLabel %}
+    <small class="request-cell-meta">
+        {{ entity.instance.requestKindLabel }}{% if entity.instance.urgencyLabel is defined and entity.instance.urgencyLabel not in ['', 'Normale', 'Normal'] %} · {{ entity.instance.urgencyLabel }}{% endif %}
+    </small>
+{% endif %}

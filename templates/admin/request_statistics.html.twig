@@ -1,26 +1,55 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
 
-{% block content_title %}Statistiques des demandes{% endblock %}
+{% block content_title %}Pilotage des demandes{% endblock %}
+
+{% block configured_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('admin-assets/requests.css?v=1') }}">
+{% endblock %}
 
 {% block main %}
-    <div class="rdg-admin-page">
-        <div class="rdg-admin-intro">
-            <div>
-                <h2>Indicateurs consolidés</h2>
-                <p>Une demande compte une seule fois, indépendamment de son historique.</p>
-            </div>
-            <span class="rdg-admin-pill">{{ metrics|length }} indicateur{{ metrics|length > 1 ? 's' : '' }}</span>
+    <div class="request-report">
+        <div class="request-report-kpis">
+            <article><span>À traiter</span><strong>{{ report.totals.active }}</strong></article>
+            <article class="request-report-kpis__overdue"><span>En retard</span><strong>{{ report.totals.overdue }}</strong></article>
+            <article><span>Non assignées</span><strong>{{ report.totals.unassigned }}</strong></article>
+            <article><span>Terminées</span><strong>{{ report.totals.completed }}</strong></article>
+            <article><span>Délai moyen de réponse</span><strong>{{ report.averageHours is null ? '—' : (report.averageHours|number_format(1, ',', ' ') ~ ' h') }}</strong></article>
         </div>
-
-        <div class="rdg-admin-kpi-grid">
-            {% for metric in metrics %}
-                <article class="rdg-admin-kpi">
-                    <p class="rdg-admin-kpi__scope">{{ metric.scope|title }}</p>
-                    <h2>{{ metric.metricKey }}</h2>
-                    <p class="rdg-admin-kpi__value">{{ metric.valueInteger ?? metric.valueNumeric ?? '—' }}</p>
-                </article>
-            {% else %}
-                <div class="rdg-admin-empty">Aucun indicateur disponible.</div>
+        <p class="request-report__caption">Une demande active est en retard après {{ report.delayHours }} heures calendaires depuis sa réception.</p>
+        <div class="request-report-queues">
+            {% for key, label in {internal: 'Demandes internes', external: 'Demandes externes'} %}
+                {% set queue = report.queues[key] %}
+                {% set route = key == 'internal' ? 'admin_dashboard_agent_request_index' : 'admin_dashboard_external_resource_request_index' %}
+                <section class="request-report-queue">
+                    <header>
+                        <h2>{{ label }}</h2>
+                        <a href="{{ path(route, {queueView: 'overdue'}) }}">{{ queue.counts.overdue }} en retard</a>
+                    </header>
+                    <h3>Par étape</h3>
+                    <ul class="request-chart">
+                        {% for stage, name in report.stages %}
+                            <li>
+                                <span>{{ name }}</span>
+                                <meter class="request-chart__{{ stage }}" min="0" max="{{ max(1, queue.counts.all) }}" value="{{ queue.stages[stage] }}" aria-label="{{ name }} sur {{ queue.counts.all }} demandes"></meter>
+                                <strong>{{ queue.stages[stage] }}</strong>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <h3>Par profil</h3>
+                    <ul class="request-chart">
+                        {% for profile, count in queue.profiles %}
+                            <li>
+                                <span>{{ profile }}</span>
+                                <meter min="0" max="{{ max(1, queue.counts.all) }}" value="{{ count }}" aria-label="{{ profile }} sur {{ queue.counts.all }} demandes"></meter>
+                                <strong>{{ count }}</strong>
+                            </li>
+                        {% else %}
+                            <li>Aucune demande pour le moment.</li>
+                        {% endfor %}
+                    </ul>
+                    <a href="{{ path(route, {queueView: 'all'}) }}">Voir les demandes</a>
+                </section>
             {% endfor %}
         </div>
     </div>

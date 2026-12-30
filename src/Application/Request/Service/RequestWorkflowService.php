@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Application\Request\Service;
 
+use App\Application\Notification\MailNotificationService;
 use App\Domain\Access\Entity\ExternalResourceRequest;
 use App\Domain\Access\Entity\User;
 use App\Domain\Agent\Entity\AgentRequest;
+use App\Domain\Notification\Entity\MailNotification;
 use App\Domain\Request\Entity\RequestResponseFile;
 use App\Domain\Request\Entity\RequestStatusHistory;
 use App\Infrastructure\Logging\AuditLogger;
@@ -20,9 +22,9 @@ final class RequestWorkflowService
 {
     /** @var array<string, list<string>> */
     private const AGENT_TRANSITIONS = [
-        AgentRequest::STATUS_SUBMITTED => [AgentRequest::STATUS_PROCESSING, AgentRequest::STATUS_ON_HOLD, AgentRequest::STATUS_REJECTED],
+        AgentRequest::STATUS_SUBMITTED => [AgentRequest::STATUS_PROCESSING, AgentRequest::STATUS_ON_HOLD, AgentRequest::STATUS_PROCESSED, AgentRequest::STATUS_REJECTED],
         AgentRequest::STATUS_PROCESSING => [AgentRequest::STATUS_ON_HOLD, AgentRequest::STATUS_PROCESSED, AgentRequest::STATUS_REJECTED],
-        AgentRequest::STATUS_ON_HOLD => [AgentRequest::STATUS_PROCESSING, AgentRequest::STATUS_REJECTED],
+        AgentRequest::STATUS_ON_HOLD => [AgentRequest::STATUS_PROCESSING, AgentRequest::STATUS_PROCESSED, AgentRequest::STATUS_REJECTED],
         AgentRequest::STATUS_PROCESSED => [AgentRequest::STATUS_ARCHIVED],
         AgentRequest::STATUS_REJECTED => [AgentRequest::STATUS_ARCHIVED],
         AgentRequest::STATUS_ARCHIVED => [],
@@ -30,11 +32,11 @@ final class RequestWorkflowService
 
     /** @var array<string, list<string>> */
     private const EXTERNAL_TRANSITIONS = [
-        ExternalResourceRequest::STATUS_SUBMITTED => [ExternalResourceRequest::STATUS_ACKNOWLEDGED, ExternalResourceRequest::STATUS_IN_REVIEW, ExternalResourceRequest::STATUS_PROCESSING, ExternalResourceRequest::STATUS_ON_HOLD, ExternalResourceRequest::STATUS_REJECTED],
-        ExternalResourceRequest::STATUS_ACKNOWLEDGED => [ExternalResourceRequest::STATUS_IN_REVIEW, ExternalResourceRequest::STATUS_PROCESSING, ExternalResourceRequest::STATUS_ON_HOLD, ExternalResourceRequest::STATUS_REJECTED],
-        ExternalResourceRequest::STATUS_IN_REVIEW => [ExternalResourceRequest::STATUS_PROCESSING, ExternalResourceRequest::STATUS_ON_HOLD, ExternalResourceRequest::STATUS_REJECTED],
+        ExternalResourceRequest::STATUS_SUBMITTED => [ExternalResourceRequest::STATUS_ACKNOWLEDGED, ExternalResourceRequest::STATUS_IN_REVIEW, ExternalResourceRequest::STATUS_PROCESSING, ExternalResourceRequest::STATUS_ON_HOLD, ExternalResourceRequest::STATUS_PROCESSED, ExternalResourceRequest::STATUS_REJECTED],
+        ExternalResourceRequest::STATUS_ACKNOWLEDGED => [ExternalResourceRequest::STATUS_IN_REVIEW, ExternalResourceRequest::STATUS_PROCESSING, ExternalResourceRequest::STATUS_ON_HOLD, ExternalResourceRequest::STATUS_PROCESSED, ExternalResourceRequest::STATUS_REJECTED],
+        ExternalResourceRequest::STATUS_IN_REVIEW => [ExternalResourceRequest::STATUS_PROCESSING, ExternalResourceRequest::STATUS_ON_HOLD, ExternalResourceRequest::STATUS_PROCESSED, ExternalResourceRequest::STATUS_REJECTED],
         ExternalResourceRequest::STATUS_PROCESSING => [ExternalResourceRequest::STATUS_ON_HOLD, ExternalResourceRequest::STATUS_PROCESSED, ExternalResourceRequest::STATUS_REJECTED],
-        ExternalResourceRequest::STATUS_ON_HOLD => [ExternalResourceRequest::STATUS_IN_REVIEW, ExternalResourceRequest::STATUS_PROCESSING, ExternalResourceRequest::STATUS_REJECTED],
+        ExternalResourceRequest::STATUS_ON_HOLD => [ExternalResourceRequest::STATUS_IN_REVIEW, ExternalResourceRequest::STATUS_PROCESSING, ExternalResourceRequest::STATUS_PROCESSED, ExternalResourceRequest::STATUS_REJECTED],
         ExternalResourceRequest::STATUS_PROCESSED => [ExternalResourceRequest::STATUS_ARCHIVED],
         ExternalResourceRequest::STATUS_REJECTED => [ExternalResourceRequest::STATUS_ARCHIVED],
         ExternalResourceRequest::STATUS_ARCHIVED => [],
@@ -43,49 +45,83 @@ final class RequestWorkflowService
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly AuditLogger $auditLogger,
+        private readonly MailNotificationService $notifications,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
     ) {
     }
 
     /** @return array<string, string> */
-    public function agentStatusChoices(string $current): array
+    public function statusChoices(string $entityClass, string $current): array
     {
-        return $this->choices($current, AgentRequest::STATUS_LABELS, self::AGENT_TRANSITIONS);
+        $labels = $entityClass === AgentRequest::class ? AgentRequest::STATUS_LABELS : ExternalResourceRequest::STATUS_LABELS;
+
+        return $this->choices($current, $labels, $this->transitions($entityClass));
     }
 
     /** @return array<string, string> */
-    public function externalStatusChoices(string $current): array
+    public function quickStatusChoices(string $entityClass, string $current): array
     {
-        return $this->choices($current, ExternalResourceRequest::STATUS_LABELS, self::EXTERNAL_TRANSITIONS);
+        return array_filter(
+            $this->statusChoices($entityClass, $current),
+            static fn (string $status): bool => !in_array($status, [$current, AgentRequest::STATUS_PROCESSED, AgentRequest::STATUS_REJECTED], true),
+        );
     }
 
-    public function updateAgent(AgentRequest $request, string $previousStatus, ?User $actor): void
-    {
-        $this->assertTransition($previousStatus, $request->getStatus(), self::AGENT_TRANSITIONS);
-        $this->applyDates($request, $previousStatus);
-        $this->storeResponseFile($request, $request->getResponseUpload(), $actor);
-        $this->recordHistory($request, $previousStatus, $actor);
-        $request->setResponseUpload(null);
-        $this->entityManager->persist($request);
-        $this->audit($request->getRequestNumber(), 'agent_request', $previousStatus, $request->getStatus(), $actor);
-        $this->entityManager->flush();
+    /** @return list<MailNotification> */
+    public function update(
+        AgentRequest|ExternalResourceRequest $request,
+        string $previousStatus,
+        ?User $previousAssignee,
+        ?User $actor,
+    ): array {
+        $isInternal = $request instanceof AgentRequest;
+        $resourceType = $isInternal ? 'agent_request' : 'external_resource_request';
+        $entityClass = $isInternal ? AgentRequest::class : ExternalResourceRequest::class;
+        $status = $request->getStatus();
+        $this->assertTransition($previousStatus, $status, $this->transitions($entityClass));
+        $files = [];
+
+        try {
+            $this->applyDates($request, $previousStatus);
+            foreach ($request->getResponseUploads() as $upload) {
+                $file = $this->storeResponseFile($upload, $actor);
+                $files[] = $file;
+                $request->addResponseFile($file);
+                $this->entityManager->persist($file);
+            }
+            $this->recordHistory($request, $previousStatus, $actor);
+            $this->audit((string) $request->getRequestNumber(), $resourceType, $previousStatus, $status, $actor);
+
+            $notifications = [];
+            if ($previousStatus !== $status) {
+                $notifications = $isInternal
+                    ? $this->notifications->queueAgentRequestStatusUpdated($request)
+                    : $this->notifications->queueExternalRequestStatusUpdated($request);
+            }
+            if ($isInternal && $request->getAssignedTo() !== null && $request->getAssignedTo() !== $previousAssignee) {
+                $notifications = array_merge($notifications, $this->notifications->queueAgentAssignment($request));
+            }
+            $this->entityManager->flush();
+            $request->setResponseUploads([]);
+
+            return $notifications;
+        } catch (\Throwable $exception) {
+            foreach ($files as $file) {
+                (new Filesystem())->remove($this->projectDir.'/var/uploads/'.$file->getStoragePath());
+            }
+
+            throw $exception;
+        }
     }
 
-    public function updateExternal(ExternalResourceRequest $request, string $previousStatus, ?User $actor): void
+    /** @return array<string, list<string>> */
+    private function transitions(string $entityClass): array
     {
-        $this->assertTransition($previousStatus, $request->getStatus(), self::EXTERNAL_TRANSITIONS);
-        $this->applyDates($request, $previousStatus);
-        $this->storeResponseFile($request, $request->getResponseUpload(), $actor);
-        $this->recordHistory($request, $previousStatus, $actor);
-        $request->setResponseUpload(null);
-        $this->entityManager->persist($request);
-        $this->audit((string) $request->getRequestNumber(), 'external_resource_request', $previousStatus, $request->getStatus(), $actor);
-        $this->entityManager->flush();
+        return $entityClass === AgentRequest::class ? self::AGENT_TRANSITIONS : self::EXTERNAL_TRANSITIONS;
     }
 
-    /** @param AgentRequest|ExternalResourceRequest $request */
-    private function applyDates(object $request, string $previousStatus): void
+    private function applyDates(AgentRequest|ExternalResourceRequest $request, string $previousStatus): void
     {
         $status = $request->getStatus();
         if ($status === ExternalResourceRequest::STATUS_ACKNOWLEDGED && $request instanceof ExternalResourceRequest && $request->getAcknowledgedAt() === null) {
@@ -99,12 +135,8 @@ final class RequestWorkflowService
         }
     }
 
-    /** @param AgentRequest|ExternalResourceRequest $request */
-    private function storeResponseFile(object $request, ?UploadedFile $upload, ?User $actor): void
+    private function storeResponseFile(UploadedFile $upload, ?User $actor): RequestResponseFile
     {
-        if (!$upload instanceof UploadedFile) {
-            return;
-        }
         $extension = strtolower($upload->getClientOriginalExtension());
         if (!\in_array($extension, RequestResponseFilePolicy::EXTENSIONS, true)) {
             throw new \DomainException('Extension de fichier de restitution non autorisée.');
@@ -118,20 +150,18 @@ final class RequestWorkflowService
         $originalName = preg_replace('/[\x00-\x1F\x7F]+/u', '', $originalName) ?: 'restitution.'.$extension;
         $mimeType = $upload->getMimeType() ?? 'application/octet-stream';
         $size = $upload->getSize() ?? 0;
-        $upload->move($directory, $filename);
-
         $file = (new RequestResponseFile())
             ->setUploadedBy($actor)
             ->setOriginalName(mb_substr($originalName, 0, 255))
             ->setStoragePath($relativeDirectory.'/'.$filename)
             ->setMimeType($mimeType)
             ->setSizeBytes($size);
-        $request->addResponseFile($file);
-        $this->entityManager->persist($file);
+        $upload->move($directory, $filename);
+
+        return $file;
     }
 
-    /** @param AgentRequest|ExternalResourceRequest $request */
-    private function recordHistory(object $request, string $previousStatus, ?User $actor): void
+    private function recordHistory(AgentRequest|ExternalResourceRequest $request, string $previousStatus, ?User $actor): void
     {
         if ($previousStatus === $request->getStatus()) {
             return;

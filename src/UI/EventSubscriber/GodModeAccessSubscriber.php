@@ -80,6 +80,7 @@ final class GodModeAccessSubscriber implements EventSubscriberInterface
                 'admin_dashboard_external_resource_request_render_filters',
                 'admin_dashboard_external_resource_request_autocomplete',
                 'admin_request_response_file_download',
+                'admin_request_quick_update',
                 'admin_request_statistics',
             ];
 

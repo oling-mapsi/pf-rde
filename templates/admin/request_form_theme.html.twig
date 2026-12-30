@@ -1,0 +1,15 @@
+{% block request_response_uploads_widget %}
+    <div class="request-dropzone" data-request-dropzone data-max-files="{{ max_files }}" data-max-batch="{{ max_batch_bytes }}" data-max-file="{{ max_file_bytes }}">
+        <p>Déposez vos fichiers ici ou sélectionnez-les.</p>
+        {{ block('form_widget_simple') }}
+        <p class="form-help">PDF, JPEG, PNG, CSV, XLSX, GeoJSON ou ZIP. {{ max_files }} fichiers par envoi, {{ (max_file_bytes / 1048576)|number_format(1, ',', ' ') }} Mo par fichier et {{ (max_batch_bytes / 1048576)|number_format(1, ',', ' ') }} Mo au total.</p>
+        <p class="request-dropzone__feedback" data-upload-feedback role="status" hidden></p>
+        <ul class="request-dropzone__files" data-upload-files hidden></ul>
+    </div>
+    {% if response_files is not empty %}
+        <div class="request-stored-files">
+            <strong>Fichiers déjà déposés</strong>
+            {{ include('admin/field/request_response_files.html.twig', {field: {value: response_files}}, with_context: false) }}
+        </div>
+    {% endif %}
+{% endblock %}

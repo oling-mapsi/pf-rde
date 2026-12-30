@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\UI\Controller\Admin;
 
 use App\Application\Request\Service\RequestStatisticsService;
+use App\Domain\Access\Entity\User;
 use App\Infrastructure\Repository\HomepageContentRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -100,7 +101,11 @@ final class DashboardController extends AbstractDashboardController
             return $this->redirect($adminUrlGenerator->unsetAll()->setRoute('admin_request_statistics')->generateUrl());
         }
 
-        return $this->render('admin/request_statistics.html.twig', ['metrics' => $statistics->metrics()]);
+        $actor = $this->getUser();
+
+        return $this->render('admin/request_statistics.html.twig', [
+            'report' => $statistics->report($actor instanceof User ? $actor->getId() : null),
+        ]);
     }
 
     public function configureMenuItems(): iterable
