@@ -537,7 +537,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     /* La pointe du logo Région dépasse à gauche du corps du bloc-marque. */
     padding-inline: calc(var(--feder-inset) * .78) calc(var(--feder-inset) * 2.15);
     border-radius: var(--panorama-feder-radius);
-    background: rgb(244 246 245 / 80%);
+    background: rgb(244 246 245 / 90%);
 }
 
 .home-panorama--immersive .home-panorama__search form {
