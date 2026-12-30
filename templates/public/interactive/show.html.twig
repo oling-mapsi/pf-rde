@@ -5,13 +5,10 @@
 {% block body %}
     <section class="page-shell page-shell--interactive">
         <div class="container">
-            <nav class="breadcrumb" aria-label="Fil d'Ariane">
-                <ol>
-                    <li><a href="{{ path('app_home') }}">Accueil</a></li>
-                    <li><a href="{{ path('app_data_catalog', { type: ['interactive'] }) }}">Données et cartes</a></li>
-                    <li aria-current="page">{{ map.title }}</li>
-                </ol>
-            </nav>
+            {% include 'public/_breadcrumb.html.twig' with {
+                title: map.title,
+                parents: [{label: 'Données et cartes', url: path('app_data_catalog', {type: ['interactive']})}]
+            } only %}
 
             <header class="page-header">
                 <p class="page-header__eyebrow">

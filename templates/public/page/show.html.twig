@@ -34,7 +34,7 @@
 {% block body %}
     <section class="page-shell">
         <div class="container container--content">
-            {% include 'public/page/_breadcrumb.html.twig' with {title: resolvedTitle, heading: compactTitle} only %}
+            {% include 'public/_breadcrumb.html.twig' with {title: resolvedTitle, heading: compactTitle} only %}
 
             <article class="{{ isLegal ? 'legal-content' : 'rich-content' }}">
                 {% if not compactTitle %}<h1>{{ resolvedTitle }}</h1>{% endif %}

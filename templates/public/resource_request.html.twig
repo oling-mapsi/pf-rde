@@ -5,13 +5,10 @@
 {% block body %}
     <section class="page-shell service-form-page {{ requestMode != 'public' ? 'page-shell--agent' : '' }}">
         <div class="container container--content">
-            <nav class="breadcrumb" aria-label="Fil d'Ariane">
-                <ol>
-                    <li><a href="{{ path('app_home') }}">Accueil</a></li>
-                    {% if requestMode != 'public' %}<li><a href="{{ path('extranet_dashboard') }}">Mon espace</a></li>{% endif %}
-                    <li aria-current="page">Demande de carte ou de données</li>
-                </ol>
-            </nav>
+            {% include 'public/_breadcrumb.html.twig' with {
+                title: 'Demande de carte ou de données',
+                parents: requestMode|default('public') == 'public' ? [] : [{label: 'Mon espace', url: path('extranet_dashboard')}]
+            } only %}
 
             <header class="page-header">
                 <h1 class="page-header__title">{{ requestMode == 'agent' ? 'Nouvelle demande SIG' : 'Demander une carte ou des données' }}</h1>

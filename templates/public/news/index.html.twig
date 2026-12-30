@@ -11,7 +11,7 @@
 {% block body %}
     <section class="page-shell news-index">
         <div class="container container--content">
-            {% include 'public/page/_breadcrumb.html.twig' with {title: pageTitle, heading: false} only %}
+            {% include 'public/_breadcrumb.html.twig' with {title: pageTitle} only %}
             <h1 class="news-index__heading">{{ pageTitle }}</h1>
             <p class="page-header__lead news-index__intro">{{ page.summary|default('Informations officielles sur les services, publications et évolutions du portail SIG.') }}</p>
 

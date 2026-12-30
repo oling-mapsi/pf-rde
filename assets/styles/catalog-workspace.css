@@ -10,12 +10,7 @@
 .catalog-detail {
     color: var(--catalog-ink);
     background: #fff;
-    padding-block: clamp(1rem, 2.2vw, 2rem) clamp(2.5rem, 5vw, 5rem);
-}
-
-.catalog-workspace .breadcrumb,
-.catalog-detail .breadcrumb {
-    margin-bottom: 1rem;
+    padding-block-end: clamp(2.5rem, 5vw, 5rem);
 }
 
 .catalog-hero {

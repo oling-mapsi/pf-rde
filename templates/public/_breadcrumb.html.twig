@@ -1,0 +1,17 @@
+<nav class="breadcrumb breadcrumb--public" aria-label="Fil d’Ariane">
+    <ol>
+        <li><a href="{{ path('app_home') }}">Portail</a></li>
+        {% block breadcrumb_parents %}
+            {% for parent in parents|default([]) %}
+                <li><a href="{{ parent.url }}">{{ parent.label }}</a></li>
+            {% endfor %}
+        {% endblock %}
+        <li aria-current="page">
+            {% if heading|default(false) %}
+                <h1 class="breadcrumb__title">{{ title }}</h1>
+            {% else %}
+                {{ title }}
+            {% endif %}
+        </li>
+    </ol>
+</nav>

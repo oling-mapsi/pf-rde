@@ -1,19 +1,14 @@
 {% extends 'base.html.twig' %}
-{% set breadcrumbHomePath = path('app_home') %}
-{% set breadcrumbHomeLabel = app.user ? 'Extranet' : 'Accueil' %}
 
 {% block title %}{{ article.title }}{% endblock %}
 
 {% block body %}
     <section class="page-shell">
         <div class="container container--content">
-            <nav class="breadcrumb" aria-label="Fil d'Ariane">
-                <ol>
-                    <li><a href="{{ breadcrumbHomePath }}">{{ breadcrumbHomeLabel }}</a></li>
-                    <li><a href="{{ path('app_content_news_index') }}">Actualités</a></li>
-                    <li aria-current="page">{{ article.title }}</li>
-                </ol>
-            </nav>
+            {% include 'public/_breadcrumb.html.twig' with {
+                title: article.title,
+                parents: [{label: 'Actualités', url: path('app_content_news_index')}]
+            } only %}
 
             <article class="card rich-content">
                 <p class="card__meta">

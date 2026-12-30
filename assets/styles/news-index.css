@@ -6,19 +6,7 @@
     --news-navy: color-mix(in srgb, var(--rdg-blue-deep) 82%, #000);
     --news-description: color-mix(in srgb, var(--rdg-neutral-700) 55%, var(--rdg-ink));
     --news-divider: color-mix(in srgb, var(--rdg-ink) 18%, var(--rdg-white));
-    padding-block: 1.5rem 0.35rem;
-}
-
-.news-index .breadcrumb {
-    margin-bottom: 1.5rem;
-}
-
-.news-index .breadcrumb li:first-child > a {
-    color: color-mix(in srgb, var(--rdg-orange-road) 72%, var(--rdg-ink));
-}
-
-.news-index .breadcrumb [aria-current='page'] {
-    color: var(--color-link);
+    padding-block-end: 0.35rem;
 }
 
 .news-index__heading {

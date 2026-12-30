@@ -5,12 +5,7 @@
 {% block body %}
     <section class="page-shell page-shell--presentation">
         <div class="container container--content">
-            <nav class="breadcrumb" aria-label="Fil d'Ariane">
-                <ol>
-                    <li><a href="{{ path('app_home') }}">Accueil</a></li>
-                    <li aria-current="page">Partenaires et financeurs</li>
-                </ol>
-            </nav>
+            {% include 'public/_breadcrumb.html.twig' with {title: 'Partenaires et financeurs'} only %}
 
             <header class="page-header">
                 <h1 class="page-header__title">Partenaires et financeurs</h1>
