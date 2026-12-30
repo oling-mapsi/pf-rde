@@ -440,71 +440,17 @@ body.rdg-home--immersive .site-header .main-nav-toggle {
     background-color: rgba(var(--rdg-bg-rgb), 0.06);
 }
 
-body.rdg-home--immersive .site-header .main-nav__login-icon {
-    border-radius: .7rem;
-    background: #1c4c34;
-}
-
-body.rdg-home--immersive .site-header .main-nav__login-icon:hover { background: #2a6346; }
-
-body.rdg-home--immersive .site-header .main-nav__login-icon .main-nav__lock-icon {
-    display: block;
-    width: 1.65rem;
-    height: 1.65rem;
-}
-
-body.rdg-home--immersive .site-header .main-nav__login-icon .main-nav__user-icon { display: none; }
-
-body.rdg-home--immersive .site-header a:focus-visible { outline-color: #a4ef9b; }
+body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { background: rgb(255 255 255 / .35); }
 
 @media (min-width: 64em) {
-    .rdg-home--immersive .site-header.is-at-top .site-header__inner {
-        min-height: 5.5rem;
-        padding-inline: 3.9vw 2.5vw;
-    }
-
-    .rdg-home--immersive .site-header.is-at-top .brand__logo {
-        width: clamp(3rem, 4.65vw, 4.9rem);
-        height: auto;
-        max-height: 4.25rem;
-        object-fit: contain;
-    }
-
-    .rdg-home--immersive .site-header.is-at-top .main-nav { gap: clamp(.8rem, 2.55vw, 3.1rem); }
-
-    .rdg-home--immersive .site-header.is-at-top .main-nav__link {
-        font-size: clamp(.95rem, 1.27vw, 1.45rem);
-    }
-
-    .rdg-home--immersive .site-header.is-at-top .main-nav__separator {
-        height: 2.5rem;
-        background: rgb(255 255 255 / .4);
-    }
-
-    .rdg-home--immersive .site-header.is-at-top .main-nav__login-icon {
-        min-height: 3rem;
-        height: 3rem;
-        width: 3.15rem;
-    }
-
-    .rdg-home--immersive .site-header.is-at-top .main-nav__catalog-icon {
-        width: 1.85rem;
-        height: 1.85rem;
-    }
+    .rdg-home--immersive .site-header.is-at-top .site-header__inner { min-height: 5.125rem; }
 }
 
 @media (min-width: 80em) {
     .rdg-home--immersive .site-header.is-at-top .brand { gap: 1.45rem; }
-    .rdg-home--immersive .site-header.is-at-top .brand__title { font-size: clamp(1.25rem, 1.76vw, 1.95rem); }
-    .rdg-home--immersive .site-header.is-at-top .brand__subtitle { font-size: clamp(1rem, 1.2vw, 1.25rem); }
-
-    .rdg-home--immersive .site-header.is-at-top .brand::after {
-        width: 1px;
-        height: 2.5rem;
-        margin-inline-start: clamp(.25rem, 1.5vw, 1.6rem);
-        background: rgb(255 255 255 / .4);
-        content: "";
-    }
+    .rdg-home--immersive .site-header.is-at-top .brand__logo { width: clamp(3.55rem, 4.52vw, 4.75rem); }
+    .rdg-home--immersive .site-header.is-at-top .brand__title { font-size: clamp(1.25rem, 1.58vw, 1.65rem); }
+    .rdg-home--immersive .site-header.is-at-top .main-nav { gap: clamp(.55rem, 1.4vw, 1.45rem); }
 }
 
 .rdg-home--immersive .home-panorama--immersive {

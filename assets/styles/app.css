@@ -11871,20 +11871,3 @@ tbody tr:hover {
     .service-form-page .form-choice input[role="switch"] { appearance: auto; }
     .service-form-page .form-choice input[role="switch"]::before { display: none; }
 }
-
-.site-header .main-nav__link[aria-current='page'] {
-    background: transparent;
-}
-
-.site-header .main-nav__link[aria-current='page']::after {
-    display: block;
-    inset: auto auto .2rem var(--nav-link-padding-inline, .7rem);
-    width: min(5.9rem, 50%);
-    height: .2rem;
-    border-radius: 999px;
-    background: #24804c;
-}
-
-.rdg-home--immersive .site-header .main-nav__link[aria-current='page']::after {
-    background: #8fe78a;
-}
