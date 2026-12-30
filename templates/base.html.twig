@@ -338,6 +338,7 @@
                 const pinnedClass = 'is-nav-pinned';
                 const atTopClass = 'is-at-top';
                 const supportsTransparentTopHeader = document.body.classList.contains('rdg-home');
+                const homeQuickLinks = document.querySelector('.home-panorama__quick-links');
                 const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
                 const accountMenu = header.querySelector('.main-nav__account');
                 const accountToggle = header.querySelector('.main-nav__account-toggle');
@@ -409,6 +410,7 @@
 
                 const syncTopState = (scrollY) => {
                     header.classList.toggle(atTopClass, supportsTransparentTopHeader && scrollY <= revealAt);
+                    homeQuickLinks?.classList.toggle('is-scrolled', scrollY > 0);
                 };
 
                 const hideDesktopHeader = () => {

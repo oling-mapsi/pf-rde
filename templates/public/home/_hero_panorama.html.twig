@@ -66,10 +66,11 @@
     {% endif %}
 
     {% if homepageHero.immersive %}
+        {% set hasExtranet = is_granted('ROLE_USER') and not app_god_mode.isPublicSimulation(app.user) %}
         <nav class="home-panorama__quick-links" aria-label="Liens utiles">
             <a href="{{ path('app_contact') }}">Contacter le service SIG</a>
             <a href="{{ path('app_resource_request_public') }}">Faire une demande de carte</a>
-            <a href="{{ path('app_login') }}">Se connecter</a>
+            <a href="{{ path(hasExtranet ? 'extranet_dashboard' : 'app_login') }}">{{ hasExtranet ? 'Mon espace Extranet' : 'Se connecter' }}</a>
         </nav>
     {% endif %}
 </section>

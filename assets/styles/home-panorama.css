@@ -635,14 +635,21 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 .home-panorama__quick-links {
     grid-row: 4;
     align-self: end;
-    justify-self: start;
+    justify-self: center;
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0 1.25rem;
     margin: .85rem var(--panorama-padding-inline) 0;
     color: #fff;
     font-size: .875rem;
     line-height: 1.3;
+    text-align: center;
+    text-shadow: 0 1px 3px rgb(0 0 0 / .8);
+}
+
+.home-panorama__quick-links.is-scrolled:not(:focus-within) {
+    visibility: hidden;
 }
 
 .home-panorama__quick-links a {

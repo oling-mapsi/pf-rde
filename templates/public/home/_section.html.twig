@@ -85,6 +85,7 @@
         {% elseif section.type == 'request_gateway' %}
             <div class="home-service-list">
                 {% for item in section.items %}
+                    {% set opensExtranet = item.url == path('app_login') and is_granted('ROLE_USER') and not app_god_mode.isPublicSimulation(app.user) %}
                     <article class="home-service">
                         <div class="home-service__heading">
                             <span class="home-service__symbol" aria-hidden="true">
@@ -92,8 +93,8 @@
                             </span>
                             <h3>{{ item.title }}</h3>
                         </div>
-                        <p>{{ item.text }}</p>
-                        <a class="rdg-action-link" href="{{ item.url }}"><span>{{ item.label }}</span></a>
+                        <p>{{ opensExtranet ? 'Retrouvez vos demandes et vos services privés dans votre espace Extranet.' : item.text }}</p>
+                        <a class="rdg-action-link" href="{{ opensExtranet ? path('extranet_dashboard') : item.url }}"><span>{{ opensExtranet ? 'Mon espace Extranet' : item.label }}</span></a>
                     </article>
                 {% endfor %}
             </div>
