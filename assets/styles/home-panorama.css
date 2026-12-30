@@ -530,11 +530,14 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 .home-panorama__cta { justify-self: start; }
 
 .home-panorama--immersive .home-panorama__feder {
+    --feder-inset: var(--panorama-feder-padding);
     inset: var(--panorama-feder-top) var(--panorama-feder-right) auto auto;
     width: var(--panorama-feder-width);
-    padding: var(--panorama-feder-padding);
+    padding-block: var(--feder-inset);
+    /* La pointe du logo Région dépasse à gauche du corps du bloc-marque. */
+    padding-inline: calc(var(--feder-inset) * .78) calc(var(--feder-inset) * 2.15);
     border-radius: var(--panorama-feder-radius);
-    background: #fff;
+    background: rgb(244 246 245 / 80%);
 }
 
 .home-panorama--immersive .home-panorama__search form {
@@ -616,7 +619,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 @media (max-width: 63.99em) {
     body.rdg-home--immersive .site-header .main-nav { background: var(--rdg-green-deep); }
     .home-panorama--immersive {
-        --panorama-tablet-feder-width: min(var(--panorama-feder-width), 10rem);
+        --panorama-tablet-feder-width: min(var(--panorama-feder-width), 8rem);
         min-height: max(0px, var(--panorama-available-height, 0px));
     }
     .home-panorama--immersive .home-panorama__editorial { padding-bottom: var(--panorama-padding-bottom); }
@@ -637,11 +640,11 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 
 @media (max-width: 47.99em) {
     .home-panorama--immersive .home-panorama__feder {
-        position: static;
-        grid-row: 1;
-        justify-self: end;
-        width: var(--panorama-feder-width);
-        margin: var(--panorama-feder-top) var(--panorama-feder-right) 0;
+        width: min(var(--panorama-feder-width), 6.5rem);
+    }
+
+    .home-panorama--immersive .home-panorama__editorial {
+        padding-block-start: calc(max(var(--panorama-padding-top), 5.5rem) + .25rem);
     }
 
     .home-panorama--immersive .home-panorama__photo--primary::after {
