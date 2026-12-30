@@ -75,6 +75,7 @@ final class HomepageQueryService
             return [
                 'composition' => 'panorama',
                 'immersive' => $panorama['layout'] === 'immersive',
+                'topographyVisible' => $panorama['topographyVisible'],
                 'titleLines' => $this->splitHeroTitle($this->heroConfiguration->panoramaTitle($homepage)),
                 'eyebrow' => $panorama['eyebrowVisible'] ? $this->heroConfiguration->panoramaEyebrow($homepage) : null,
                 'baseline' => $baseline,

@@ -20,6 +20,9 @@
                 <img src="{{ asset(homepageHero.secondaryImage) }}" alt="{{ homepageHero.secondaryAlt }}">
             </div>{% endif %}
         </div>
+        {% if homepageHero.immersive and homepageHero.topographyVisible %}
+            <div class="home-panorama__topography" aria-hidden="true"></div>
+        {% endif %}
         <div class="home-panorama__feder">
             <img src="{{ asset('images/logo-feder-gp-clean-v2.png') }}" width="794" height="584"
                 alt="L’Europe s’engage en Guadeloupe. Région Guadeloupe. Cofinancé par l’Union européenne.">
@@ -36,7 +39,16 @@
                 <label class="visually-hidden" for="home-search-input">Recherche dans la cartothèque</label>
                 <input id="home-search-input" type="search" name="q" placeholder="{{ homepageHero.searchPlaceholder }}"
                     autocomplete="off" data-action="input->catalog#queueSuggestions keydown.down->catalog#focusSuggestions">
-                {% include 'shared/_hero_search_button.html.twig' with {label: 'Lancer la recherche'} only %}
+                {% if homepageHero.immersive %}
+                    <button class="home-panorama__search-submit" type="submit">
+                        <span>Rechercher</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                            <path d="M3 12h16m-7-7 7 7-7 7"/>
+                        </svg>
+                    </button>
+                {% else %}
+                    {% include 'shared/_hero_search_button.html.twig' with {label: 'Lancer la recherche'} only %}
+                {% endif %}
             </form>
             {% include 'shared/_catalog_suggestions.html.twig' only %}
         </div>
@@ -47,7 +59,7 @@
             {% for theme in homeHeroThemes %}
                 <a class="home-panorama__theme" href="{{ theme.url }}" style="--theme-color: {{ theme.color }}; --theme-ink: {{ theme.iconColor ?? theme_icon_ink(theme.color) }};">
                     <span class="home-panorama__icon" aria-hidden="true">{% include 'public/home/_quick_icon.html.twig' with { icon: theme.icon|default('map') } only %}</span>
-                    <span>{{ theme.title }}</span>
+                    <span class="home-panorama__theme-label">{{ theme.title }}</span>
                 </a>
             {% endfor %}
         </nav>

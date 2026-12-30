@@ -133,7 +133,7 @@ body.rdg-home--panorama .site-header.is-at-top .main-nav__catalog-icon {
     font-size: var(--panorama-title-size);
     font-weight: var(--panorama-title-weight);
     letter-spacing: -.025em;
-    line-height: 1.06;
+    line-height: var(--panorama-title-line-height);
 }
 
 .home-panorama__editorial h1 span {
@@ -440,23 +440,75 @@ body.rdg-home--immersive .site-header .main-nav-toggle {
     background-color: rgba(var(--rdg-bg-rgb), 0.06);
 }
 
-body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { background: rgb(255 255 255 / .35); }
+body.rdg-home--immersive .site-header .main-nav__login-icon {
+    border-radius: .7rem;
+    background: #1c4c34;
+}
+
+body.rdg-home--immersive .site-header .main-nav__login-icon:hover { background: #2a6346; }
+
+body.rdg-home--immersive .site-header .main-nav__login-icon .main-nav__lock-icon {
+    display: block;
+    width: 1.65rem;
+    height: 1.65rem;
+}
+
+body.rdg-home--immersive .site-header .main-nav__login-icon .main-nav__user-icon { display: none; }
+
+body.rdg-home--immersive .site-header a:focus-visible { outline-color: #a4ef9b; }
 
 @media (min-width: 64em) {
-    .rdg-home--immersive .site-header.is-at-top .site-header__inner { min-height: 5.125rem; }
+    .rdg-home--immersive .site-header.is-at-top .site-header__inner {
+        min-height: 5.5rem;
+        padding-inline: 3.9vw 2.5vw;
+    }
+
+    .rdg-home--immersive .site-header.is-at-top .brand__logo {
+        width: clamp(3rem, 4.65vw, 4.9rem);
+        height: auto;
+        max-height: 4.25rem;
+        object-fit: contain;
+    }
+
+    .rdg-home--immersive .site-header.is-at-top .main-nav { gap: clamp(.8rem, 2.55vw, 3.1rem); }
+
+    .rdg-home--immersive .site-header.is-at-top .main-nav__link {
+        font-size: clamp(.95rem, 1.27vw, 1.45rem);
+    }
+
+    .rdg-home--immersive .site-header.is-at-top .main-nav__separator {
+        height: 2.5rem;
+        background: rgb(255 255 255 / .4);
+    }
+
+    .rdg-home--immersive .site-header.is-at-top .main-nav__login-icon {
+        min-height: 3rem;
+        height: 3rem;
+        width: 3.15rem;
+    }
+
+    .rdg-home--immersive .site-header.is-at-top .main-nav__catalog-icon {
+        width: 1.85rem;
+        height: 1.85rem;
+    }
 }
 
 @media (min-width: 80em) {
     .rdg-home--immersive .site-header.is-at-top .brand { gap: 1.45rem; }
-    .rdg-home--immersive .site-header.is-at-top .brand__logo { width: clamp(3.55rem, 4.52vw, 4.75rem); }
-    .rdg-home--immersive .site-header.is-at-top .brand__title { font-size: clamp(1.25rem, 1.58vw, 1.65rem); }
-    .rdg-home--immersive .site-header.is-at-top .main-nav { gap: clamp(.55rem, 1.4vw, 1.45rem); }
+    .rdg-home--immersive .site-header.is-at-top .brand__title { font-size: clamp(1.25rem, 1.76vw, 1.95rem); }
+    .rdg-home--immersive .site-header.is-at-top .brand__subtitle { font-size: clamp(1rem, 1.2vw, 1.25rem); }
+
+    .rdg-home--immersive .site-header.is-at-top .brand::after {
+        width: 1px;
+        height: 2.5rem;
+        margin-inline-start: clamp(.25rem, 1.5vw, 1.6rem);
+        background: rgb(255 255 255 / .4);
+        content: "";
+    }
 }
 
 .rdg-home--immersive .home-panorama--immersive {
     --panorama-available-height: calc(100vh - var(--site-header-height));
-    --panorama-extra-top: clamp(.5rem, 1.35vh, 1.125rem);
-    row-gap: clamp(.125rem, .45vh, .375rem);
 }
 
 @supports (height: 100dvh) {
@@ -466,21 +518,12 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 }
 
 .home-panorama--immersive {
-    /* L’agrandissement progressif se limite aux largeurs intermédiaires. */
-    --panorama-type-boost: clamp(0px, min(
-        calc((100vw - 40rem) * .05),
-        calc((113.5rem - 100vw) * .032)
-    ), 1rem);
     position: relative;
     isolation: isolate;
     align-content: start;
     min-height: max(var(--panorama-min-height), var(--panorama-available-height, 0px));
     padding-block-end: clamp(2.5rem, 3.3vw, 3.8rem);
     background: var(--panorama-background-color);
-}
-
-.home-panorama--immersive .home-panorama__editorial {
-    padding-block-start: calc(var(--panorama-top-inset, var(--panorama-padding-top)) + var(--panorama-extra-top, 0px));
 }
 
 .home-panorama--immersive .home-panorama__banner {
@@ -507,46 +550,51 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     display: block;
     background: linear-gradient(90deg,
         var(--panorama-background-color),
-        color-mix(in srgb, var(--panorama-background-color) 80%, transparent) 31%,
+        color-mix(in srgb, var(--panorama-background-color) 88%, transparent) 36%,
         transparent calc(40% + var(--panorama-transition-width)));
+}
+
+.home-panorama__topography {
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: min(47vw, 52rem);
+    opacity: var(--panorama-topography-opacity);
+    background: url('./home-topography.svg') left top / 100% 100% no-repeat;
+    pointer-events: none;
 }
 
 .home-panorama--immersive .home-panorama__editorial::before {
     content: "";
-    width: 4.25rem;
-    height: .4rem;
+    width: clamp(2.75rem, 4.45vw, 5rem);
+    height: clamp(.35rem, .6vw, .65rem);
     border-radius: 999px;
-    background: #fbd002;
+    background: var(--panorama-accent-color);
 }
 
 .home-panorama--immersive .home-panorama__eyebrow::after { display: none; }
 .home-panorama--immersive .home-panorama__editorial h1 {
-    font-size: calc(var(--panorama-title-size) + var(--panorama-type-boost));
     text-wrap: balance;
 }
 .home-panorama--immersive .home-panorama__baseline {
     max-width: 100%;
-    font-size: calc(var(--panorama-baseline-size) + var(--panorama-type-boost) * .4);
     line-height: var(--panorama-baseline-line-height);
     text-wrap: pretty;
 }
 .home-panorama__cta { justify-self: start; }
 
 .home-panorama--immersive .home-panorama__feder {
-    --feder-inset: clamp(.42rem, .7vw, .85rem);
     inset: var(--panorama-feder-top) var(--panorama-feder-right) auto auto;
     width: var(--panorama-feder-width);
-    padding-block: var(--feder-inset);
-    /* La pointe du logo Région dépasse à gauche du corps du bloc-marque. */
-    padding-inline: calc(var(--feder-inset) * .78) calc(var(--feder-inset) * 2.15);
-    border-radius: 1.15rem;
-    background: rgb(244 246 245 / 80%);
+    padding: var(--panorama-feder-padding);
+    border-radius: var(--panorama-feder-radius);
+    background: #fff;
 }
 
 .home-panorama--immersive .home-panorama__search form {
     align-items: center;
     border-bottom: 1px solid var(--panorama-search-border);
-    padding: .38rem .72rem;
+    padding: clamp(.3rem, .5vw, .55rem);
 }
 
 .home-panorama--immersive .home-panorama__search { margin-block-start: 0; }
@@ -554,18 +602,43 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     display: grid;
     place-items: center;
     flex: 0 0 auto;
-    margin-inline-start: clamp(.25rem, 1.25vw, 1.35rem);
-    color: #555f63;
+    margin-inline-start: clamp(.25rem, 1.1vw, 1.25rem);
+    color: var(--panorama-search-color);
 }
 
-.home-panorama__search-leading svg { width: 1.75rem; height: 1.75rem; }
-.home-panorama--immersive .home-panorama__search input[type="search"] { padding-inline: .7rem; }
-.home-panorama--immersive .home-panorama__search .hero-search-submit {
-    min-height: 2.85rem;
-    min-width: clamp(3rem, 5vw, 5.25rem);
-    padding: .35rem;
+.home-panorama__search-leading svg {
+    width: clamp(1.25rem, 2.2vw, 2.35rem);
+    height: auto;
+}
+
+.home-panorama--immersive .home-panorama__search input[type="search"] {
+    min-height: 2.75rem;
+    padding-inline: clamp(.45rem, 1vw, 1.15rem);
+    font-size: clamp(1rem, 1.38vw, 1.55rem);
+}
+
+.home-panorama--immersive .home-panorama__search-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    gap: clamp(.4rem, .7vw, .8rem);
+    min-height: 2.75rem;
+    padding: .35rem clamp(.55rem, 1.8vw, 2rem);
+    border-radius: max(.2rem, calc(var(--panorama-search-radius) - .45rem));
+    border-start-start-radius: .2rem;
+    border-end-start-radius: .2rem;
     color: var(--panorama-search-button-color);
     background: var(--panorama-search-button-background);
+    font-size: clamp(.9rem, 1.36vw, 1.5rem);
+    font-weight: 700;
+}
+
+.home-panorama--immersive .home-panorama__search-submit:hover { filter: brightness(1.2); }
+
+.home-panorama--immersive .home-panorama__search-submit svg {
+    width: clamp(1rem, 1.65vw, 1.85rem);
+    height: auto;
 }
 
 .home-panorama--immersive .home-panorama__themes {
@@ -573,28 +646,38 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     margin-inline: var(--panorama-padding-inline) auto;
 }
 
-.home-panorama--immersive .home-panorama__theme:not(:hover, :focus-visible) {
-    background-color: color-mix(in srgb, var(--panorama-theme-background) 92%, transparent);
+.home-panorama--immersive .home-panorama__theme {
+    gap: clamp(.35rem, .75vw, .9rem);
+}
+
+.home-panorama--immersive .home-panorama__theme-label {
+    display: grid;
+    align-items: center;
+    min-block-size: min(2.95rem, calc(var(--panorama-icon-size) * .8));
+    padding-inline-start: clamp(.35rem, .95vw, 1.1rem);
+    border-inline-start: var(--panorama-theme-separator-width) solid var(--panorama-theme-separator-color);
 }
 
 .home-panorama--immersive .home-panorama__icon {
     height: calc(var(--panorama-icon-size) * .91);
 }
-.home-panorama--immersive .home-panorama__icon svg { width: 55%; height: 62%; }
+.home-panorama--immersive .home-panorama__icon svg { width: 62%; height: 68%; }
 .home-panorama--immersive :is(a, button, input):focus-visible,
 .home-panorama--immersive .home-panorama__search form:focus-within {
-    outline-color: #b66300;
+    outline-color: #ff9225;
 }
 
 @media (max-width: 63.99em) {
     body.rdg-home--immersive .site-header .main-nav { background: var(--rdg-green-deep); }
     .home-panorama--immersive {
-        --panorama-tablet-feder-width: min(var(--panorama-feder-width), 8rem);
+        --panorama-tablet-feder-width: min(var(--panorama-feder-width), 10rem);
         min-height: max(0px, var(--panorama-available-height, 0px));
     }
     .home-panorama--immersive .home-panorama__editorial { padding-bottom: var(--panorama-padding-bottom); }
     .home-panorama--immersive .home-panorama__feder { width: var(--panorama-tablet-feder-width); }
-    .home-panorama--immersive .home-panorama__theme { padding-inline: .6rem; }
+    .home-panorama--immersive .home-panorama__topography { width: 72%; }
+    .home-panorama--immersive .home-panorama__search,
+    .home-panorama--immersive .home-panorama__themes { width: calc(100% - 2 * var(--panorama-padding-inline)); }
 }
 
 @media (min-width: 48em) and (max-width: 63.99em) {
@@ -607,16 +690,18 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 }
 
 @media (max-width: 47.99em) {
-    .home-panorama--immersive .home-panorama__feder { width: min(var(--panorama-feder-width), 6.5rem); }
-    .home-panorama--immersive { --panorama-top-inset: max(var(--panorama-padding-top), 5.5rem); }
-    .rdg-home--immersive .home-panorama--immersive {
-        --panorama-extra-top: .25rem;
-        row-gap: .125rem;
+    .home-panorama--immersive .home-panorama__feder {
+        position: static;
+        grid-row: 1;
+        justify-self: end;
+        width: var(--panorama-feder-width);
+        margin: var(--panorama-feder-top) var(--panorama-feder-right) 0;
     }
-    .home-panorama--immersive .home-panorama__themes { width: calc(100% - 2 * var(--panorama-padding-inline) - .75rem); }
+
     .home-panorama--immersive .home-panorama__photo--primary::after {
-        background: linear-gradient(90deg, var(--panorama-background-color), color-mix(in srgb, var(--panorama-background-color) 76%, transparent) 66%, transparent);
+        background: linear-gradient(90deg, var(--panorama-background-color), color-mix(in srgb, var(--panorama-background-color) 86%, transparent) 74%, color-mix(in srgb, var(--panorama-background-color) 58%, transparent));
     }
+
     .home-panorama--immersive .home-panorama__icon {
         height: min(2.3rem, calc(var(--panorama-icon-size) * .91));
     }

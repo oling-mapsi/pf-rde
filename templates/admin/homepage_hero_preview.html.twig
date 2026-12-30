@@ -12,7 +12,7 @@
         {% endif %}
         <style>body{margin:0}</style>
     </head>
-    <body class="home-page rdg-home">
+    <body class="home-page rdg-home{{ homepageHero.immersive|default(false) ? ' rdg-home--immersive' : '' }}">
         {% include 'public/home/_hero.html.twig' with { homepageHero: homepageHero, homeHeroThemes: homeHeroThemes } only %}
     </body>
 </html>

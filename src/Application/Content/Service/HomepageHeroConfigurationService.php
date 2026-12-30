@@ -35,12 +35,16 @@ final class HomepageHeroConfigurationService
         'transitionWidth' => '11',
         'transitionOpacity' => '1',
         'backgroundColor' => '#f7f9fb',
+        'topographyVisible' => false,
+        'topographyOpacity' => '0.19',
+        'accentColor' => '#fbd002',
         'eyebrowColor' => '#101b3f',
         'eyebrowSize' => 'clamp(.875rem, .98vw, 1rem)',
         'eyebrowWeight' => '800',
         'titleColor' => '#101b3f',
         'titleSize' => 'clamp(1.875rem, 2.95vw, 3.45rem)',
         'titleWeight' => '800',
+        'titleLineHeight' => '1.06',
         'baselineColor' => '#17264b',
         'baselineSize' => 'clamp(1.05rem, 1.3vw, 1.4rem)',
         'baselineWeight' => '400',
@@ -69,6 +73,8 @@ final class HomepageHeroConfigurationService
         'federWidth' => 'clamp(6.75rem, 11.45vw, 13rem)',
         'federTop' => 'clamp(1rem, 1.75vw, 2rem)',
         'federRight' => 'clamp(1rem, 1.9vw, 2rem)',
+        'federPadding' => 'clamp(.42rem, .7vw, .85rem)',
+        'federRadius' => '1.15rem',
         'themeColumns' => 4,
         'themeColumnsTablet' => 3,
         'themeColumnsMobile' => 2,
@@ -84,6 +90,8 @@ final class HomepageHeroConfigurationService
         'labelColor' => '#101b3f',
         'themeBorderColor' => 'transparent',
         'themeBorderWidth' => '1px',
+        'themeSeparatorColor' => 'transparent',
+        'themeSeparatorWidth' => '0px',
         'themeHoverBackground' => '#e4edf7',
         'themeHoverBorder' => '#516d90',
     ];
@@ -104,6 +112,7 @@ final class HomepageHeroConfigurationService
         'textPanelPaddingX' => '0.5em',
         'textPanelPaddingY' => '0.25em',
         'titleWeight' => '800',
+        'titleLineHeight' => '1.06',
         'titleLineHeight' => '1.06',
         'titleAlign' => 'center',
         'titleMaxWidth' => '100%',
@@ -189,7 +198,7 @@ final class HomepageHeroConfigurationService
     {
         $styles = [];
         foreach ($this->panoramaSettings($homepage) as $key => $value) {
-            if (\in_array($key, ['layout', 'eyebrowVisible', 'primaryImage', 'secondaryImage', 'primaryAlt', 'secondaryAlt', 'mobileImages', 'searchEnabled', 'themesEnabled'], true)) {
+            if (\in_array($key, ['layout', 'eyebrowVisible', 'topographyVisible', 'primaryImage', 'secondaryImage', 'primaryAlt', 'secondaryAlt', 'mobileImages', 'searchEnabled', 'themesEnabled'], true)) {
                 continue;
             }
             $cssName = strtolower(preg_replace('/[A-Z]/', '-$0', $key));
@@ -315,15 +324,15 @@ final class HomepageHeroConfigurationService
                 'cutAngle' => $this->normalizeDecimalRange($value, 0, 30, $key),
                 'transitionWidth' => $this->normalizeDecimalRange($value, 0, 40, $key),
                 'primaryZoom', 'secondaryZoom' => $this->normalizeDecimalRange($value, 1, 2, $key),
-                'transitionOpacity' => $this->normalizeOpacityRequired($value, $key),
-                'dividerFrom', 'dividerTo', 'backgroundColor', 'eyebrowColor', 'titleColor', 'baselineColor',
+                'transitionOpacity', 'topographyOpacity' => $this->normalizeOpacityRequired($value, $key),
+                'dividerFrom', 'dividerTo', 'backgroundColor', 'accentColor', 'eyebrowColor', 'titleColor', 'baselineColor',
                 'searchBackground', 'searchColor', 'searchBorder', 'searchUnderline', 'themeBackground',
-                'labelColor', 'themeBorderColor', 'themeHoverBackground', 'themeHoverBorder' => $this->normalizeColorRequired($value, $key),
+                'labelColor', 'themeBorderColor', 'themeSeparatorColor', 'themeHoverBackground', 'themeHoverBorder' => $this->normalizeColorRequired($value, $key),
                 'eyebrowWeight', 'titleWeight', 'baselineWeight' => $this->normalizeChoice((string) $value, ['400', '500', '600', '700', '800', '900'], $key),
                 'editorialAlign' => $this->normalizeChoice($value, ['left', 'center', 'right'], $key),
                 'searchAlign' => $this->normalizeChoice($value, ['start', 'center', 'end'], $key),
                 'searchShadow' => $this->normalizeChoice($value, ['none', 'light', 'medium'], $key),
-                'searchEnabled', 'themesEnabled', 'eyebrowVisible' => $this->normalizeBoolean($value),
+                'searchEnabled', 'themesEnabled', 'eyebrowVisible', 'topographyVisible' => $this->normalizeBoolean($value),
                 'themeColumns', 'themeColumnsTablet' => $this->normalizeInteger($value, 1, 6),
                 'themeColumnsMobile' => $this->normalizeInteger($value, 1, 2),
                 default => $this->normalizeSizeRequired($value, true, $key),

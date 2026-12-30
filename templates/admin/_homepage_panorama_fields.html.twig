@@ -24,6 +24,9 @@
     } },
     { title: 'Zone éditoriale', fields: {
         backgroundColor: 'Couleur du fond',
+        topographyVisible: 'Afficher les courbes de niveau',
+        topographyOpacity: 'Opacité des motifs (0 à 1)',
+        accentColor: 'Couleur du trait au-dessus du titre',
         eyebrowVisible: 'Afficher le surtitre',
         eyebrowColor: 'Couleur du surtitre',
         eyebrowSize: 'Taille du surtitre',
@@ -31,6 +34,7 @@
         titleColor: 'Couleur du titre',
         titleSize: 'Taille du titre',
         titleWeight: 'Graisse du titre',
+        titleLineHeight: 'Interligne du titre',
         baselineColor: 'Couleur de l’introduction',
         baselineSize: 'Taille de l’introduction',
         baselineWeight: 'Graisse de l’introduction',
@@ -44,7 +48,9 @@
         minHeight: 'Hauteur minimale sur ordinateur',
         federWidth: 'Largeur du bloc FEDER',
         federTop: 'Position haute du bloc FEDER (immersif)',
-        federRight: 'Position à droite du bloc FEDER (immersif)'
+        federRight: 'Position à droite du bloc FEDER (immersif)',
+        federPadding: 'Marge interne du bloc FEDER',
+        federRadius: 'Arrondi du bloc FEDER'
     } },
     { title: 'Recherche', fields: {
         searchEnabled: 'Afficher la recherche',
@@ -78,6 +84,8 @@
         labelColor: 'Couleur des libellés',
         themeBorderColor: 'Couleur de la bordure',
         themeBorderWidth: 'Épaisseur de la bordure',
+        themeSeparatorColor: 'Couleur du séparateur entre l’icône et le libellé',
+        themeSeparatorWidth: 'Épaisseur du séparateur',
         themeHoverBackground: 'Couleur du fond au survol',
         themeHoverBorder: 'Couleur de la bordure au survol'
     } }
@@ -91,10 +99,10 @@
     searchAlign: {start: 'Gauche', center: 'Centre', end: 'Droite'},
     searchShadow: {none: 'Aucune', light: 'Légère', medium: 'Moyenne'},
     eyebrowWeight: weights, titleWeight: weights, baselineWeight: weights,
-    searchEnabled: yesNo, themesEnabled: yesNo, eyebrowVisible: yesNo
+    searchEnabled: yesNo, themesEnabled: yesNo, eyebrowVisible: yesNo, topographyVisible: yesNo
 } %}
 {% set splitOnly = ['secondaryImage', 'secondaryAlt', 'secondaryPosition', 'secondaryPositionMobile', 'secondaryZoom', 'mobileImages', 'mobilePhotoHeight', 'editorialShare', 'secondaryShare', 'cutAngle', 'dividerWidth', 'dividerFrom', 'dividerTo', 'searchOverlap', 'searchUnderline'] %}
-{% set immersiveOnly = ['themeWidth', 'federTop', 'federRight'] %}
+{% set immersiveOnly = ['themeWidth', 'federTop', 'federRight', 'federPadding', 'federRadius', 'accentColor', 'topographyVisible', 'topographyOpacity', 'themeSeparatorColor', 'themeSeparatorWidth'] %}
 {% for group in groups %}
     <details class="homepage-builder__panorama-group" {{ loop.first ? 'open' : '' }}>
         <summary>{{ group.title }}</summary>
@@ -128,7 +136,7 @@
     <div class="homepage-builder__grid">
         {% for name, field in {
             heroSearchButtonBackgroundColor: { label: 'Fond du bouton de recherche', value: homepage.heroSearchButtonBackgroundColor ?? '#09553d' },
-            heroSearchButtonColor: { label: 'Couleur de la loupe du bouton', value: homepage.heroSearchButtonColor ?? '#ffffff' },
+            heroSearchButtonColor: { label: 'Couleur du texte et de la flèche du bouton', value: homepage.heroSearchButtonColor ?? '#ffffff' },
             primaryCtaLabel: { label: 'Libellé du bouton principal', value: homepage.primaryCtaLabel },
             primaryCtaUrl: { label: 'Adresse du bouton principal', value: homepage.primaryCtaUrl }
         } %}
