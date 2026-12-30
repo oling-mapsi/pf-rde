@@ -61,6 +61,7 @@ final class ExternalResourceRequestCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('Demande externe')
             ->setEntityLabelInPlural('Demandes externes')
+            ->overrideTemplate('crud/index', 'admin/request_index.html.twig')
             ->setDefaultSort(['submittedAt' => 'DESC'])
             ->setSearchFields(['requestNumber', 'subject', 'message', 'email', 'firstName', 'lastName', 'organizationName', 'companySiret'])
             ->setPaginatorPageSize(30);

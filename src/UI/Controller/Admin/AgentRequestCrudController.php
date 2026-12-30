@@ -56,6 +56,7 @@ final class AgentRequestCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('Demande interne')
             ->setEntityLabelInPlural('Demandes internes')
+            ->overrideTemplate('crud/index', 'admin/request_index.html.twig')
             ->setDefaultSort(['submittedAt' => 'DESC'])
             ->setSearchFields(['requestNumber', 'title', 'description', 'requester.email', 'requester.displayName'])
             ->setPaginatorPageSize(30);

@@ -197,6 +197,9 @@ class ExternalResourceRequest
     #[ORM\Column(type: Types::STRING, length: 32, options: ['default' => self::STATUS_SUBMITTED])]
     private string $status = self::STATUS_SUBMITTED;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $opened = false;
+
     private ?string $persistedStatus = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
@@ -673,6 +676,11 @@ class ExternalResourceRequest
     public function getStatusLabel(): string
     {
         return self::STATUS_LABELS[$this->status] ?? $this->status;
+    }
+
+    public function isOpened(): bool
+    {
+        return $this->opened;
     }
 
     /**
