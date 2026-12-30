@@ -637,9 +637,8 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     align-self: end;
     justify-self: center;
     display: flex;
-    flex-wrap: wrap;
     justify-content: center;
-    gap: 0 1.25rem;
+    column-gap: 1.25rem;
     margin: .85rem var(--panorama-padding-inline) 0;
     color: #fff;
     font-size: .875rem;
@@ -657,6 +656,7 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
     align-items: center;
     min-height: 2rem;
     color: inherit;
+    white-space: nowrap;
     text-decoration: underline;
     text-decoration-color: rgb(255 255 255 / .5);
     text-underline-offset: .2em;
@@ -664,6 +664,16 @@ body.rdg-home--immersive .site-header.is-at-top .main-nav__separator { backgroun
 
 .home-panorama__quick-links a:is(:hover, :focus-visible) {
     text-decoration-color: currentColor;
+}
+
+.home-panorama__quick-label--short {
+    display: none;
+}
+
+@media (max-width: 35em) {
+    .home-panorama__quick-links { column-gap: clamp(.5rem, 3vw, 1.25rem); }
+    .home-panorama__quick-label--full { display: none; }
+    .home-panorama__quick-label--short { display: inline; }
 }
 
 @media (40em < width <= 70em) {
