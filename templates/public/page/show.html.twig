@@ -2,7 +2,7 @@
 
 {% set resolvedTitle = page ? page.title : (fallbackTitle ?? 'Page') %}
 {% set isLegal = (page and page.systemPage) or fallbackTitle is defined %}
-{% set compactTitle = (page.slug ?? '') in ['presentation-portail', 'sig-innova', 'partenaires']
+{% set isInstitutionalPage = (page.slug ?? '') in ['presentation-portail', 'sig-innova', 'partenaires']
     or app.current_route in ['app_content_sig_innova', 'app_content_partners_hub'] %}
 
 {% block title %}{{ resolvedTitle }}{% endblock %}
@@ -34,12 +34,18 @@
 {% block body %}
     <section class="page-shell">
         <div class="container container--content">
-            {% include 'public/_breadcrumb.html.twig' with {title: resolvedTitle, heading: compactTitle} only %}
+            {% include 'public/_breadcrumb.html.twig' with {title: resolvedTitle, heading: isInstitutionalPage} only %}
 
-            <article class="{{ isLegal ? 'legal-content' : 'rich-content' }}">
-                {% if not compactTitle %}<h1>{{ resolvedTitle }}</h1>{% endif %}
+            <article class="{{ isLegal ? 'legal-content' : 'rich-content' }}{{ isInstitutionalPage ? ' page-editorial' : '' }}">
+                {% if not isInstitutionalPage %}<h1>{{ resolvedTitle }}</h1>{% endif %}
                 {% if page %}
-                    {% if page.summary %}<p><strong>{{ page.summary }}</strong></p>{% endif %}
+                    {% if page.summary %}
+                        {% if isInstitutionalPage %}
+                            <p>{{ page.summary }}</p>
+                        {% else %}
+                            <p><strong>{{ page.summary }}</strong></p>
+                        {% endif %}
+                    {% endif %}
                     <div class="page-editorial__body">{{ page.content|raw }}</div>
                 {% else %}
                     <p>Cette page n’est pas encore configurée.</p>
