@@ -98,7 +98,10 @@
                 </form>
             {% endif %}
             {% set edit = ea_url().setAction('edit').setEntityId(ticket.id).unset('page') %}
-            <a class="request-row-open" href="{{ edit }}" aria-label="Traiter {{ ticket.requestNumber }}">Traiter</a>
+            <a class="request-row-open" href="{{ edit }}" aria-label="Prendre en charge {{ ticket.requestNumber }}">
+                <twig:ea:Icon name="fa fa-shield-halved" />
+                Prendre en charge
+            </a>
         </div>
     </td>
 {% endblock %}

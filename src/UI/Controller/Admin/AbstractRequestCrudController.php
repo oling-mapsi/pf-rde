@@ -63,12 +63,16 @@ abstract class AbstractRequestCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
+        $takeCharge = static fn (Action $action): Action => $action
+            ->setLabel('Prendre en charge')
+            ->setIcon('fa fa-shield-halved');
+
         return $actions
             ->disable(Action::NEW, Action::DELETE, Action::BATCH_DELETE)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->add(Crud::PAGE_EDIT, Action::DETAIL)
-            ->update(Crud::PAGE_INDEX, Action::EDIT, static fn (Action $action): Action => $action->setLabel('Traiter'))
-            ->update(Crud::PAGE_DETAIL, Action::EDIT, static fn (Action $action): Action => $action->setLabel('Traiter'));
+            ->update(Crud::PAGE_INDEX, Action::EDIT, $takeCharge)
+            ->update(Crud::PAGE_DETAIL, Action::EDIT, $takeCharge);
     }
 
     public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
