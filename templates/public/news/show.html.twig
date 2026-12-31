@@ -20,7 +20,11 @@
                 {% if article.coverImagePath %}
                     <img class="pf-media-full" src="{{ asset(article.coverImagePath) }}" alt="">
                 {% endif %}
-                <div>{{ article.body|nl2br }}</div>
+                <div class="page-editorial__body">
+                    {% for paragraph in article.body|replace({"\r\n": "\n", "\r": "\n"})|split("\n\n") %}
+                        {% if paragraph|trim %}<p>{{ paragraph|trim|nl2br }}</p>{% endif %}
+                    {% endfor %}
+                </div>
             </article>
         </div>
     </section>

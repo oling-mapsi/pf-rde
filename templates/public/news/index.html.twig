@@ -32,7 +32,7 @@
                     {% if briefs %}
                         <div class="news-index__briefs">
                             {% for item in briefs %}
-                                {% include 'public/news/_index_article.html.twig' with {item: item, variant: 'brief'} only %}
+                                {% include 'public/news/_index_article.html.twig' with {item: item, variant: 'brief', previewImages: newsPreviewImages} only %}
                             {% endfor %}
                         </div>
                     {% endif %}

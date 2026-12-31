@@ -2,7 +2,7 @@
 {% set isBrief = variant == 'brief' %}
 {% set isDemo = item.metadata.demo ?? false %}
 {% set articleUrl = path('app_content_news_show', {slug: item.slug}) %}
-{% set imagePath = isBrief ? null : previewImages[item.slug]|default(item.coverImagePath) %}
+{% set imagePath = previewImages[item.slug]|default(item.coverImagePath) %}
 {% if isFeatured and not imagePath %}
     {% set imagePath = 'images/rdg-route-aerienne.webp' %}
 {% endif %}
