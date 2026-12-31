@@ -39,13 +39,7 @@
             <article class="{{ isLegal ? 'legal-content' : 'rich-content' }}{{ isInstitutionalPage ? ' page-editorial' : '' }}">
                 {% if not isInstitutionalPage %}<h1>{{ resolvedTitle }}</h1>{% endif %}
                 {% if page %}
-                    {% if page.summary %}
-                        {% if isInstitutionalPage %}
-                            <p>{{ page.summary }}</p>
-                        {% else %}
-                            <p><strong>{{ page.summary }}</strong></p>
-                        {% endif %}
-                    {% endif %}
+                    {% if page.summary %}<p><strong>{{ page.summary }}</strong></p>{% endif %}
                     <div class="page-editorial__body">{{ page.content|raw }}</div>
                 {% else %}
                     <p>Cette page n’est pas encore configurée.</p>

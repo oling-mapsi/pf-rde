@@ -5928,6 +5928,7 @@ tbody tr:hover {
 
 .page-editorial .page-editorial__body ul > li::marker {
     color: var(--color-brand-primary);
+    font-size: 1.4em;
     font-weight: normal;
 }
 
