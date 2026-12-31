@@ -1,0 +1,14 @@
+{% if requestMode == 'agent' %}
+    <p class="page-header__lead">
+        Besoin d’une carte pour préparer une intervention ou de données pour un dossier ? Précisez le secteur, l’usage prévu et ce que vous souhaitez recevoir.
+        Joignez un plan ou un croquis si cela aide à situer votre besoin. Vous pourrez suivre votre demande dans votre espace.
+    </p>
+{% else %}
+    <p class="page-header__lead">
+        Vous cherchez une carte du réseau routier d’une commune, un plan pour localiser des ponts ou des données sur la circulation et les équipements routiers ?
+        Précisez le secteur et ce que vous souhaitez en faire. Vous pouvez choisir, par exemple, une carte en PDF ou un fichier de données en CSV.
+    </p>
+    {% if requestMode == 'professional' %}
+        <p class="page-header__lead page-header__lead--secondary">Vos coordonnées sont préremplies. Vous pouvez les adapter à cette demande.</p>
+    {% endif %}
+{% endif %}

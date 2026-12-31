@@ -1,17 +1,20 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Demande de carte ou de données{% endblock %}
+{% set requestTitle = requestMode == 'agent' ? 'Demande SIG' : 'Demande de carte ou de données' %}
+
+{% block title %}{{ requestTitle }}{% endblock %}
 
 {% block body %}
     <section class="page-shell service-form-page {{ requestMode != 'public' ? 'page-shell--agent' : '' }}">
         <div class="container container--content">
             {% include 'public/_breadcrumb.html.twig' with {
-                title: 'Demande de carte ou de données',
+                title: requestTitle,
                 parents: requestMode|default('public') == 'public' ? [] : [{label: 'Mon espace', url: path('extranet_dashboard')}]
             } only %}
 
             <header class="page-header">
-                <h1 class="page-header__title">{{ requestMode == 'agent' ? 'Nouvelle demande SIG' : 'Demander une carte ou des données' }}</h1>
+                <h1 class="page-header__title">{{ requestMode == 'agent' ? requestTitle : 'Demander une carte ou des données' }}</h1>
+                {% include 'shared/_resource_request_intro.html.twig' with {requestMode: requestMode} only %}
             </header>
             {% if confirmation %}
                 {% include 'shared/_submission_confirmation.html.twig' with {confirmation: confirmation} only %}
